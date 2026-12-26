@@ -70,10 +70,8 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: abonaute
-      # L'appli 1.0 cherche ses mises à jour sous l'ancien nom, mes-abos.apk : on publie aussi cette copie
       - run: |
-          cp abonaute.apk mes-abos.apk
-          gh release create "$GITHUB_REF_NAME" abonaute.apk mes-abos.apk version.json --title "Abonaute $GITHUB_REF_NAME" --generate-notes
+          gh release create "$GITHUB_REF_NAME" abonaute.apk version.json --title "Abonaute $GITHUB_REF_NAME" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
