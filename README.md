@@ -63,4 +63,6 @@ Le dépôt doit être public pour que l'appli installée trouve ses mises à jou
 | `build.sh` | Construction de l'APK |
 | `.github/workflows/apk.yml` | Construction et publication automatiques |
 
-Les licences des éléments tiers sont dans [assets/LICENCES.txt](assets/LICENCES.txt).
+## Licence
+
+Le code est sous licence [MIT](LICENSE). Les éléments tiers gardent leur propre licence : voir [assets/LICENCES.txt](assets/LICENCES.txt).
