@@ -1,5 +1,5 @@
 # Construit l'APK à chaque envoi sur main (à télécharger dans l'onglet Actions).
-# Un tag comme v3.1 publie aussi l'APK dans les Releases : l'appli installée s'y met à jour.
+# Un tag comme v1.0 publie aussi l'APK dans les Releases : l'appli installée s'y met à jour.
 # version.json lui dit quelle est la dernière version ; le dépôt doit être public.
 name: APK
 

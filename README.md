@@ -47,8 +47,8 @@ GitHub Actions construit l'APK à chaque envoi sur `main`. Le secret `CLE_BASE64
 Un tag commençant par `v` publie aussi l'APK dans les Releases :
 
 ```sh
-git tag v3.1
-git push origin v3.1
+git tag v1.0
+git push origin v1.0
 ```
 
 Le dépôt doit être public pour que l'appli installée trouve ses mises à jour.
