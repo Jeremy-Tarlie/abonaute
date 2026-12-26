@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="fond">#101433</color>
+    <color name="icone">#101433</color>
+    <color name="bloc">#0b0e27</color>
+    <style name="Sombre" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/fond</item>
+        <item name="android:statusBarColor">@color/fond</item>
+        <item name="android:navigationBarColor">@color/bloc</item>
+        <item name="android:colorAccent">#ffd25e</item>
+    </style>
+</resources>

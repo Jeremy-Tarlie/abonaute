@@ -1,0 +1,25 @@
+# Construction
+build/
+*.apk
+*.aab
+*.idsig
+
+# Clé de signature : ne jamais la publier (en garder une copie ailleurs)
+*.keystore
+*.jks
+*.b64
+
+# Secrets et réglages locaux
+.env
+.env.*
+local.properties
+.claude/settings.local.json
+
+# Éditeurs et système
+.idea/
+.vscode/
+*.iml
+*.log
+Thumbs.db
+desktop.ini
+.DS_Store
