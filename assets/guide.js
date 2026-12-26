@@ -3,6 +3,7 @@
 const guideVu = () => localStorage.getItem('guide') === 'vu';
 function finirGuide(suite) {
   localStorage.setItem('guide', 'vu');
+  localStorage.setItem('nouveautes', NOUVEAUTES[0].version); // rien de nouveau pour qui découvre l'appli
   ouvrir('accueil');
   if (suite) ouvrir(suite);
 }
@@ -31,7 +32,7 @@ const ETAPES = [
   { titre: 'Remplis la fiche', texte: "Le prix, le rythme et le nom suffisent. Le jour est déjà réglé sur aujourd'hui : change-le si tu es prélevé un autre jour.",
     visuel: () => h('div', { class: 'etapes' },
       etape(1, case_('Prix', enDevise(24.99))),
-      etape(2, h('div', { class: 'choix' }, RYTHMES.map(([, nom], i) => h('span', { class: i === 1 ? 'choisi' : '' }, nom)))),
+      etape(2, h('div', { class: 'rythmes' }, h('div', { class: 'choix' }, RYTHMES.map(([, nom], i) => h('span', { class: i === 1 ? 'choisi' : '' }, nom))))),
       etape(3, case_('Nom', 'Basic-Fit')),
       etape(4, case_('Jour du prélèvement', "Aujourd'hui")),
       etape(5, h('p', { class: 'choix-logo' }, tuile(exemple), 'Logo et couleur'))) },

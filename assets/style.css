@@ -329,4 +329,26 @@ nav button[aria-current=page] { color: var(--lien); }
 [aria-checked=true] > .case { background: var(--accent); border-color: var(--accent); }
 [aria-checked=true] > .case::after { content: ""; width: 6px; height: 11px; margin-top: -3px; border: solid var(--sur-accent); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
 .gros:disabled { opacity: .5; }
+
+/* Sept rythmes : deux lignes de boutons */
+.rythmes .choix { grid-auto-flow: row; grid-template-columns: repeat(4, 1fr); }
+.reglages .rythmes { display: grid; gap: 12px; }
+
+/* Options facultatives d'un abonnement */
+.options > summary { min-height: 48px; display: flex; align-items: center; justify-content: center; color: var(--lien); font-size: 15px; font-weight: 600; cursor: pointer; list-style: none; }
+.options > summary::-webkit-details-marker { display: none; }
+.options > summary::after { content: ""; width: 8px; height: 8px; margin: -4px 0 0 10px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.options[open] > summary::after { margin-top: 4px; transform: rotate(225deg); }
+.options > div { display: grid; gap: 12px; }
+.options > div > div:empty { display: none; }
+.options h3 { margin: 10px 4px 0; font-size: 15px; line-height: 20px; font-weight: 600; color: var(--doux); }
+.champ textarea { display: block; width: 100%; border: 0; padding: 4px 0; background: none; font: inherit; font-size: 17px; line-height: 24px; color: var(--texte); outline: none; resize: vertical; }
+.notes { margin: 12px 0 0; padding: 14px 16px; background: var(--bloc); border-radius: 18px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; }
+.infos b { min-width: 0; overflow-wrap: anywhere; }
+.lien-web { margin-top: 12px; }
+.theme.auto { grid-column: 1 / -1; min-height: 52px; padding: 14px; background: var(--bloc); }
+.puces-texte { list-style: disc; padding-left: 20px; }
+.puces-texte li + li { margin-top: 6px; }
+.popup.petite { max-height: calc(100% - 32px); overflow-y: auto; }
+.reglages .alerte { margin-top: 0; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

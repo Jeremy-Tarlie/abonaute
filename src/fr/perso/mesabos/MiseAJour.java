@@ -57,7 +57,7 @@ public class MiseAJour extends BroadcastReceiver {
         PackageInstaller.SessionParams reglages =
                 new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
         reglages.setAppPackageName(c.getPackageName());
-        if (Build.VERSION.SDK_INT >= 31) sansConfirmation(reglages);
+        if (Build.VERSION.SDK_INT >= 31) reglages.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED);
         int numero = installeur.createSession(reglages);
         try (PackageInstaller.Session session = installeur.openSession(numero)) {
             try (OutputStream sortie = session.openWrite("abonaute.apk", 0, apk.length)) {
@@ -69,9 +69,9 @@ public class MiseAJour extends BroadcastReceiver {
                 return;
             }
             prefs(c).edit().putBoolean("enCours", true).commit(); // l'appli va être arrêtée
-            // Android ajoute sa réponse à l'intent : il doit être modifiable (0x02000000 = FLAG_MUTABLE)
+            // Android ajoute sa réponse à l'intent : il doit être modifiable
             PendingIntent reponse = PendingIntent.getBroadcast(c, 0, new Intent(c, MiseAJour.class),
-                    PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? 0x02000000 : 0));
+                    PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0));
             session.commit(reponse.getIntentSender());
         }
     }
@@ -87,7 +87,7 @@ public class MiseAJour extends BroadcastReceiver {
                 c.startActivity(confirmer.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             } else {
                 prefs(c).edit().remove("enCours").apply();
-                Rappels.notifier(c, "Mise à jour disponible", "Touche pour ouvrir Abonaute et l'installer");
+                Rappels.notifierMiseAJour(c, "Mise à jour disponible", "Touche pour ouvrir Abonaute et l'installer");
             }
             return;
         }
@@ -100,8 +100,8 @@ public class MiseAJour extends BroadcastReceiver {
     /** Appelée une fois la nouvelle version en place. */
     static void installee(Context c) {
         if (!prefs(c).getBoolean("enCours", false)) return; // installée à la main
-        prefs(c).edit().clear().apply();
-        Rappels.notifier(c, "Abonaute est à jour", "Touche pour ouvrir la nouvelle version");
+        prefs(c).edit().remove("enCours").remove("annoncee").apply();
+        Rappels.notifierMiseAJour(c, "Abonaute est à jour", "Touche pour voir les nouveautés");
     }
 
     /** Appli fermée : prévient une seule fois par version. */
@@ -109,7 +109,7 @@ public class MiseAJour extends BroadcastReceiver {
         MainActivity.dansLaPage("miseAJourTrouvee('" + tag + "', true)");
         if (tag.equals(prefs(c).getString("annoncee", null))) return;
         prefs(c).edit().putString("annoncee", tag).apply();
-        Rappels.notifier(c, "Mise à jour disponible", "Touche pour ouvrir Abonaute et l'installer");
+        Rappels.notifierMiseAJour(c, "Mise à jour disponible", "Touche pour ouvrir Abonaute et l'installer");
     }
 
     /** Cherche deux fois par jour, même appli fermée. */
@@ -123,23 +123,14 @@ public class MiseAJour extends BroadcastReceiver {
                 .setPersisted(true).build());
     }
 
-    /** Vrai si Android peut remplacer l'appli sans confirmation. Par réflexion : absent du SDK 23. */
-    static boolean discretPossible(Context c) {
-        if (Build.VERSION.SDK_INT < 31) return false;
-        try {
-            return (Boolean) PackageManager.class.getMethod("canRequestPackageInstalls").invoke(c.getPackageManager());
-        } catch (ReflectiveOperationException e) {
-            return false;
-        }
+    /** Réglage « Installer les nouvelles versions toutes seules ». */
+    static void autoriserAuto(Context c, boolean oui) {
+        prefs(c).edit().putBoolean("auto", oui).apply();
     }
 
-    private static void sansConfirmation(PackageInstaller.SessionParams reglages) {
-        try {
-            PackageInstaller.SessionParams.class.getMethod("setRequireUserAction", int.class)
-                    .invoke(reglages, 2); // 2 = USER_ACTION_NOT_REQUIRED
-        } catch (ReflectiveOperationException e) {
-            Log.e("MesAbos", "Android demandera une confirmation", e);
-        }
+    /** Vrai si l'utilisateur le veut bien et si Android peut remplacer l'appli sans confirmation. */
+    static boolean discretPossible(Context c) {
+        return Build.VERSION.SDK_INT >= 31 && prefs(c).getBoolean("auto", true) && c.getPackageManager().canRequestPackageInstalls();
     }
 
     private static SharedPreferences prefs(Context c) {

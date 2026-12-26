@@ -1,0 +1,135 @@
+// Abonnements et réglages : lecture, vérification et enregistrement sur le téléphone.
+
+const CLE = 'abos';
+const RYTHMES = [['Par semaine', 'Semaine'], ['Toutes les 4 semaines', '4 sem.'], ['Par mois', 'Mois'], ['Tous les 3 mois', '3 mois'], ['Tous les 6 mois', '6 mois'], ['Par an', 'Année'], ['Tous les 2 ans', '2 ans']];
+// Délais de rappel, en jours
+const DELAIS = [[0, 'Le jour même'], [1, 'La veille'], [2, '2 jours avant'], [7, '1 semaine avant'], [14, '2 semaines avant'], [30, '1 mois avant'], [60, '2 mois avant'], [90, '3 mois avant']];
+const DEVISES = [['EUR', 'Euro (€)'], ['CHF', 'Franc suisse (CHF)'], ['CAD', 'Dollar canadien ($)'], ['USD', 'Dollar américain ($)'], ['GBP', 'Livre sterling (£)'], ['MAD', 'Dirham marocain'], ['DZD', 'Dinar algérien'], ['TND', 'Dinar tunisien'], ['XOF', 'Franc CFA (Ouest)'], ['XAF', 'Franc CFA (Centre)']];
+// Pour chaque thème : couleur de l'étoile et des boutons, couleur du texte posé dessus, puis couleur des liens si elle diffère
+const ACCENTS = {
+  jaune: { sombre: ['#ffd25e', '#101433'], clair: ['#f0b11d', '#101433', '#8a5a00'] },
+  bleu: { sombre: ['#9db7ff', '#14224d'], clair: ['#3557c4', '#ffffff'] },
+  violet: { sombre: ['#c9b0ff', '#2a1650'], clair: ['#6b46c1', '#ffffff'] },
+  rose: { sombre: ['#ffafcf', '#4d1230'], clair: ['#b8326b', '#ffffff'] },
+  orange: { sombre: ['#ffc08a', '#4a2505'], clair: ['#a84e0c', '#ffffff'] },
+  vert: { sombre: ['#8fdcae', '#0b3320'], clair: ['#1d7a4c', '#ffffff'] },
+  turquoise: { sombre: ['#86dbe0', '#08363a'], clair: ['#0d747b', '#ffffff'] }
+};
+
+// --- Données -----------------------------------------------------------
+
+let abos = [];
+try { abos = JSON.parse(localStorage.getItem(CLE)) || []; } catch (e) {}
+try { reglages = lireReglages(JSON.parse(localStorage.getItem('reglages'))); } catch (e) {}
+
+// Ne garde que des réglages connus ; les autres reprennent leur valeur actuelle
+function lireReglages(r) {
+  // Avant la version 3, le bleu était la couleur d'origine : il devient le jaune du nouveau design
+  if (r && r.version !== REGLAGES.version && r.accent === 'bleu') r = Object.assign({}, r, { accent: 'jaune' });
+  const parmi = (...valeurs) => v => valeurs.includes(v);
+  const ouiNon = parmi(true, false);
+  const valides = {
+    theme: parmi('sombre', 'clair', 'auto'), accent: parmi(...Object.keys(ACCENTS)), demarrage: parmi('accueil', 'calendrier', 'analyse'),
+    total: parmi('mois', 'an'), tri: parmi('date', 'prix', 'nom'), finis: ouiNon, masquer: ouiNon,
+    devise: parmi(...DEVISES.map(d => d[0])), budget: v => Number.isFinite(v) && v >= 0 && v < 1e7,
+    rythme: parmi(...RYTHMES.map(x => x[0])), rappelNouveau: ouiNon,
+    taux: t => t && typeof t === 'object' && Object.entries(t).every(([cle, n]) => /^[A-Z]{3}>[A-Z]{3}$/.test(cle) && Number.isFinite(n) && n > 0),
+    majAuto: ouiNon, rappels: ouiNon, jours: parmi(...DELAIS.map(d => d[0])), heure: v => Number.isInteger(v) && v >= 0 && v < 24, prixRappel: ouiNon
+  };
+  const bons = Object.assign({}, reglages);
+  for (const cle in valides) if (r && valides[cle](r[cle])) bons[cle] = r[cle];
+  return bons;
+}
+function enregistrerReglages() {
+  localStorage.setItem('reglages', JSON.stringify(reglages));
+  appliquerTheme();
+  planifier();
+  if (window.Android) Android.majAuto(reglages.majAuto);
+  sauvegarderBientot();
+}
+// « auto » suit le téléphone. Dans l'appli, c'est Android qui le sait ; ailleurs, le navigateur.
+const nuitSysteme = matchMedia('(prefers-color-scheme: dark)');
+function themeActuel() {
+  if (reglages.theme !== 'auto') return reglages.theme;
+  return (window.Android ? Android.modeNuit() : nuitSysteme.matches) ? 'sombre' : 'clair';
+}
+function appliquerTheme() {
+  const page = document.documentElement, theme = themeActuel();
+  const [fond, texte, lien] = ACCENTS[reglages.accent][theme];
+  page.setAttribute('data-theme', theme);
+  page.style.setProperty('--accent', fond);
+  page.style.setProperty('--sur-accent', texte);
+  page.style.setProperty('--lien', lien || fond);
+  if (window.Android) Android.apparence(theme === 'clair');
+}
+
+function enregistrer() {
+  localStorage.setItem(CLE, JSON.stringify(abos));
+  planifier();
+  sauvegarderBientot();
+}
+function planifier() {
+  if (!window.Android) return;
+  Android.planifier(JSON.stringify(rappels(abos)));
+  Android.widget(JSON.stringify(pourWidget()));
+}
+// Le widget choisit lui-même le prochain prélèvement, même si l'appli n'est pas ouverte pendant des mois
+function pourWidget() {
+  const liste = actifs(), parAn = reglages.total === 'an';
+  const venir = liste.flatMap(a => prelevements(a, aujourdhui(), plusMois(aujourdhui(), 13))).sort((x, y) => x.d - y.d);
+  return {
+    total: montant(somme(liste) * (parAn ? 12 : 1)), sous: `${parAn ? 'par an' : 'par mois'}, ${compter(liste.length, 'abonnement')}`,
+    prochains: venir.slice(0, 150).map(p => ({ jour: iso(p.d), nom: p.abo.nom, prix: montantDe(p.version) }))
+  };
+}
+const actifs = () => abos.filter(a => a.statut !== 'fini');
+const parDate = (a, b) => (prochaine(a) || 9e15) - (prochaine(b) || 9e15);
+const TRIS = { date: parDate, prix: (a, b) => parMois(b) - parMois(a), nom: (a, b) => a.nom.localeCompare(b.nom, 'fr') };
+const montant = (n, devise) => reglages.masquer ? '••••' : enDevise(n, devise);
+const montantDe = abo => montant(maPart(abo), deviseDe(abo)); // ma part, dans la monnaie de l'abonnement
+// Monnaies utilisées dont le taux manque : leurs abonnements ne sont pas comptés
+const tauxManquants = () => [...new Set(actifs().map(deviseDe))].filter(d => !tauxDe(d));
+function changerTaux(devise, valeur) {
+  reglages.taux = { ...reglages.taux, [cleTaux(devise)]: valeur };
+}
+const lireTaux = s => { const n = Number(s.replace(/\s/g, '').replace(',', '.')); return n > 0 && Number.isFinite(n) ? n : 0; };
+const ecrire = n => String(n).replace('.', ',');
+const lirePrix = s => s.replace(/[\s€$£]/g, '').replace(',', '.');
+const estDate = d => typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d) && !isNaN(lire(d));
+// Adresse web complète, ou '' si ce n'en est pas une
+function lireLien(texte) {
+  const t = String(texte || '').trim();
+  if (!t) return '';
+  try {
+    const lien = new URL(/^[a-z][a-z0-9+.-]*:/i.test(t) ? t : 'https://' + t);
+    return /^https?:$/.test(lien.protocol) && lien.hostname.includes('.') ? lien.href : '';
+  } catch (e) { return ''; }
+}
+const estPrix = s => /^\d+(\.\d{1,2})?$/.test(s);
+
+// Vérifie un abonnement venu d'un fichier ; refuse le fichier s'il est abîmé
+function verifierAbo(a, i) {
+  const date = a.date || '';
+  const estRythme = r => RYTHMES.some(x => x[0] === r);
+  const estPartage = n => Number.isInteger(n) && n > 1 && n <= 20;
+  const estDevise = d => DEVISES.some(x => x[0] === d);
+  if (typeof a.nom !== 'string' || !a.nom.trim() || !estPrix(String(a.prix)) || !estRythme(a.rythme) || (date && !estDate(date))) throw new Error('abonnement invalide');
+  const plus = {}; // facultatif, ou absent des anciennes sauvegardes
+  for (const cle of ['depuis', 'debut', 'fin', 'essai', 'engagement']) if (estDate(a[cle])) plus[cle] = a[cle];
+  if (Array.isArray(a.pauses)) plus.pauses = a.pauses.filter(p => p && estDate(p.du) && estDate(p.au)).map(p => ({ du: p.du, au: p.au }));
+  const variantes = v => ({ ...(estPartage(v.partage) && { partage: v.partage }), ...(estDevise(v.devise) && { devise: v.devise }) });
+  if (Array.isArray(a.avant)) plus.avant = a.avant.filter(v => v && estDate(v.jusqua) && estDate(v.date) && estPrix(String(v.prix)) && estRythme(v.rythme))
+    .map(v => ({ jusqua: v.jusqua, prix: String(v.prix), rythme: v.rythme, date: v.date, ...variantes(v) })).sort((x, y) => x.jusqua < y.jusqua ? -1 : 1);
+  Object.assign(plus, variantes(a));
+  const p = a.prochainPrix;
+  if (p && estDate(p.le) && estPrix(String(p.prix))) plus.prochainPrix = { le: p.le, prix: String(p.prix) };
+  if (DELAIS.some(d => d[0] === a.jours)) plus.jours = a.jours;
+  if (lireLien(a.lien)) plus.lien = lireLien(a.lien);
+  if (typeof a.compte === 'string' && a.compte.trim()) plus.compte = a.compte.trim().slice(0, 80);
+  if (typeof a.notes === 'string' && a.notes.trim()) plus.notes = a.notes.trim().slice(0, 500);
+  return {
+    ...plus, id: Date.now().toString(36) + '-' + i, nom: a.nom.trim().slice(0, 40), prix: String(a.prix), rythme: a.rythme, date,
+    statut: ['resilier', 'fini'].includes(a.statut) ? a.statut : '', rappel: a.rappel !== false,
+    icone: icone(a), couleur: estCouleur(a.couleur) ? a.couleur : '', lettres: typeof a.lettres === 'string' ? a.lettres.slice(0, 3) : ''
+  };
+}

@@ -22,10 +22,13 @@ jobs:
       - name: Vérifier le JavaScript
         run: for f in assets/*.js; do node --check "$f" || exit 1; done
 
+      - name: Tester les calculs et la lecture des relevés
+        run: node --test tests/*.test.mjs
+        env:
+          TZ: Europe/Paris
+
       - name: Installer les outils Android
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends aapt apksigner zipalign dalvik-exchange android-sdk-platform-23
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"'
 
       - name: Récupérer la clé de signature
         env:

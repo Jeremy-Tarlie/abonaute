@@ -178,7 +178,8 @@ function depensesOfx(texte) {
 // --- Détection -----------------------------------------------------------
 
 // [rythme, jours entre deux paiements, décalage accepté (week-ends, jours fériés), nombre minimum de paiements]
-const CADENCES = [['Par mois', 30.4375, 4, 3], ['Toutes les 4 semaines', 28, 2, 3], ['Par semaine', 7, 1, 4], ['Par an', 365.25, 10, 2]];
+const CADENCES = [['Par mois', 30.4375, 4, 3], ['Toutes les 4 semaines', 28, 2, 3], ['Par semaine', 7, 1, 4], ['Tous les 3 mois', 91.3125, 5, 3],
+  ['Tous les 6 mois', 182.625, 6, 2], ['Par an', 365.25, 10, 2], ['Tous les 2 ans', 730.5, 10, 2]];
 
 // Cherche le rythme qui colle à une suite de paiements triés par date ; null si aucun
 function cadence(paiements, connu) {
@@ -255,7 +256,10 @@ function choisirReleve() {
 // Appelée par Android quand un relevé a été lu
 function releveLu() {
   const texte = Android.lireReleve();
-  if (texte) importerReleve(texte);
+  if (!texte) return;
+  if (fenetre) fenetre.close();
+  if (/^\ufeff?\s*\{/.test(texte)) restaurer(texte); // sauvegarde partagée depuis une autre appli
+  else importerReleve(texte);
 }
 
 function importerReleve(texte) {
@@ -277,10 +281,20 @@ function analyserReleve(depenses) {
   const simple = nom => majuscules(reconnaitre(nom).nom).replace(/[^A-Z0-9]/g, '');
   releve.aLaMain = false;
   releve.depenses = depenses;
-  releve.trouves = detecter(depenses).map(s => {
+  const trouves = detecter(depenses);
+  releve.trouves = trouves.map(s => {
     const memes = abos.filter(a => simple(a.nom) && simple(a.nom) === simple(s.nom));
-    const deja = memes.some(a => prix(a) === Number(s.prix) && a.statut !== 'fini');
-    return Object.assign(s, { deja, ressemble: !deja && memes.length > 0, coche: s.sur && !memes.length });
+    const enCours = memes.filter(a => a.statut !== 'fini');
+    const jumeaux = trouves.filter(x => simple(x.nom) === simple(s.nom)).length > 1;
+    const seul = enCours.length === 1 && !jumeaux ? enCours[0] : null;
+    // Prix en monnaie étrangère, ou déjà modifié après la fin du relevé : c'est l'appli qui a raison
+    const ancienne = seul && (seul.avant || []).slice(-1)[0];
+    const dernierChangement = ancienne && Number(ancienne.prix) !== prix(seul) ? ancienne.jusqua : '';
+    const deja = enCours.some(a => prix(a) === Number(s.prix)) || !!seul && (deviseDe(seul) !== reglages.devise || dernierChangement > iso(s.dernier));
+    const maj = deja ? null : seul; // même abonnement, nouveau prix
+    // Un vieux relevé peut contenir un ancien prix : on ne coche que s'il est récent
+    const recent = (aujourdhui() - s.dernier) / 864e5 < s.duree * 1.5;
+    return Object.assign(s, { deja, maj, ressemble: !deja && !maj && memes.length > 0, coche: s.sur && (maj ? recent : !memes.length) });
   });
 }
 
@@ -321,9 +335,9 @@ function ecranReleve() {
   const court = depenses.length > 0 && (au - du) / 864e5 < 60;
   const ajouter = h('button', { class: 'gros accent', onclick: ajouterReleve });
   const compterChoix = () => {
-    const n = nouveaux.filter(s => s.coche).length;
-    ajouter.disabled = !n;
-    ajouter.textContent = n ? `Ajouter ${compter(n, 'abonnement')}` : 'Coche au moins un abonnement';
+    const n = nouveaux.filter(s => s.coche && !s.maj).length, m = nouveaux.filter(s => s.coche && s.maj).length;
+    ajouter.disabled = !n && !m;
+    ajouter.textContent = n && m ? `Ajouter ${n} et mettre à jour ${m}` : n ? `Ajouter ${compter(n, 'abonnement')}` : m ? `Mettre à jour ${m} prix` : 'Coche au moins un abonnement';
   };
   compterChoix();
   const choixLigne = s => {
@@ -332,14 +346,14 @@ function ecranReleve() {
       b.setAttribute('aria-checked', String(s.coche));
       compterChoix();
     } }, h('i', { class: 'case' }), tuile(s),
-      h('span', { class: 'nom' }, s.nom, h('small', {}, s.ressemble ? 'Même nom dans ton ciel, autre prix ou résilié' : `${s.nombre} paiements${s.sur ? '' : ', à vérifier'}`)),
+      h('span', { class: 'nom' }, s.nom, h('small', {}, s.maj ? `Nouveau prix, au lieu de ${montant(prix(s.maj))}` : s.ressemble ? 'Même nom dans ton ciel, autre prix ou résilié' : `${s.nombre} paiements${s.sur ? '' : ', à vérifier'}`)),
       h('span', { class: 'prix' }, montant(prix(s)), h('small', {}, s.rythme.toLowerCase())));
     return h('li', {}, b);
   };
   return [
     h('div', { class: 'haut' }, rond('fermer', 'Fermer', retour), h('h1', {}, 'Mon relevé')),
     h('p', { class: 'note' }, depenses.length ? `${compter(depenses.length, 'dépense')} du ${enClair(du)} au ${enClair(au)}.` : 'Aucune dépense trouvée.'),
-    court && h('p', { class: 'note' }, 'Ce relevé est court : avec au moins 3 mois, je trouverai plus d\'abonnements.'),
+    court && h('p', { class: 'note' }, 'Ce relevé est court : avec au moins 3 mois, je trouverai plus d\'abonnements. Une année entière montre aussi ceux payés par trimestre.'),
     nouveaux.length ? [h('h2', {}, 'Abonnements trouvés'), h('ul', { class: 'traits' }, nouveaux.map(choixLigne))]
       : h('div', { class: 'vide' }, h('h2', {}, 'Rien de nouveau'), h('p', {}, deja ? 'Tous les abonnements trouvés sont déjà dans ton ciel.' : "Je n'ai pas trouvé de paiement qui revient régulièrement.")),
     nouveaux.length > 0 && deja > 0 && h('p', { class: 'note' }, `${compter(deja, 'autre')} déjà dans ton ciel.`),
@@ -349,9 +363,20 @@ function ecranReleve() {
   ];
 }
 
+// Garde l'ancien prix pour les mois déjà payés, jusqu'au changement vu dans le relevé
+function changerPrix(abo, s) {
+  const versions = abo.avant || [], derniere = versions.length ? versions[versions.length - 1].jusqua : '';
+  const vu = s.avant.length ? s.avant[s.avant.length - 1].jusqua : s.debut;
+  const jusqua = vu > derniere ? vu : iso(aujourdhui());
+  if (jusqua > derniere) abo.avant = [...versions, { ...versionDe(abo), jusqua }];
+  abo.prix = s.prix;
+  if (abo.rythme !== s.rythme) Object.assign(abo, { rythme: s.rythme, date: s.date });
+}
+
 function ajouterReleve() {
   const id = Date.now().toString(36);
   releve.trouves.filter(s => s.coche && !s.deja).forEach((s, i) => {
+    if (s.maj) return changerPrix(s.maj, s);
     const abo = { id: `${id}-r${i}`, statut: '', nom: s.nom, prix: s.prix, rythme: s.rythme, date: s.date, debut: s.debut, rappel: reglages.rappelNouveau, icone: s.icone, couleur: '', lettres: '' };
     if (s.avant.length) abo.avant = s.avant;
     abos.push(abo);

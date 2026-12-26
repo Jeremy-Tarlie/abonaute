@@ -4,11 +4,14 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.res.Configuration;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.provider.Settings;
 import android.util.Log;
 import android.view.View;
 import android.webkit.JavascriptInterface;
@@ -27,14 +30,17 @@ import java.nio.charset.Charset;
 /** Affiche l'application web embarquée dans assets/. La page n'a pas accès à Internet ; seule MiseAJour s'en sert. */
 public class MainActivity extends Activity {
     private static final String NOTIFICATIONS = "android.permission.POST_NOTIFICATIONS";
-    private static final int ECRIRE = 2, LIRE = 3, RELEVE = 4;
+    private static final int ECRIRE = 2, LIRE = 3, RELEVE = 4, DOSSIER = 5;
     private static final int TAILLE_MAX = 5 * 1024 * 1024;
+    // Si la page n'est pas encore chargée, app.js lira le fichier à son démarrage
+    private static final String LIRE_RELEVE = "typeof ECRANS !== 'undefined' && releveLu()";
     static volatile boolean visible; // l'appli est à l'écran
     private static MainActivity ouverte; // utilisée seulement sur le fil principal
     private WebView web;
     private volatile String aEcrire; // sauvegarde en attente du choix de l'emplacement
     private volatile String lu;      // sauvegarde lue, en attente de app.js
     private volatile String releve;  // relevé bancaire lu, en attente de releve.js
+    private volatile String aOuvrir; // abonnement d'une notification touchée, en attente de app.js
 
     @Override
     protected void onCreate(Bundle state) {
@@ -51,6 +57,62 @@ public class MainActivity extends Activity {
         setContentView(web);
         ouverte = this;
         MiseAJour.programmer(this);
+        // Déjà traité si Android recrée l'appli ou la rouvre depuis les applis récentes
+        if (state == null && (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) recevoir(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        recevoir(intent);
+    }
+
+    /** Notification touchée, ou fichier envoyé par une autre appli avec « Partager » ou « Ouvrir avec ». */
+    private void recevoir(Intent intent) {
+        String action = intent.getAction();
+        if (Intent.ACTION_SEND.equals(action) || Intent.ACTION_VIEW.equals(action)) {
+            try {
+                Uri fichier = Intent.ACTION_VIEW.equals(action) ? intent.getData() : (Uri) intent.getParcelableExtra(Intent.EXTRA_STREAM);
+                CharSequence texte = intent.getCharSequenceExtra(Intent.EXTRA_TEXT);
+                // Seulement content:// : une autre appli ne doit pas pouvoir désigner nos fichiers privés
+                if (fichier != null && "content".equals(fichier.getScheme())) releve = decoder(lireFichier(fichier));
+                else if (fichier == null && texte != null && texte.length() <= TAILLE_MAX) releve = texte.toString();
+                else throw new IOException("Rien à lire");
+                dansLaPage(LIRE_RELEVE);
+            } catch (IOException | RuntimeException e) {
+                Log.e("MesAbos", "Fichier partagé illisible", e);
+                avertir("Impossible de lire ce fichier");
+            }
+        } else if (intent.hasExtra(Rappels.ABO)) {
+            aOuvrir = intent.getStringExtra(Rappels.ABO);
+            dansLaPage("typeof ECRANS !== 'undefined' && ouvrirDepuisAndroid()");
+        }
+    }
+
+    private byte[] lireFichier(Uri fichier) throws IOException {
+        try (InputStream entree = getContentResolver().openInputStream(fichier)) {
+            if (entree == null) throw new IOException("Fichier inaccessible");
+            ByteArrayOutputStream contenu = new ByteArrayOutputStream();
+            byte[] bloc = new byte[8192];
+            for (int n; (n = entree.read(bloc)) != -1; ) {
+                contenu.write(bloc, 0, n);
+                if (contenu.size() > TAILLE_MAX) throw new IOException("Fichier trop gros");
+            }
+            return contenu.toByteArray();
+        }
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration nouvelle) {
+        super.onConfigurationChanged(nouvelle);
+        dansLaPage("typeof ECRANS !== 'undefined' && themeChange()");
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int demande, String[] permissions, int[] reponses) {
+        super.onRequestPermissionsResult(demande, permissions, reponses);
+        dansLaPage("typeof ECRANS !== 'undefined' && notificationsChangees()");
     }
 
     @Override
@@ -101,20 +163,13 @@ public class MainActivity extends Activity {
                 aEcrire = null;
                 avertir("Sauvegarde enregistrée");
             } else if (demande == LIRE || demande == RELEVE) {
-                try (InputStream entree = getContentResolver().openInputStream(retour.getData())) {
-                    if (entree == null) throw new IOException("Fichier inaccessible");
-                    ByteArrayOutputStream contenu = new ByteArrayOutputStream();
-                    byte[] bloc = new byte[8192];
-                    for (int n; (n = entree.read(bloc)) != -1; ) {
-                        contenu.write(bloc, 0, n);
-                        if (contenu.size() > TAILLE_MAX) throw new IOException("Fichier trop gros");
-                    }
-                    if (demande == LIRE) lu = contenu.toString("UTF-8");
-                    else releve = decoder(contenu.toByteArray());
-                }
-                // Si la page n'est pas encore chargée, app.js lira le fichier à son démarrage
-                web.evaluateJavascript(demande == LIRE ? "window.sauvegardeLue && sauvegardeLue()"
-                        : "typeof ECRANS !== 'undefined' && releveLu()", null);
+                byte[] contenu = lireFichier(retour.getData());
+                if (demande == LIRE) lu = new String(contenu, "UTF-8");
+                else releve = decoder(contenu);
+                web.evaluateJavascript(demande == LIRE ? "typeof ECRANS !== 'undefined' && sauvegardeLue()" : LIRE_RELEVE, null);
+            } else if (demande == DOSSIER) {
+                Dossier.choisir(this, retour.getData());
+                web.evaluateJavascript("typeof ECRANS !== 'undefined' && dossierChange(true)", null);
             }
         } catch (IOException | RuntimeException e) {
             Log.e("MesAbos", "Sauvegarde impossible à lire ou à écrire", e);
@@ -202,6 +257,90 @@ public class MainActivity extends Activity {
             return texte;
         }
 
+        /** Rend une seule fois l'abonnement de la notification touchée, ou null. */
+        @JavascriptInterface
+        public String lireOuverture() {
+            String id = aOuvrir;
+            aOuvrir = null;
+            return id;
+        }
+
+        @JavascriptInterface
+        public void choisirDossier() {
+            choisirFichier(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), DOSSIER);
+        }
+
+        @JavascriptInterface
+        public void oublierDossier() {
+            Dossier.oublier(getApplicationContext());
+        }
+
+        /** { nom, date, erreur } ; nom est vide si aucun dossier n'est choisi. */
+        @JavascriptInterface
+        public String dossierSauvegarde() {
+            return Dossier.etat(getApplicationContext());
+        }
+
+        @JavascriptInterface
+        public void sauvegardeAuto(String nom, String contenu) {
+            Dossier.ecrire(getApplicationContext(), nom, contenu);
+        }
+
+        @JavascriptInterface
+        public void widget(String json) {
+            Widget.enregistrer(getApplicationContext(), json);
+        }
+
+        @JavascriptInterface
+        public void majAuto(boolean oui) {
+            MiseAJour.autoriserAuto(getApplicationContext(), oui);
+        }
+
+        @JavascriptInterface
+        public boolean modeNuit() {
+            return (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        }
+
+        /** Ouvre une page dans le navigateur du téléphone. */
+        @JavascriptInterface
+        public void ouvrirLien(String lien) {
+            final Uri page = Uri.parse(lien);
+            if (!"https".equals(page.getScheme()) && !"http".equals(page.getScheme())) return;
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, page).addCategory(Intent.CATEGORY_BROWSABLE));
+                    } catch (ActivityNotFoundException e) {
+                        avertir("Aucun navigateur sur ce téléphone");
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public boolean notificationsPermises() {
+            return Rappels.permis(getApplicationContext());
+        }
+
+        /** Réglages de notification de l'appli : Android ne redemande plus après deux refus. */
+        @JavascriptInterface
+        public void reglerNotifications() {
+            final Intent reglages = Build.VERSION.SDK_INT >= 26
+                    ? new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName())
+                    : new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()));
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        startActivity(reglages);
+                    } catch (ActivityNotFoundException e) {
+                        avertir("Ouvre les réglages d'Android, puis Applications, Abonaute, Notifications");
+                    }
+                }
+            });
+        }
+
         /** Accorde les barres du système au thème choisi. */
         @JavascriptInterface
         public void apparence(final boolean clair) {
@@ -214,7 +353,7 @@ public class MainActivity extends Activity {
                     int options = clair ? View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR : 0;
                     if (Build.VERSION.SDK_INT >= 26) { // avant, les boutons du bas restent blancs
                         getWindow().setNavigationBarColor(clair ? Color.WHITE : Color.rgb(0x0b, 0x0e, 0x27));
-                        if (clair) options |= 0x10; // SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR, absent du SDK 23
+                        if (clair) options |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
                     }
                     getWindow().getDecorView().setSystemUiVisibility(options);
                 }

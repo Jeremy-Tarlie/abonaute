@@ -1,7 +1,9 @@
 package fr.perso.mesabos;
 
+import android.annotation.TargetApi;
 import android.app.AlarmManager;
 import android.app.Notification;
+import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
@@ -21,7 +23,9 @@ import org.json.JSONObject;
  * Réveillé aussi au démarrage du téléphone, qui efface les alarmes.
  */
 public class Rappels extends BroadcastReceiver {
+    static final String ABO = "abo"; // identifiant de l'abonnement, dans l'intent d'une notification
     private static final String CANAL = "prelevements";
+    private static final String CANAL_MAJ = "misesajour";
     private static final long RETARD_MAX = 2L * 24 * 60 * 60 * 1000;
 
     @Override
@@ -56,7 +60,7 @@ public class Rappels extends BroadcastReceiver {
                     reste.put(r);
                     prochain = Math.min(prochain, quand);
                 } else if (maintenant - quand < RETARD_MAX) {
-                    notifier(c, r.getString("titre"), r.getString("texte"));
+                    notifier(c, r.getString("titre"), r.getString("texte"), r.optString("id"));
                 }
             }
         } catch (JSONException e) {
@@ -74,34 +78,48 @@ public class Rappels extends BroadcastReceiver {
         }
     }
 
-    static void notifier(Context c, String titre, String texte) {
-        NotificationManager gestionnaire = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
-        PendingIntent ouvrir = PendingIntent.getActivity(c, 0, new Intent(c, MainActivity.class),
+    /** Prélèvement à venir ; toucher la notification ouvre l'abonnement. */
+    private static void notifier(Context c, String titre, String texte, String abo) {
+        // Un numéro par abonnement, sinon toutes les notifications ouvriraient le même
+        PendingIntent ouvrir = PendingIntent.getActivity(c, abo.hashCode(), new Intent(c, MainActivity.class).putExtra(ABO, abo),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        afficher(c, CANAL, titre, texte, ouvrir);
+    }
+
+    static void notifierMiseAJour(Context c, String titre, String texte) {
+        afficher(c, CANAL_MAJ, titre, texte, PendingIntent.getActivity(c, 0, new Intent(c, MainActivity.class),
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+    }
+
+    private static void afficher(Context c, String canal, String titre, String texte, PendingIntent ouvrir) {
+        NotificationManager gestionnaire = c.getSystemService(NotificationManager.class);
         Notification.Builder n = new Notification.Builder(c)
                 .setSmallIcon(R.drawable.cloche)
                 .setColor(Color.rgb(0x6d, 0x7b, 0xd0))
                 .setContentTitle(titre)
                 .setContentText(texte)
+                .setStyle(new Notification.BigTextStyle().bigText(texte))
                 .setContentIntent(ouvrir)
                 .setAutoCancel(true);
-        if (Build.VERSION.SDK_INT >= 26) ajouterCanal(gestionnaire, n);
-        gestionnaire.notify(titre.hashCode(), n.build());
+        if (Build.VERSION.SDK_INT >= 26) { // canal obligatoire depuis Android 8
+            creerCanaux(gestionnaire);
+            n.setChannelId(canal);
+        }
+        gestionnaire.notify((titre + texte).hashCode(), n.build());
     }
 
-    /**
-     * Canal obligatoire depuis Android 8. Passe par la réflexion car on compile
-     * avec le SDK 23 ; avec un SDK 26 ou plus, appeler NotificationChannel directement.
-     */
-    private static void ajouterCanal(NotificationManager gestionnaire, Notification.Builder n) {
-        try {
-            Class<?> type = Class.forName("android.app.NotificationChannel");
-            Object canal = type.getConstructor(String.class, CharSequence.class, int.class)
-                    .newInstance(CANAL, "Prélèvements à venir", 3); // 3 = importance normale
-            NotificationManager.class.getMethod("createNotificationChannel", type).invoke(gestionnaire, canal);
-            Notification.Builder.class.getMethod("setChannelId", String.class).invoke(n, CANAL);
-        } catch (ReflectiveOperationException e) {
-            Log.e("MesAbos", "Canal de notification impossible à créer", e);
-        }
+    @TargetApi(26)
+    private static void creerCanaux(NotificationManager gestionnaire) {
+        gestionnaire.createNotificationChannel(new NotificationChannel(CANAL, "Prélèvements à venir", NotificationManager.IMPORTANCE_DEFAULT));
+        gestionnaire.createNotificationChannel(new NotificationChannel(CANAL_MAJ, "Mises à jour", NotificationManager.IMPORTANCE_LOW));
+    }
+
+    /** Faux si l'utilisateur a refusé les notifications, ou coupé celles des prélèvements. */
+    static boolean permis(Context c) {
+        NotificationManager gestionnaire = c.getSystemService(NotificationManager.class);
+        if (!gestionnaire.areNotificationsEnabled()) return false;
+        if (Build.VERSION.SDK_INT < 26) return true;
+        NotificationChannel canal = gestionnaire.getNotificationChannel(CANAL);
+        return canal == null || canal.getImportance() != NotificationManager.IMPORTANCE_NONE;
     }
 }

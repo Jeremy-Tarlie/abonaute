@@ -45,7 +45,7 @@ function tutoReleve() {
       h('label', { class: 'champ' }, 'Ma banque', choix),
       zone,
       h('h2', {}, 'Sur téléphone'),
-      h('p', { class: 'doux' }, "Si l'appli de ta banque ne propose pas le CSV, ouvre son site dans ton navigateur (Chrome par exemple). Si le bouton n'apparaît pas, active « Version pour ordinateur » dans le menu du navigateur. Le fichier arrive dans « Téléchargements »."),
+      h('p', { class: 'doux' }, "Si l'appli de ta banque ne propose pas le CSV, ouvre son site dans ton navigateur (Chrome par exemple). Si le bouton n'apparaît pas, active « Version pour ordinateur » dans le menu du navigateur. Le fichier arrive dans « Téléchargements ». Tu peux aussi toucher « Partager » sur le fichier et choisir Abonaute."),
       h('h2', {}, 'Sur ordinateur'),
       h('p', { class: 'doux' }, 'Télécharge le fichier sans l\'ouvrir dans Excel, puis copie-le sur ton téléphone avec un câble USB.'),
       h('h2', {}, 'Ta sécurité'),

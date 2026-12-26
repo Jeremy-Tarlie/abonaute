@@ -1,0 +1,25 @@
+// Ce qui change à chaque version, de la plus récente à la plus ancienne. À compléter avant de publier un tag.
+
+const NOUVEAUTES = [
+  { version: '1.2', points: [
+    'Nouveaux rythmes : tous les 3 mois, 6 mois et 2 ans.',
+    "Essai gratuit, engagement et prix qui change plus tard, avec un rappel avant.",
+    'Un délai de rappel propre à chaque abonnement.',
+    'Abonnements partagés ou dans une autre monnaie.',
+    'Notes, compte utilisé et page pour résilier.',
+    "Un widget pour l'écran d'accueil du téléphone.",
+    'Sauvegarde automatique dans un dossier de ton choix.',
+    "Partage ton relevé (CSV ou OFX) depuis l'appli de ta banque ou tes fichiers, directement vers Abonaute.",
+    'Un relevé importé met à jour les prix au lieu de créer des doublons.'
+  ] }
+];
+
+function montrerNouveautes() {
+  const { version, points } = NOUVEAUTES[0];
+  localStorage.setItem('nouveautes', version);
+  message(`Nouveautés de la version ${version}`, h('ul', { class: 'puces-texte' }, points.map(p => h('li', {}, p))), 'OK');
+}
+// Une seule fois après une mise à jour
+function annoncerNouveautes() {
+  if (guideVu() && localStorage.getItem('nouveautes') !== NOUVEAUTES[0].version) montrerNouveautes();
+}

@@ -6,13 +6,22 @@ const REGLAGES = {
   theme: 'sombre', accent: 'jaune', demarrage: 'accueil',
   total: 'mois', tri: 'date', finis: true, masquer: false,
   devise: 'EUR', budget: 0, // budget par mois, 0 = aucun
+  taux: {}, // { 'USD>EUR': 0.92 } : valeur d'une unité dans la monnaie principale
   rythme: 'Par mois', rappelNouveau: true, // pour les nouveaux abonnements
-  rappels: true, jours: 2, heure: 9, prixRappel: true
+  rappels: true, jours: 2, heure: 9, prixRappel: true,
+  majAuto: true // installer les nouvelles versions sans demander, quand Android le permet
 };
 let reglages = Object.assign({}, REGLAGES);
-const avant = () => ({ 0: 'le jour même', 1: 'la veille', 7: '1 semaine avant' })[reglages.jours] || `${reglages.jours} jours avant`;
 
-const enDevise = n => n.toLocaleString('fr-FR', { style: 'currency', currency: reglages.devise });
+// Durée de chaque rythme, en mois ou en jours
+const EN_MOIS = { 'Par mois': 1, 'Tous les 3 mois': 3, 'Tous les 6 mois': 6, 'Par an': 12, 'Tous les 2 ans': 24 };
+const EN_JOURS = { 'Par semaine': 7, 'Toutes les 4 semaines': 28 };
+
+// Délai du rappel : celui de l'abonnement s'il en a un, sinon celui des paramètres
+const joursDe = abo => Number.isInteger(abo.jours) ? abo.jours : reglages.jours;
+const avant = (n = reglages.jours) => ({ 0: 'le jour même', 1: 'la veille', 7: '1 semaine avant', 14: '2 semaines avant', 30: '1 mois avant', 60: '2 mois avant', 90: '3 mois avant' })[n] || `${n} jours avant`;
+
+const enDevise = (n, devise = reglages.devise) => n.toLocaleString('fr-FR', { style: 'currency', currency: devise });
 const jour = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 const aujourdhui = () => jour(new Date(), 0);
 const lire = s => new Date(s + 'T00:00');
@@ -52,52 +61,90 @@ function plusMois(d, n) {
 
 const echeance = (abo, k) => {
   const depart = lire(abo.date);
-  if (abo.rythme === 'Par semaine') return jour(depart, 7 * k);
-  if (abo.rythme === 'Toutes les 4 semaines') return jour(depart, 28 * k);
-  return plusMois(depart, k * (abo.rythme === 'Par an' ? 12 : 1));
+  return EN_JOURS[abo.rythme] ? jour(depart, EN_JOURS[abo.rythme] * k) : plusMois(depart, k * (EN_MOIS[abo.rythme] || 1));
 };
 
-// Toutes les échéances entre deux dates incluses
-function echeances(abo, debut, fin) {
-  const liste = [];
-  if (!abo.date) return liste;
-  for (let k = 0, d; (d = echeance(abo, k)) <= fin; k++) if (d >= debut) liste.push(d);
-  return liste;
-}
-
+// Premier prélèvement à partir d'aujourd'hui, ou à la fin de l'essai gratuit
 function prochaine(abo) {
   if (!abo.date) return null;
+  const min = abo.essai && lire(abo.essai) > aujourdhui() ? lire(abo.essai) : aujourdhui();
   let k = 0;
-  while (echeance(abo, k) < aujourdhui()) k++;
+  while (echeance(abo, k) < min) k++;
   return echeance(abo, k);
 }
+
+// --- Prix ----------------------------------------------------------------
+// abo.prix    : ce qui est prélevé, dans la monnaie abo.devise (absente = monnaie principale)
+// abo.partage : nombre de personnes qui se partagent le prix (absent = 1)
+const prix = abo => Number(abo.prix) || 0;
+const deviseDe = abo => abo.devise || reglages.devise;
+const cleTaux = devise => `${devise}>${reglages.devise}`;
+// 0 si l'utilisateur n'a pas donné le taux : l'abonnement n'est alors pas compté, et l'accueil le signale
+const tauxDe = devise => devise === reglages.devise ? 1 : reglages.taux[cleTaux(devise)] || 0;
+const maPart = abo => prix(abo) / (abo.partage || 1);
+const cout = abo => maPart(abo) * tauxDe(deviseDe(abo)); // ma part, dans la monnaie principale
+
+const parMois = abo => cout(abo) * (EN_JOURS[abo.rythme] ? 364 / EN_JOURS[abo.rythme] / 12 : 1 / (EN_MOIS[abo.rythme] || 1));
+const somme = liste => liste.reduce((s, a) => s + parMois(a), 0);
 
 // --- Historique ----------------------------------------------------------
 // abo.depuis : début de l'abonnement, si l'utilisateur l'a donné
 // abo.debut  : premier prélèvement connu de l'appli
-// abo.avant  : anciennes versions [{ jusqua, prix, rythme, date }], valables avant le jour « jusqua »
+// abo.avant  : anciennes versions [{ jusqua, prix, rythme, date, partage, devise }], valables avant le jour « jusqua »
+// abo.prochainPrix : { le, prix }, nouveau prix à partir du jour « le »
+// abo.essai  : jour où l'essai gratuit se termine ; rien n'est prélevé avant
+// abo.engagement : dernier jour d'engagement
 // abo.fin    : jour de résiliation ; abo.pauses : [{ du, au }] si l'abonnement a été repris
 const debutDe = abo => abo.depuis || abo.debut || abo.date;
 
-// Prélèvements passés et à venir entre deux dates incluses, avec le prix payé à ce moment-là
+// Ce qui peut changer au fil du temps, à retenir dans abo.avant
+function versionDe(abo) {
+  const v = { prix: String(abo.prix), rythme: abo.rythme, date: abo.date };
+  if (abo.partage) v.partage = abo.partage;
+  if (abo.devise) v.devise = abo.devise;
+  return v;
+}
+function versionsDe(abo) {
+  const actuelle = versionDe(abo), p = abo.prochainPrix;
+  return [...(abo.avant || []), ...(p ? [{ ...actuelle, jusqua: p.le }, { ...actuelle, prix: p.prix }] : [actuelle])];
+}
+
+// Le jour venu, le prix prévu devient le prix actuel. Renvoie true si quelque chose a changé.
+function appliquerPrixPrevus(abos) {
+  let change = false;
+  abos.forEach(abo => {
+    const p = abo.prochainPrix;
+    if (!p || lire(p.le) > aujourdhui()) return;
+    abo.avant = [...(abo.avant || []), { ...versionDe(abo), jusqua: p.le }];
+    abo.prix = p.prix;
+    delete abo.prochainPrix;
+    change = true;
+  });
+  return change;
+}
+
+// Prélèvements passés et à venir entre deux dates incluses, avec le prix payé à ce moment-là.
+// prix : ma part dans la monnaie principale ; version : prix, monnaie et partage d'origine
 function prelevements(abo, du, au) {
   const liste = [];
   if (!abo.date || (abo.statut === 'fini' && !abo.fin)) return liste; // date de résiliation inconnue
-  const debut = lire(debutDe(abo));
-  const versions = [...(abo.avant || []), { prix: abo.prix, rythme: abo.rythme, date: abo.date }];
-  let depart = debut;
-  versions.forEach(v => {
+  const versions = versionsDe(abo);
+  let depart = lire(debutDe(abo));
+  let plancher = null; // jour de prélèvement déplacé : le nouveau ne vaut qu'à partir de sa date
+  versions.forEach((v, i) => {
     const suivant = v.jusqua ? lire(v.jusqua) : null;
-    const min = new Date(Math.max(depart, du)), origine = lire(v.date);
+    const origine = lire(v.date);
+    if (i && v.date !== versions[i - 1].date) plancher = origine;
+    const min = new Date(Math.max(depart, du, plancher || depart));
     // On part juste avant la première date utile, puis on avance
-    const premier = v.rythme === 'Par an' ? min.getFullYear() - origine.getFullYear()
-      : v.rythme === 'Par mois' ? (min.getFullYear() - origine.getFullYear()) * 12 + min.getMonth() - origine.getMonth()
-        : Math.floor((min - origine) / 864e5 / (v.rythme === 'Par semaine' ? 7 : 28));
+    const premier = EN_JOURS[v.rythme] ? Math.floor((min - origine) / 864e5 / EN_JOURS[v.rythme])
+      : Math.floor(((min.getFullYear() - origine.getFullYear()) * 12 + min.getMonth() - origine.getMonth()) / (EN_MOIS[v.rythme] || 1));
     for (let k = premier - 1, d; (d = echeance(v, k)) <= au && (!suivant || d < suivant); k++) {
       if (d < min) continue;
+      if (abo.essai && d < lire(abo.essai)) continue;
       if (abo.statut === 'fini' && d > lire(abo.fin)) continue;
       if ((abo.pauses || []).some(p => d > lire(p.du) && d < lire(p.au))) continue;
-      liste.push({ abo, d, prix: Number(v.prix) || 0 });
+      liste.push({ abo, d, prix: cout(v), version: v });
     }
     if (suivant && suivant > depart) depart = suivant;
   });
@@ -121,31 +168,35 @@ function bilan(abos, du, au) {
   return { nombre: tous.length, total: total(tous), paye: total(tous.filter(paye)), venir: total(tous.filter(p => !paye(p))), parAbo, mois };
 }
 
-const prix = abo => Number(abo.prix) || 0;
-function parMois(abo) {
-  if (abo.rythme === 'Par an') return prix(abo) / 12;
-  if (abo.rythme === 'Par semaine') return prix(abo) * 52 / 12;
-  if (abo.rythme === 'Toutes les 4 semaines') return prix(abo) * 13 / 12; // 13 prélèvements par an
-  return prix(abo);
-}
-const somme = liste => liste.reduce((s, a) => s + parMois(a), 0);
+// --- Rappels -------------------------------------------------------------
 
-// Rappels des 13 prochains mois, transmis à Android
+// Rappels des 13 prochains mois, transmis à Android : [{ id, quand, titre, texte }]
+// Les prix y sont entiers, même si l'abonnement est partagé : c'est ce que la banque affichera.
 function rappels(abos) {
   if (!reglages.rappels) return [];
-  const liste = [];
-  const fin = plusMois(aujourdhui(), 13);
+  const liste = [], fin = plusMois(aujourdhui(), 13);
   abos.filter(a => a.statut !== 'fini' && a.rappel !== false).forEach(a => {
-    echeances(a, aujourdhui(), fin).forEach(d => {
-      const envoi = jour(d, -reglages.jours);
+    const ajouter = (d, titre, texte) => {
+      const envoi = jour(d, -joursDe(a));
       envoi.setHours(reglages.heure);
-      if (envoi <= new Date()) return;
-      liste.push({
-        quand: envoi.getTime(),
-        titre: a.statut === 'resilier' ? `Résilie ${a.nom} avant le ${dateLongue(d)}` : a.nom + (reglages.prixRappel ? ` : ${enDevise(prix(a))}` : ''),
-        texte: a.statut === 'resilier' && reglages.prixRappel ? `Sinon, ${enDevise(prix(a))} seront prélevés.` : `Prélèvement prévu le ${dateLongue(d)}.`
-      });
+      if (envoi > new Date()) liste.push({ id: a.id, quand: envoi.getTime(), titre, texte });
+    };
+    const p = a.prochainPrix, enClair = v => enDevise(prix(v), deviseDe(v));
+    let changement = p && reglages.prixRappel;
+    let essaiDit = false;
+    prelevements(a, aujourdhui(), fin).forEach(({ d, version }) => {
+      const combien = reglages.prixRappel ? ` : ${enClair(version)}` : '';
+      const nouveau = changement && d >= lire(p.le);
+      if (nouveau) changement = false;
+      if (a.statut === 'resilier') return ajouter(d, `Résilie ${a.nom} avant le ${dateLongue(d)}`, reglages.prixRappel ? `Sinon, ${enClair(version)} seront prélevés.` : `Prélèvement prévu le ${dateLongue(d)}.`);
+      if (a.essai && +d === +lire(a.essai)) {
+        essaiDit = true;
+        return ajouter(d, `Fin de l'essai gratuit : ${a.nom}`, `Premier prélèvement le ${dateLongue(d)}${combien}.`);
+      }
+      ajouter(d, a.nom + combien, `Prélèvement prévu le ${dateLongue(d)}.` + (nouveau ? ` Nouveau prix (avant : ${enClair(a)}).` : ''));
     });
+    if (a.essai && !essaiDit && a.statut !== 'resilier' && lire(a.essai) >= aujourdhui()) ajouter(lire(a.essai), `Fin de l'essai gratuit : ${a.nom}`, `Il se termine le ${dateLongue(lire(a.essai))}.`);
+    if (a.engagement && lire(a.engagement) >= aujourdhui()) ajouter(lire(a.engagement), `Fin d'engagement : ${a.nom}`, `Tu pourras partir après le ${dateLongue(lire(a.engagement))}, ou renégocier le prix.`);
   });
   return liste.sort((x, y) => x.quand - y.quand);
 }

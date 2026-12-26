@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="importer">Importer dans Abonaute</string>
+    <string name="widget">Total des abonnements et prochain prélèvement</string>
+</resources>
