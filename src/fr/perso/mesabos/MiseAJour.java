@@ -49,7 +49,7 @@ public class MiseAJour extends BroadcastReceiver {
 
     /** Télécharge et installe. Avec discret, abandonne si l'appli a été ouverte entre-temps. */
     static synchronized void installer(Context c, String tag, boolean discret) throws IOException {
-        byte[] apk = telecharger("download/" + tag + "/mes-abos.apk", TAILLE_MAX);
+        byte[] apk = telecharger("download/" + tag + "/abonaute.apk", TAILLE_MAX);
         PackageInstaller installeur = c.getPackageManager().getPackageInstaller();
         for (PackageInstaller.SessionInfo ancienne : installeur.getMySessions()) {
             installeur.abandonSession(ancienne.getSessionId()); // essais restés en plan
@@ -60,7 +60,7 @@ public class MiseAJour extends BroadcastReceiver {
         if (Build.VERSION.SDK_INT >= 31) sansConfirmation(reglages);
         int numero = installeur.createSession(reglages);
         try (PackageInstaller.Session session = installeur.openSession(numero)) {
-            try (OutputStream sortie = session.openWrite("mes-abos.apk", 0, apk.length)) {
+            try (OutputStream sortie = session.openWrite("abonaute.apk", 0, apk.length)) {
                 sortie.write(apk);
                 session.fsync(sortie);
             }

@@ -22,7 +22,7 @@ Les abonnements et les relevés importés restent sur le téléphone. L'appli n'
 
 Il faut Android 7 ou plus.
 
-1. Télécharge `mes-abos.apk` depuis la page [Releases](https://github.com/Jeremy-Tarlie/abonaute/releases), dès qu'une version y est publiée.
+1. Télécharge `abonaute.apk` depuis la page [Releases](https://github.com/Jeremy-Tarlie/abonaute/releases), dès qu'une version y est publiée.
 2. Ouvre le fichier sur ton téléphone et autorise l'installation si Android le demande.
 
 L'appli cherche ensuite elle-même ses nouvelles versions.
@@ -36,7 +36,7 @@ sudo apt install default-jdk aapt apksigner zipalign dalvik-exchange android-sdk
 sh build.sh
 ```
 
-Le résultat est `mes-abos.apk`. Pour activer la recherche de mises à jour dans cette version, indique le dépôt : `DEPOT=Jeremy-Tarlie/abonaute sh build.sh`.
+Le résultat est `abonaute.apk`. Pour activer la recherche de mises à jour dans cette version, indique le dépôt : `DEPOT=Jeremy-Tarlie/abonaute sh build.sh`.
 
 Au premier lancement, le script crée la clé de signature `cle.keystore`. Garde-la en lieu sûr et ne la publie pas : Android refuse une mise à jour signée avec une autre clé.
 

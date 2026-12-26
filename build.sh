@@ -1,5 +1,5 @@
 #!/bin/sh
-# Construit mes-abos.apk (Ubuntu) :
+# Construit abonaute.apk (Ubuntu) :
 #   sudo apt install default-jdk aapt apksigner zipalign dalvik-exchange android-sdk-platform-23
 set -e
 cd "$(dirname "$0")"
@@ -19,6 +19,6 @@ zipalign -f 4 build/brut.apk build/aligne.apk
 # Clé personnelle : à conserver, sinon les mises à jour ne s'installent pas par-dessus
 [ -f cle.keystore ] || keytool -genkeypair -keystore cle.keystore -storepass android -keypass android \
   -alias mesabos -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Mes abos"
-apksigner sign --ks cle.keystore --ks-pass pass:android --out mes-abos.apk build/aligne.apk
-apksigner verify mes-abos.apk
-echo "OK : mes-abos.apk"
+apksigner sign --ks cle.keystore --ks-pass pass:android --out abonaute.apk build/aligne.apk
+apksigner verify abonaute.apk
+echo "OK : abonaute.apk"

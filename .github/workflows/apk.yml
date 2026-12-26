@@ -54,9 +54,9 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: mes-abos
+          name: abonaute
           path: |
-            mes-abos.apk
+            abonaute.apk
             version.json
           if-no-files-found: error
 
@@ -69,8 +69,11 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: mes-abos
-      - run: gh release create "$GITHUB_REF_NAME" mes-abos.apk version.json --title "Abonaute $GITHUB_REF_NAME" --generate-notes
+          name: abonaute
+      # L'appli 1.0 cherche ses mises à jour sous l'ancien nom, mes-abos.apk : on publie aussi cette copie
+      - run: |
+          cp abonaute.apk mes-abos.apk
+          gh release create "$GITHUB_REF_NAME" abonaute.apk mes-abos.apk version.json --title "Abonaute $GITHUB_REF_NAME" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
