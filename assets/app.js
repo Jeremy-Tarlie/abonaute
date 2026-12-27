@@ -51,7 +51,11 @@ function ouvrirDepuisAndroid() {
 function notificationsChangees() {
   if (!fenetre && ['accueil', 'parametres', 'detail'].includes(vue.nom)) afficher();
 }
-const themeChange = () => { if (reglages.theme === 'auto') appliquerTheme(); };
+const themeChange = () => {
+  if (reglages.theme !== 'auto') return;
+  appliquerTheme();
+  planifier(); // le widget change aussi de couleurs
+};
 nuitSysteme.addEventListener('change', themeChange);
 
 const ECRANS = {

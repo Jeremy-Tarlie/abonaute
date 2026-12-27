@@ -1,24 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/widget"
+    android:id="@android:id/background"
+    android:background="@drawable/widget_sombre"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_fond"
     android:gravity="center_vertical"
-    android:orientation="vertical"
-    android:paddingLeft="16dp"
-    android:paddingRight="16dp"
+    android:paddingLeft="14dp"
+    android:paddingRight="14dp"
     android:paddingTop="8dp"
-    android:paddingBottom="8dp">
+    android:paddingBottom="8dp"
+    android:orientation="vertical">
     <TextView
         android:id="@+id/total"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="34dp"
         android:ellipsize="end"
         android:maxLines="1"
-        android:text="42,00 €"
         android:textColor="#ffffff"
         android:textSize="24sp"
+        android:autoSizeMaxTextSize="24sp"
+        android:autoSizeMinTextSize="12sp"
+        android:autoSizeTextType="uniform"
+        android:gravity="center_vertical"
         android:textStyle="bold" />
     <TextView
         android:id="@+id/sous"
@@ -26,16 +29,13 @@
         android:layout_height="wrap_content"
         android:ellipsize="end"
         android:maxLines="1"
-        android:text="par mois"
         android:textColor="#b4bbdf"
         android:textSize="13sp" />
-    <TextView
-        android:id="@+id/prochain"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:ellipsize="end"
-        android:maxLines="2"
-        android:text="Demain : Netflix"
-        android:textColor="#ffd25e"
-        android:textSize="13sp" />
+        android:id="@+id/lignes"
+        android:layout_marginTop="4dp"
+        android:orientation="vertical">
+    </LinearLayout>
 </LinearLayout>

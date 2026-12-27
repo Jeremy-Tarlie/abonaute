@@ -73,13 +73,19 @@ function planifier() {
   Android.planifier(JSON.stringify(rappels(abos)));
   Android.widget(JSON.stringify(pourWidget()));
 }
-// Le widget choisit lui-même le prochain prélèvement, même si l'appli n'est pas ouverte pendant des mois
+// Le widget choisit lui-même les prochains prélèvements, même si l'appli n'est pas ouverte pendant des mois
 function pourWidget() {
-  const liste = actifs(), parAn = reglages.total === 'an';
+  const liste = actifs(), parAn = reglages.total === 'an', total = somme(liste);
   const venir = liste.flatMap(a => prelevements(a, aujourdhui(), plusMois(aujourdhui(), 13))).sort((x, y) => x.d - y.d);
+  const premiere = morceaux()[0]; // la constellation principale de l'accueil
+  const reste = reglages.budget - total;
   return {
-    total: montant(somme(liste) * (parAn ? 12 : 1)), sous: `${parAn ? 'par an' : 'par mois'}, ${compter(liste.length, 'abonnement')}`,
-    prochains: venir.slice(0, 150).map(p => ({ jour: iso(p.d), nom: p.abo.nom, prix: montantDe(p.version) }))
+    total: montant(total * (parAn ? 12 : 1)), sous: !liste.length ? 'Touche pour ajouter' : `${parAn ? 'par an' : 'par mois'}, ${compter(liste.length, 'abonnement')}`,
+    prochains: venir.slice(0, 150).map(p => ({ id: p.abo.id, jour: iso(p.d), nom: p.abo.nom, prix: montantDe(p.version), couleur: vive(p.abo), resilier: p.abo.statut === 'resilier' })),
+    ciel: premiere && { nom: premiere.nom, points: CONSTELLATIONS[premiere.n][1], traits: CONSTELLATIONS[premiere.n][2],
+      etoiles: premiere.abos.map(a => ({ id: a.id, couleur: vive(a), rayon: Math.min(10, 3 + Math.sqrt(Math.max(0, parMois(a))) * .8) })) },
+    budget: reglages.budget > 0 ? { part: total / reglages.budget, texte: reste < -.004 ? `Dépassé de ${montant(-reste)}` : `Reste ${montant(Math.max(0, reste))} sur ${montant(reglages.budget)}` } : null,
+    theme: reglages.theme, accents: { sombre: ACCENTS[reglages.accent].sombre[0], clair: ACCENTS[reglages.accent].clair[0] }
   };
 }
 const actifs = () => abos.filter(a => a.statut !== 'fini');

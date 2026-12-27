@@ -15,7 +15,7 @@ Chaque abonnement allume une étoile, et leur nombre choisit la constellation af
 - **Résiliation** : marque un abonnement « à résilier », puis « résilié ». Garde la page web, le compte utilisé et tes notes.
 - **Import d'un relevé bancaire** (CSV ou OFX) : l'appli y repère les abonnements et les changements de prix. Tu peux aussi partager le fichier vers Abonaute depuis une autre appli. Un tutoriel explique comment télécharger le fichier selon la banque.
 - **Sauvegarde** : dans un fichier, à la main ou automatiquement dans un dossier de ton choix.
-- **Widget** : le total et le prochain prélèvement sur l'écran d'accueil.
+- **Widget** : le total, les prochains prélèvements et ta constellation sur l'écran d'accueil. Il s'adapte à la taille que tu lui donnes.
 
 ## Vie privée
 
@@ -58,8 +58,8 @@ GitHub Actions construit l'APK à chaque envoi sur `main`. Le secret `CLE_BASE64
 Complète d'abord la liste des nouveautés dans `assets/nouveautes.js`. Un tag commençant par `v` publie aussi l'APK dans les Releases :
 
 ```sh
-git tag v1.2
-git push origin v1.2
+git tag v1.3
+git push origin v1.3
 ```
 
 Le dépôt doit être public pour que l'appli installée trouve ses mises à jour.

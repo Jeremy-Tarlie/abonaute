@@ -9,4 +9,5 @@
         <item name="android:navigationBarColor">@color/bloc</item>
         <item name="android:colorAccent">#ffd25e</item>
     </style>
+    <color name="fond_clair">#eceffc</color>
 </resources>
