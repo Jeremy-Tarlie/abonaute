@@ -8,7 +8,7 @@ const ici = fileURLToPath(new URL('.', import.meta.url));
 const sortie = join(ici, '../dist/site');
 rmSync(sortie, { recursive: true, force: true });
 cpSync(join(ici, '../interface'), sortie, { recursive: true });
-for (const f of readdirSync(ici)) if (f !== 'construire.mjs') cpSync(join(ici, f), join(sortie, f));
+for (const f of readdirSync(ici)) if (!f.endsWith('.mjs')) cpSync(join(ici, f), join(sortie, f));
 
 const page = join(sortie, 'index.html');
 const inserer = (texte, repere, ajout) => {

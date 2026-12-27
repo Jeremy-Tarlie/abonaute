@@ -16,7 +16,7 @@ Vois ce que coûtent tes abonnements chaque mois, et sois prévenu avant chaque 
 | | Comment | Rappels |
 | --- | --- | --- |
 | **Android** 7 ou plus | `abonaute.apk` dans les [Releases](https://github.com/Jeremy-Tarlie/abonaute/releases). Se met à jour seul. | Oui |
-| **Site** | <https://jeremy-tarlie.github.io/abonaute/>. Marche hors ligne et peut s'installer depuis le navigateur. | Non |
+| **Site** | Pas en ligne, seulement sur ton ordinateur : `node site/ouvrir.mjs`, puis <http://localhost:8765>. Installé depuis Chrome ou Edge, il s'ouvre ensuite seul. | Non |
 | **Windows** | Pas encore dans les Releases. Non signé : Smart App Control peut le bloquer. | Si l'appli est ouverte |
 | **iPhone** iOS 16 ou plus | Pas encore dans les Releases. À installer avec [AltStore](https://altstore.io) ou [Sideloadly](https://sideloadly.io). | Oui |
 
@@ -32,10 +32,10 @@ L'interface est en HTML, CSS et JavaScript, sans dépendance. Chaque plateforme 
 | `android/` | Java | `sh android/build.sh` (JDK 17, SDK Android) |
 | `iphone/` | Swift | `sh iphone/build.sh` (Mac avec Xcode) |
 | `ordinateur/` | Electron | `cd ordinateur && npm ci && npm run build` |
-| `site/` | Installation et mode hors ligne | `node site/construire.mjs` |
+| `site/` | Installation et mode hors ligne | `node site/construire.mjs`, ou `node site/ouvrir.mjs` pour l'ouvrir |
 | `tests/` | Calculs et lecture des relevés | `node --test tests/*.test.mjs` |
 
-GitHub Actions construit tout à chaque envoi sur `main` et publie le site. Pour publier une version, complète `interface/js/nouveautes.js`, puis envoie un tag comme `v1.4`.
+GitHub Actions construit les applis à chaque envoi sur `main`. Le site n'est publié nulle part. Pour publier une version, complète `interface/js/nouveautes.js`, puis envoie un tag comme `v1.4`.
 
 La clé `android/cle.keystore` signe l'APK. Garde-la en lieu sûr et ne la publie pas : sans elle, les mises à jour ne s'installent plus. GitHub la lit dans le secret `CLE_BASE64`.
 
