@@ -1,0 +1,24 @@
+// Le pont de l'iPhone (voir « peut » dans interface/js/donnees.js), exécuté avant la page.
+// Application.swift définit d'abord depart = { memoire, permis }.
+(() => {
+  const CLES = ['abos', 'reglages', 'guide', 'nouveautes'];
+  const dire = (...quoi) => webkit.messageHandlers.pont.postMessage(quoi);
+  const { memoire, permis } = window.depart;
+  window.pont = { permis, ouverture: null }; // tenu à jour par Application.swift
+
+  // iOS peut effacer le stockage d'une page : l'appli en garde une copie, rendue ici
+  for (const cle of CLES) if (localStorage.getItem(cle) === null && memoire[cle]) localStorage.setItem(cle, memoire[cle]);
+  const garder = () => dire('garder', Object.fromEntries(CLES.map(cle => [cle, localStorage.getItem(cle)]).filter(([, v]) => v !== null)));
+
+  window.Android = {
+    systeme: () => 'iOS',
+    planifier: json => { garder(); dire('planifier', json); }, // appelée après chaque enregistrement
+    notificationsPermises: () => pont.permis,
+    demanderNotifications: () => dire('demanderNotifications'),
+    reglerNotifications: () => dire('reglerNotifications'),
+    lireOuverture: () => { const id = pont.ouverture; pont.ouverture = null; return id; },
+    sauvegarder: (nom, contenu) => dire('sauvegarder', nom, contenu),
+    ouvrirLien: lien => dire('ouvrirLien', lien),
+    apparence: clair => dire('apparence', clair ? 'clair' : 'sombre')
+  };
+})();

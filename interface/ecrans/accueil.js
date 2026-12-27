@@ -26,10 +26,10 @@ function ligneProchaine(abo) {
   return ligne(abo, h('small', {}, (d ? dans(d) : 'Date à compléter') + (essai ? ', essai gratuit' : '')), montantDe(abo), sousPrix(abo));
 }
 
-// Notifications bloquées par Android alors que des rappels sont attendus
-const rappelsBloques = () => !!window.Android && reglages.rappels && !Android.notificationsPermises();
+// Notifications bloquées par le téléphone alors que des rappels sont attendus
+const rappelsBloques = () => peut('notificationsPermises') && reglages.rappels && !Android.notificationsPermises();
 const alerteRappels = () => rappelsBloques() && actifs().some(a => a.rappel !== false) && h('div', { class: 'alerte' }, dessin('cloche'),
-  h('span', {}, 'Android bloque les notifications : tu ne recevras aucun rappel.'),
+  h('span', {}, `${SYSTEME} bloque les notifications : tu ne recevras aucun rappel.`),
   h('button', { onclick: () => Android.reglerNotifications() }, 'Régler'));
 function alerteTaux() {
   const manquants = tauxManquants();

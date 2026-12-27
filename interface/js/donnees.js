@@ -1,4 +1,10 @@
-// Abonnements et réglages : lecture, vérification et enregistrement sur le téléphone.
+// Abonnements et réglages : lecture, vérification et enregistrement sur l'appareil.
+
+// Le « pont » window.Android est fourni par l'appli Android, iPhone ou ordinateur, chacune avec ses fonctions.
+// Le site n'en a pas : le navigateur ne sait pas prévenir quand la page est fermée.
+const peut = fonction => !!window.Android && typeof Android[fonction] === 'function';
+const SYSTEME = peut('systeme') ? Android.systeme() : 'Android';
+const rappelsPossibles = peut('planifier');
 
 const CLE = 'abos';
 const RYTHMES = [['Par semaine', 'Semaine'], ['Toutes les 4 semaines', '4 sem.'], ['Par mois', 'Mois'], ['Tous les 3 mois', '3 mois'], ['Tous les 6 mois', '6 mois'], ['Par an', 'Année'], ['Tous les 2 ans', '2 ans']];
@@ -44,14 +50,14 @@ function enregistrerReglages() {
   localStorage.setItem('reglages', JSON.stringify(reglages));
   appliquerTheme();
   planifier();
-  if (window.Android) Android.majAuto(reglages.majAuto);
+  if (peut('majAuto')) Android.majAuto(reglages.majAuto);
   sauvegarderBientot();
 }
-// « auto » suit le téléphone. Dans l'appli, c'est Android qui le sait ; ailleurs, le navigateur.
+// « auto » suit l'appareil. Sur Android, c'est l'appli qui le sait ; ailleurs, la page.
 const nuitSysteme = matchMedia('(prefers-color-scheme: dark)');
 function themeActuel() {
   if (reglages.theme !== 'auto') return reglages.theme;
-  return (window.Android ? Android.modeNuit() : nuitSysteme.matches) ? 'sombre' : 'clair';
+  return (peut('modeNuit') ? Android.modeNuit() : nuitSysteme.matches) ? 'sombre' : 'clair';
 }
 function appliquerTheme() {
   const page = document.documentElement, theme = themeActuel();
@@ -60,7 +66,7 @@ function appliquerTheme() {
   page.style.setProperty('--accent', fond);
   page.style.setProperty('--sur-accent', texte);
   page.style.setProperty('--lien', lien || fond);
-  if (window.Android) Android.apparence(theme === 'clair');
+  if (peut('apparence')) Android.apparence(theme === 'clair');
 }
 
 function enregistrer() {
@@ -69,9 +75,8 @@ function enregistrer() {
   sauvegarderBientot();
 }
 function planifier() {
-  if (!window.Android) return;
-  Android.planifier(JSON.stringify(rappels(abos)));
-  Android.widget(JSON.stringify(pourWidget()));
+  if (rappelsPossibles) Android.planifier(JSON.stringify(rappels(abos)));
+  if (peut('widget')) Android.widget(JSON.stringify(pourWidget()));
 }
 // Le widget choisit lui-même les prochains prélèvements, même si l'appli n'est pas ouverte pendant des mois
 function pourWidget() {

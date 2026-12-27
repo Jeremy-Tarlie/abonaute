@@ -245,7 +245,7 @@ function detecter(depenses) {
 let releve = null; // relevé en cours d'import : { tableau, depenses, trouves, aLaMain }
 
 function choisirReleve() {
-  if (window.Android) return Android.choisirReleve();
+  if (peut('choisirReleve')) return Android.choisirReleve();
   const champ = h('input', { type: 'file', accept: '.csv,.ofx,.txt,.tsv,text/csv', onchange: () => champ.files[0] && champ.files[0].arrayBuffer().then(octets => {
     let texte;
     try { texte = new TextDecoder('utf-8', { fatal: true }).decode(octets); } catch (e) { texte = new TextDecoder('windows-1252').decode(octets); }
@@ -383,6 +383,6 @@ function ajouterReleve() {
   });
   releve = null;
   enregistrer();
-  if (reglages.rappelNouveau && reglages.rappels && window.Android) Android.demanderNotifications();
+  if (reglages.rappelNouveau && reglages.rappels && peut('demanderNotifications')) Android.demanderNotifications();
   ouvrir('accueil');
 }

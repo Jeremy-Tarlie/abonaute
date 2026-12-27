@@ -1,0 +1,122 @@
+// Application de bureau : affiche l'interface et envoie les rappels.
+const { app, BrowserWindow, ipcMain, Menu, Notification, nativeImage, session, shell, Tray } = require('electron');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const PAGE = path.join(__dirname, app.isPackaged ? 'interface' : '../interface', 'index.html');
+const ICONE = path.join(__dirname, 'icone.png');
+const RETARD_MAX = 2 * 24 * 60 * 60 * 1000;
+const CACHEE = '--cachee'; // lancée au démarrage de l'ordinateur, sans fenêtre
+
+let fenetre, icone;
+let quitter = false;
+let rappels = [];    // [{ id, quand, titre, texte }]
+let aOuvrir = null;  // abonnement du rappel touché, en attente de app.js
+const affiches = new Set(); // sans cela, le ramasse-miettes ferait perdre le clic sur un rappel
+
+app.setAppUserModelId('fr.perso.mesabos'); // comme appId : Windows l'exige pour les notifications
+
+if (!app.requestSingleInstanceLock()) app.quit();
+else {
+  app.on('second-instance', montrer);
+  app.on('activate', montrer);
+  app.on('before-quit', () => { quitter = true; });
+  app.on('window-all-closed', () => app.quit());
+  app.whenReady().then(demarrer);
+}
+
+function demarrer() {
+  Menu.setApplicationMenu(process.platform === 'darwin' ? Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }]) : null);
+  // La page n'a besoin ni d'Internet, ni d'aucune autorisation
+  session.defaultSession.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*', 'ws://*/*', 'wss://*/*'] }, (_, repondre) => repondre({ cancel: true }));
+  session.defaultSession.setPermissionRequestHandler((_, __, repondre) => repondre(false));
+
+  try { rappels = JSON.parse(fs.readFileSync(fichierRappels(), 'utf8')); } catch (e) { /* premier lancement */ }
+  traiter();
+  setInterval(traiter, 30000); // et non une longue minuterie, que la mise en veille décalerait
+
+  fenetre = new BrowserWindow({
+    width: 520, height: 860, minWidth: 360, minHeight: 520, show: false,
+    title: 'Abonaute', icon: ICONE, backgroundColor: '#101433',
+    webPreferences: { preload: path.join(__dirname, 'preload.js') }
+  });
+  if (!process.argv.includes(CACHEE)) fenetre.once('ready-to-show', montrer);
+  fenetre.on('close', e => {
+    if (quitter || !demarrageAuto()) return;
+    e.preventDefault();
+    fenetre.hide();
+  });
+  fenetre.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^https?:/.test(url)) shell.openExternal(url);
+    return { action: 'deny' };
+  });
+  fenetre.webContents.on('will-navigate', e => e.preventDefault());
+  fenetre.loadFile(PAGE);
+  montrerIcone();
+}
+
+function montrer() {
+  if (!fenetre) return;
+  if (fenetre.isMinimized()) fenetre.restore();
+  fenetre.show();
+  fenetre.focus();
+}
+
+// --- Rappels ---------------------------------------------------------------
+
+function fichierRappels() { return path.join(app.getPath('userData'), 'rappels.json'); }
+
+// Affiche ce qui est dû, même avec un peu de retard, et garde le reste
+function traiter() {
+  const maintenant = Date.now();
+  const dus = rappels.filter(r => r.quand <= maintenant);
+  if (!dus.length) return;
+  rappels = rappels.filter(r => r.quand > maintenant);
+  garder();
+  dus.filter(r => maintenant - r.quand < RETARD_MAX).forEach(notifier);
+}
+function garder() {
+  try { fs.writeFileSync(fichierRappels(), JSON.stringify(rappels)); } catch (e) { console.error('Rappels non enregistrés', e); }
+}
+function notifier({ id, titre, texte }) {
+  const n = new Notification({ title: titre, body: texte, icon: ICONE });
+  affiches.add(n);
+  n.on('click', () => {
+    affiches.delete(n);
+    aOuvrir = id;
+    montrer();
+    // Si la page n'est pas encore chargée, app.js lira aOuvrir à son démarrage
+    fenetre.webContents.executeJavaScript("typeof ECRANS !== 'undefined' && ouvrirDepuisAndroid()").catch(() => {});
+  });
+  n.show();
+}
+
+ipcMain.on('planifier', (_, json) => {
+  traiter(); // d'abord ce qui est dû, avant de remplacer la liste
+  rappels = JSON.parse(json);
+  garder();
+});
+ipcMain.on('lireOuverture', e => {
+  e.returnValue = aOuvrir;
+  aOuvrir = null;
+});
+
+// --- Lancement avec l'ordinateur ---------------------------------------------
+
+function demarrageAuto() { return app.isPackaged && app.getLoginItemSettings({ args: [CACHEE] }).openAtLogin; }
+
+// L'icône près de l'horloge n'existe que si l'appli peut rester ouverte sans fenêtre
+function montrerIcone() {
+  if (icone) icone.destroy();
+  icone = null;
+  if (!demarrageAuto()) return;
+  icone = new Tray(nativeImage.createFromPath(ICONE).resize({ width: 32, height: 32 }));
+  icone.setToolTip('Abonaute');
+  icone.setContextMenu(Menu.buildFromTemplate([{ label: 'Ouvrir Abonaute', click: montrer }, { label: 'Quitter', click: () => app.quit() }]));
+  icone.on('click', montrer);
+}
+ipcMain.on('demarrageAuto', e => { e.returnValue = demarrageAuto(); });
+ipcMain.on('reglerDemarrageAuto', (_, oui) => {
+  if (app.isPackaged) app.setLoginItemSettings({ openAtLogin: !!oui, args: [CACHEE] });
+  montrerIcone();
+});

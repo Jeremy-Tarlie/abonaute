@@ -50,7 +50,7 @@ function changerStatut(abo, statut) {
 }
 
 function ouvrirLien(lien) {
-  if (window.Android) Android.ouvrirLien(lien); else window.open(lien, '_blank', 'noopener');
+  if (peut('ouvrirLien')) Android.ouvrirLien(lien); else window.open(lien, '_blank', 'noopener');
 }
 
 function detail(abo) {
@@ -79,7 +79,7 @@ function detail(abo) {
       !fini && engage && info("Engagé jusqu'au", dateLongue(lire(abo.engagement))),
       info('Coût sur un an', montant(parMois(abo) * 12)),
       paye.length > 0 && info(`Payé depuis le ${lire(debutDe(abo)).toLocaleDateString('fr-FR')}`, montant(paye.reduce((s, p) => s + p.prix, 0))),
-      !fini && info('Rappel', !reglages.rappels ? 'Désactivé' : abo.rappel === false ? 'Non' : rappelsBloques() ? 'Bloqué par Android' : avant(joursDe(abo))),
+      !fini && rappelsPossibles && info('Rappel', !reglages.rappels ? 'Désactivé' : abo.rappel === false ? 'Non' : rappelsBloques() ? `Bloqué par ${SYSTEME}` : avant(joursDe(abo))),
       fini && abo.fin && info('Résilié le', dateLongue(lire(abo.fin))),
       info('État', fini ? 'Résilié' : resilier ? 'À résilier' : 'Actif', resilier && 'rouge'),
       abo.compte && info('Compte', abo.compte)),

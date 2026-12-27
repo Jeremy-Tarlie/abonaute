@@ -5,7 +5,7 @@ let plusTard = ''; // version refusée, plus proposée jusqu'au prochain lanceme
 let cherchee = 0; // heure de la dernière recherche de mise à jour
 
 function chercherMiseAJour() {
-  if (!window.Android || Date.now() - cherchee < 3600000) return;
+  if (!peut('chercherMiseAJour') || Date.now() - cherchee < 3600000) return;
   cherchee = Date.now();
   Android.chercherMiseAJour();
 }

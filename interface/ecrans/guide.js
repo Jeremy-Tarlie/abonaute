@@ -41,20 +41,20 @@ const ETAPES = [
       h('ul', { class: 'infos' }, [['Basic-Fit', enDevise(24.99)], ['Prochain prélèvement', '8 janvier'], ['Coût sur un an', enDevise(24.99 * 13)]].map(([a, b]) => h('li', {}, h('span', { class: 'doux' }, a), h('b', {}, b)))),
       h('p', { class: 'gros accent factice' }, 'Je veux le résilier')] },
   { titre: 'Quatre pages, en bas', texte: "La barre du bas est là sur les pages principales. Touche un nom pour changer de page.",
-    visuel: () => h('ul', { class: 'infos onglets' }, [['maison', 'Accueil', 'Ton ciel et ton total par mois'], ['calendrier', 'Calendrier', 'Les jours où tu es prélevé'], ['analyse', 'Analyse', "Ce que tu as payé, par mois ou par année"], ['reglages', 'Paramètres', 'Thème, rappels, sauvegarde']]
+    visuel: () => h('ul', { class: 'infos onglets' }, [['maison', 'Accueil', 'Ton ciel et ton total par mois'], ['calendrier', 'Calendrier', 'Les jours où tu es prélevé'], ['analyse', 'Analyse', "Ce que tu as payé, par mois ou par année"], ['reglages', 'Paramètres', rappelsPossibles ? 'Thème, rappels, sauvegarde' : 'Thème, monnaie, sauvegarde']]
       .map(([d, a, b]) => h('li', {}, h('i', {}, dessin(d, 25)), h('span', {}, h('b', {}, a), h('small', {}, b))))) },
-  { titre: 'Sois prévenu à temps', texte: () => `Abonaute te prévient ${avant()}${/avant$/.test(avant()) ? '' : ' de'} chaque prélèvement. Ton téléphone peut te demander ton accord. Tu pourras tout changer dans Paramètres.`,
+  { titre: 'Sois prévenu à temps', texte: () => `Abonaute te prévient ${avant()}${/avant$/.test(avant()) ? '' : ' de'} chaque prélèvement. Ton appareil peut te demander ton accord. Tu pourras tout changer dans Paramètres.`,
     visuel: () => [svg(350, 210, poussiere(24, 350, 210, [[90, 0, 260, 210]]) + abonaute('translate(75 0) scale(2)', SALUE)),
       h('div', { class: 'notification' }, h('small', {}, `Abonaute, à ${reglages.heure} h`), h('b', {}, `Basic-Fit : ${enDevise(24.99)}`), 'Prélèvement prévu le 8 janvier.')] }
-];
+].slice(0, rappelsPossibles ? undefined : -1); // la dernière étape active les rappels
 
 function guide() {
   const k = vue.id, n = ETAPES.length;
   if (k === 0) return [
     h('div', { class: 'scene' }, svg(390, 390, poussiere(70, 390, 390) + '<path class="trait" stroke-width="2.5" d="M60 150L130 92L214 120L300 70"/>' + astreSvg(60, 150, 7, '#5fd0dc') + astreSvg(130, 92, 9, '#f07ab0') + astreSvg(214, 120, 7, '#ff9f45') + etoile(300, 70, 26) + abonaute('translate(65 128) scale(2.6)', 'M38 56L24 50M62 54L77 40'))),
     h('div', { class: 'vide' }, h('h1', {}, 'Bienvenue dans Abonaute'),
-      h('p', {}, 'Vois tout ce que tu paies chaque mois, et sois prévenu avant chaque prélèvement.'),
-      h('p', { class: 'petit' }, 'Tes abonnements restent sur ce téléphone.')),
+      h('p', {}, 'Vois tout ce que tu paies chaque mois' + (rappelsPossibles ? ', et sois prévenu avant chaque prélèvement.' : ', et quand tu seras prélevé.')),
+      h('p', { class: 'petit' }, 'Tes abonnements restent sur cet appareil.')),
     h('div', { class: 'bas' },
       h('button', { class: 'gros accent', onclick: () => ouvrir('guide', 1) }, `Découvrir en ${n} étapes`),
       h('button', { class: 'gros discret neutre', onclick: () => finirGuide() }, 'Passer le guide'))];
@@ -67,7 +67,7 @@ function guide() {
       ? h('button', { class: 'gros accent', onclick: () => finirGuide() }, 'Voir mon ciel')
       : [h('button', { class: 'gros accent', onclick: () => finirGuide('ajout') }, 'Ajouter mon premier abonnement'), h('button', { class: 'gros discret neutre', onclick: () => finirGuide() }, 'Plus tard')])];
 
-  const e = ETAPES[k - 1], dernier = k === n, suivant = () => ouvrir('guide', k + 1);
+  const e = ETAPES[k - 1], dernier = k === n && rappelsPossibles, suivant = () => ouvrir('guide', k + 1);
   return [
     h('div', { class: 'progression' },
       h('div', {}, h('p', {}, `Étape ${k} sur ${n}`), h('div', { 'aria-hidden': 'true' }, ETAPES.map((_, i) => h('i', { class: i < k ? 'fait' : '' })))),
@@ -81,7 +81,7 @@ function guide() {
         if (dernier) {
           reglages.rappels = true;
           enregistrerReglages();
-          if (window.Android) Android.demanderNotifications();
+          if (peut('demanderNotifications')) Android.demanderNotifications();
         }
         suivant();
       } }, dernier ? 'Activer les rappels' : 'Suivant'))

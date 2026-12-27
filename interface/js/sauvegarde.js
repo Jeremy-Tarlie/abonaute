@@ -5,7 +5,7 @@ const contenuSauvegarde = () => JSON.stringify({ appli: 'mes-abos', version: 3, 
 function sauvegarder() {
   const contenu = contenuSauvegarde();
   const nom = `abonaute-${iso(aujourdhui())}.json`;
-  if (window.Android) return Android.sauvegarder(nom, contenu);
+  if (peut('sauvegarder')) return Android.sauvegarder(nom, contenu);
   const url = URL.createObjectURL(new Blob([contenu], { type: 'application/json' }));
   h('a', { href: url, download: nom }).click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -14,7 +14,7 @@ function sauvegarder() {
 // Sauvegarde automatique dans le dossier choisi : une écriture après chaque série de changements
 let attente = 0;
 function sauvegarderBientot() {
-  if (!window.Android) return;
+  if (!peut('sauvegardeAuto')) return;
   clearTimeout(attente);
   attente = setTimeout(sauvegarderMaintenant, 1500);
 }
@@ -38,7 +38,7 @@ function etatDossier() {
 }
 
 function choisirSauvegarde() {
-  if (window.Android) return Android.choisirSauvegarde();
+  if (peut('choisirSauvegarde')) return Android.choisirSauvegarde();
   const champ = h('input', { type: 'file', accept: '.json,application/json', onchange: () => champ.files[0] && champ.files[0].text().then(restaurer) });
   champ.click();
 }

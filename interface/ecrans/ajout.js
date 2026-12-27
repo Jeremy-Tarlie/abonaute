@@ -72,7 +72,7 @@ function ajout(abo) {
       champ('Monnaie', champDevise), blocTaux,
       !fini && [champ('Prix prévu plus tard', champFuturPrix), champ('À partir du', champFuturLe),
         h('h3', {}, 'Dates importantes'),
-        champ("Essai gratuit jusqu'au", champEssai), champ("Engagé jusqu'au", champEngagement), champ('Délai du rappel', champJours)],
+        champ("Essai gratuit jusqu'au", champEssai), champ("Engagé jusqu'au", champEngagement), rappelsPossibles && champ('Délai du rappel', champJours)],
       h('h3', {}, 'Pour résilier'),
       champ('Compte utilisé', champCompte), champ('Page pour résilier', champLien), champ('Notes', champNotes)));
   const refuser = (texte, saisie) => {
@@ -131,7 +131,7 @@ function ajout(abo) {
     if (fini) { if (champFin.value) cible.fin = champFin.value; else delete cible.fin; }
     if (!abo) abos.push(cible);
     enregistrer();
-    if (choix.rappel && reglages.rappels && window.Android) Android.demanderNotifications();
+    if (choix.rappel && reglages.rappels && peut('demanderNotifications')) Android.demanderNotifications();
     if (abo) retour(); else ouvrir('accueil');
   };
   return [
@@ -146,7 +146,7 @@ function ajout(abo) {
       h('label', { class: 'champ' }, "Abonné depuis (facultatif, pour l'analyse)", champDepuis),
       fini && h('label', { class: 'champ' }, "Résilié le (pour l'analyse)", champFin),
       logo,
-      !fini && rappel,
+      !fini && rappelsPossibles && rappel,
       options,
       h('div', { class: 'bas' }, erreur, h('button', { class: 'gros accent', type: 'submit' }, abo ? 'Enregistrer' : "Allumer l'étoile")))
   ];

@@ -39,7 +39,7 @@ function retour() {
   return true;
 }
 
-// Appelée par Android quand une notification a été touchée : montre l'abonnement concerné
+// Appelée par l'appli native quand une notification a été touchée : montre l'abonnement concerné
 function ouvrirDepuisAndroid() {
   const id = Android.lireOuverture();
   if (!abos.some(a => a.id === id) || ['ajout', 'releve', 'guide'].includes(vue.nom)) return; // ne pas perdre une saisie
@@ -79,18 +79,16 @@ if (!guideVu()) vue = { nom: 'guide', id: 0 };
 afficher();
 planifier();
 annoncerNouveautes();
-if (window.Android) {
-  Android.majAuto(reglages.majAuto);
-  sauvegardeLue();
-  releveLu();
-  ouvrirDepuisAndroid();
-}
-if (window.Android && guideVu() && reglages.rappels && actifs().some(a => a.rappel !== false)) Android.demanderNotifications();
+if (peut('majAuto')) Android.majAuto(reglages.majAuto);
+if (peut('lireSauvegarde')) sauvegardeLue();
+if (peut('lireReleve')) releveLu();
+if (peut('lireOuverture')) ouvrirDepuisAndroid();
+if (peut('demanderNotifications') && guideVu() && reglages.rappels && actifs().some(a => a.rappel !== false)) Android.demanderNotifications();
 chercherMiseAJour();
 // Au retour dans l'appli, les dates peuvent avoir changé (sauf pendant une saisie)
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
-    if (window.Android) sauvegarderMaintenant();
+    sauvegarderMaintenant();
     return;
   }
   if (!['ajout', 'releve'].includes(vue.nom) && appliquerPrixPrevus(abos)) enregistrer();

@@ -1,15 +1,21 @@
 // Écran Paramètres.
 
 function parametres() {
-  const interrupteur = (texte, cle, apres) => {
-    const b = h('button', { class: 'bascule', role: 'switch', 'aria-checked': String(reglages[cle]), onclick: () => {
-      reglages[cle] = !reglages[cle];
-      b.setAttribute('aria-checked', String(reglages[cle]));
-      enregistrerReglages();
-      if (apres) apres();
+  const bascule = (texte, etat, changer) => {
+    const b = h('button', { class: 'bascule', role: 'switch', 'aria-checked': String(etat), onclick: () => {
+      etat = !etat;
+      b.setAttribute('aria-checked', String(etat));
+      changer(etat);
     } }, texte, h('i'));
     return b;
   };
+  const interrupteur = (texte, cle, apres) => bascule(texte, reglages[cle], etat => {
+    reglages[cle] = etat;
+    enregistrerReglages();
+    if (apres) apres();
+  });
+  // Sur ordinateur ; c'est le système qui retient ce choix, pas les réglages
+  const demarrage = peut('demarrageAuto') && bascule("Lancer Abonaute au démarrage de l'ordinateur", Android.demarrageAuto(), Android.reglerDemarrageAuto);
   const liste = (texte, cle, options, apres) => {
     const s = h('select', { onchange: () => { reglages[cle] = options[s.selectedIndex][0]; enregistrerReglages(); if (apres) apres(); } },
       options.map(([valeur, nom]) => h('option', { selected: valeur === reglages[cle] && '' }, nom)));
@@ -22,7 +28,7 @@ function parametres() {
     pastilles.forEach(p => p.setAttribute('aria-pressed', String(p === e.currentTarget)));
     enregistrerReglages();
   } }));
-  const themes = [['sombre', 'Nuit'], ['clair', 'Jour'], ['auto', 'Comme le téléphone']].map(([nom, texte]) => h('button', { class: 'theme ' + nom, 'aria-pressed': String(reglages.theme === nom), onclick: e => {
+  const themes = [['sombre', 'Nuit'], ['clair', 'Jour'], ['auto', "Comme l'appareil"]].map(([nom, texte]) => h('button', { class: 'theme ' + nom, 'aria-pressed': String(reglages.theme === nom), onclick: e => {
     reglages.theme = nom;
     themes.forEach(t => t.setAttribute('aria-pressed', String(t === e.currentTarget)));
     enregistrerReglages();
@@ -36,7 +42,7 @@ function parametres() {
     } });
     return h('label', { class: 'champ' }, `1 ${d} vaut combien de ${reglages.devise} ?`, saisie);
   });
-  const bloques = rappelsBloques(), dossier = window.Android && JSON.parse(Android.dossierSauvegarde()).nom;
+  const bloques = rappelsBloques(), dossier = peut('dossierSauvegarde') && JSON.parse(Android.dossierSauvegarde()).nom;
   const erreur = h('p', { class: 'erreur', role: 'alert' });
   const budget = h('input', { inputmode: 'decimal', autocomplete: 'off', maxlength: 10, placeholder: 'Pas de limite', value: reglages.budget ? String(reglages.budget).replace('.', ',') : null, oninput: () => {
     const texte = lirePrix(budget.value);
@@ -69,18 +75,24 @@ function parametres() {
 
       h('h2', {}, 'Nouveaux abonnements'),
       h('div', { class: 'rythmes' }, choix('Rythme choisi au départ', 'rythme', RYTHMES)),
-      interrupteur('Rappel activé au départ', 'rappelNouveau'),
+      rappelsPossibles && interrupteur('Rappel activé au départ', 'rappelNouveau'),
 
       h('h2', {}, 'Rappels'),
-      interrupteur('Activer les rappels', 'rappels', () => {
-        if (reglages.rappels && window.Android) Android.demanderNotifications();
+      !rappelsPossibles && [
+        h('p', { class: 'doux' }, "Le site ne peut pas te prévenir quand il est fermé. Pour recevoir des rappels, installe l'appli, puis restaures-y ta sauvegarde."),
+        h('button', { class: 'gros', onclick: () => ouvrirLien('https://github.com/Jeremy-Tarlie/abonaute/releases/latest') }, "Télécharger l'appli")],
+      rappelsPossibles && interrupteur('Activer les rappels', 'rappels', () => {
+        if (reglages.rappels && peut('demanderNotifications')) Android.demanderNotifications();
         afficher();
       }),
-      bloques && h('div', { class: 'alerte' }, dessin('cloche'), h('span', {}, "Android bloque les notifications d'Abonaute."), h('button', { onclick: () => Android.reglerNotifications() }, 'Autoriser')),
-      reglages.rappels && [
+      bloques && h('div', { class: 'alerte' }, dessin('cloche'), h('span', {}, `${SYSTEME} bloque les notifications d'Abonaute.`), h('button', { onclick: () => Android.reglerNotifications() }, 'Autoriser')),
+      rappelsPossibles && reglages.rappels && [
         liste('Quand me prévenir', 'jours', DELAIS),
         liste('Heure du rappel', 'heure', Array.from({ length: 24 }, (_, n) => [n, `${n} h`])),
         interrupteur('Prix dans les notifications', 'prixRappel')],
+      peut('demarrageAuto') && [
+        demarrage,
+        h('p', { class: 'doux' }, "Sans cela, les rappels n'arrivent que quand Abonaute est ouvert. Avec, il reste près de l'horloge quand tu fermes sa fenêtre.")],
 
       h('h2', {}, 'Relevé de banque'),
       h('p', { class: 'doux' }, "Télécharge ton relevé sur le site de ta banque, au format CSV ou OFX, avec au moins 3 mois d'opérations. L'appli y cherche tes abonnements. Le relevé n'est ni gardé, ni envoyé."),
@@ -88,8 +100,8 @@ function parametres() {
       h('button', { class: 'gros', onclick: () => ouvrir('tutoReleve') }, 'Comment télécharger mon relevé ?'),
 
       h('h2', {}, 'Mes données'),
-      h('p', { class: 'doux' }, "Tes abonnements restent sur cet appareil. Garde une sauvegarde avant de changer de téléphone ou de désinstaller l'appli."),
-      window.Android && [
+      h('p', { class: 'doux' }, "Tes abonnements restent sur cet appareil. Garde une sauvegarde avant de changer d'appareil ou de désinstaller l'appli." + (window.Android ? '' : " Ton navigateur peut les effacer si tu vides ses données ou si tu ne reviens pas pendant longtemps.")),
+      peut('choisirDossier') && [
         h('p', { class: 'doux', id: 'etat-dossier' }, etatDossier()),
         h('button', { class: 'gros', onclick: () => Android.choisirDossier() }, dossier ? 'Changer de dossier' : 'Activer la sauvegarde automatique'),
         dossier && h('button', { class: 'gros', onclick: () => { Android.oublierDossier(); afficher(); } }, 'Arrêter la sauvegarde automatique')],
@@ -106,7 +118,7 @@ function parametres() {
         afficher();
       }) }, 'Effacer tous les abonnements'),
 
-      window.Android && [
+      peut('majAuto') && [
         h('h2', {}, 'Mises à jour'),
         interrupteur('Installer les nouvelles versions toutes seules', 'majAuto'),
         h('p', { class: 'doux' }, "Si c'est désactivé, l'appli te prévient et attend ton accord.")],

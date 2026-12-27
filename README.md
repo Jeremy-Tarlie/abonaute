@@ -1,80 +1,44 @@
 # Abonaute
 
-Application Android pour voir ce que coûtent tes abonnements chaque mois et être prévenu avant chaque prélèvement.
+Vois ce que coûtent tes abonnements chaque mois, et sois prévenu avant chaque prélèvement. Chaque abonnement allume une étoile, et ton ciel grandit avec eux.
 
-Chaque abonnement allume une étoile, et leur nombre choisit la constellation affichée : plus l'étoile est grosse, plus l'abonnement est cher ; la plus brillante est le prochain prélèvement.
+| Accueil | Calendrier | Analyse | Abonnement |
+| --- | --- | --- | --- |
+| ![Accueil : total par mois et constellation des abonnements](images/accueil.png) | ![Calendrier des prélèvements du mois](images/calendrier.png) | ![Analyse de ce qui a été payé](images/analyse.png) | ![Détail d'un abonnement à résilier](images/abonnement.png) |
 
-## Fonctions
-
-- **Accueil** : le ciel de tes abonnements et le total par mois.
-- **Calendrier** : les jours où tu es prélevé.
-- **Analyse** : ce que tu as payé, par mois ou par année.
-- **Rappels** : une notification avant chaque prélèvement, avec le délai et l'heure de ton choix, pour tous ou pour un seul abonnement.
-- **Essai gratuit, engagement, prix qui change** : note la date, l'appli te prévient avant.
-- **Partage et monnaies** : ne compte que ta part, et convertis avec le taux que tu indiques.
-- **Résiliation** : marque un abonnement « à résilier », puis « résilié ». Garde la page web, le compte utilisé et tes notes.
-- **Import d'un relevé bancaire** (CSV ou OFX) : l'appli y repère les abonnements et les changements de prix. Tu peux aussi partager le fichier vers Abonaute depuis une autre appli. Un tutoriel explique comment télécharger le fichier selon la banque.
-- **Sauvegarde** : dans un fichier, à la main ou automatiquement dans un dossier de ton choix.
-- **Widget** : le total, les prochains prélèvements et ta constellation sur l'écran d'accueil. Il s'adapte à la taille que tu lui donnes.
-
-## Vie privée
-
-Les abonnements et les relevés importés restent sur le téléphone, et la sauvegarde d'Android vers Google Drive est désactivée. Si tu actives la sauvegarde automatique, une copie va dans le dossier que tu choisis. L'appli n'utilise Internet que pour chercher et télécharger ses mises à jour sur GitHub.
+- **Rappels** avant un prélèvement, la fin d'un essai gratuit ou d'un engagement
+- **Import d'un relevé bancaire** (CSV ou OFX) pour trouver tes abonnements
+- **Partage, monnaies, budget** et suivi des résiliations
+- **Vie privée** : pas de compte, tes données restent sur ton appareil
 
 ## Installer
 
-Il faut Android 7 ou plus.
+| | Comment | Rappels |
+| --- | --- | --- |
+| **Android** 7 ou plus | `abonaute.apk` dans les [Releases](https://github.com/Jeremy-Tarlie/abonaute/releases). Se met à jour seul. | Oui |
+| **Site** | <https://jeremy-tarlie.github.io/abonaute/>. Marche hors ligne et peut s'installer depuis le navigateur. | Non |
+| **Windows** | Pas encore dans les Releases. Non signé : Smart App Control peut le bloquer. | Si l'appli est ouverte |
+| **iPhone** iOS 16 ou plus | Pas encore dans les Releases. À installer avec [AltStore](https://altstore.io) ou [Sideloadly](https://sideloadly.io). | Oui |
 
-1. Télécharge `abonaute.apk` depuis la page [Releases](https://github.com/Jeremy-Tarlie/abonaute/releases).
-2. Ouvre le fichier sur ton téléphone et autorise l'installation si Android le demande.
+Le widget et la sauvegarde automatique n'existent que sur Android. Pour changer d'appareil : Paramètres, « Sauvegarder dans un fichier », puis « Restaurer une sauvegarde ».
 
-L'appli cherche ensuite elle-même ses nouvelles versions. L'installation automatique se désactive dans Paramètres.
+## Développer
 
-## Construire l'APK
+L'interface est en HTML, CSS et JavaScript, sans dépendance. Chaque plateforme l'affiche et lui ajoute ses fonctions.
 
-Il faut un JDK (17 ou plus) et le [SDK Android](https://developer.android.com/tools/sdkmanager), avec `ANDROID_HOME` qui indique son dossier. Sous Windows, lance le script dans Git Bash.
+| Dossier | Contenu | Construire (résultat dans `dist/`) |
+| --- | --- | --- |
+| `interface/` | L'appli : `ecrans/` et `js/` | |
+| `android/` | Java | `sh android/build.sh` (JDK 17, SDK Android) |
+| `iphone/` | Swift | `sh iphone/build.sh` (Mac avec Xcode) |
+| `ordinateur/` | Electron | `cd ordinateur && npm ci && npm run build` |
+| `site/` | Installation et mode hors ligne | `node site/construire.mjs` |
+| `tests/` | Calculs et lecture des relevés | `node --test tests/*.test.mjs` |
 
-```sh
-sdkmanager "platforms;android-35" "build-tools;35.0.0"
-sh build.sh
-```
+GitHub Actions construit tout à chaque envoi sur `main` et publie le site. Pour publier une version, complète `interface/js/nouveautes.js`, puis envoie un tag comme `v1.4`.
 
-Le résultat est `abonaute.apk`. Pour activer la recherche de mises à jour dans cette version, indique le dépôt : `DEPOT=Jeremy-Tarlie/abonaute sh build.sh`.
-
-Au premier lancement, le script crée la clé de signature `cle.keystore`. Garde-la en lieu sûr et ne la publie pas : Android refuse une mise à jour signée avec une autre clé.
-
-## Tester
-
-Avec Node.js, sans rien installer d'autre :
-
-```sh
-node --test tests/*.test.mjs
-```
-
-## Publier une version
-
-GitHub Actions construit l'APK à chaque envoi sur `main`. Le secret `CLE_BASE64` (le fichier `cle.keystore` encodé en base64) doit être défini dans *Settings > Secrets and variables > Actions*.
-
-Complète d'abord la liste des nouveautés dans `assets/nouveautes.js`. Un tag commençant par `v` publie aussi l'APK dans les Releases :
-
-```sh
-git tag v1.3
-git push origin v1.3
-```
-
-Le dépôt doit être public pour que l'appli installée trouve ses mises à jour.
-
-## Organisation du code
-
-| Dossier ou fichier | Contenu |
-| --- | --- |
-| `assets/` | L'interface, en HTML, CSS et JavaScript sans dépendance : un fichier par écran, `calculs.js` pour les dates et les prix, `donnees.js` pour l'enregistrement, `app.js` pour la navigation |
-| `src/` | La partie Android, en Java : affichage, rappels, widget, sauvegarde automatique, mises à jour |
-| `res/` | Icônes, thème et widget |
-| `tests/` | Tests des calculs et de la lecture des relevés |
-| `build.sh` | Construction de l'APK |
-| `.github/workflows/apk.yml` | Construction et publication automatiques |
+La clé `android/cle.keystore` signe l'APK. Garde-la en lieu sûr et ne la publie pas : sans elle, les mises à jour ne s'installent plus. GitHub la lit dans le secret `CLE_BASE64`.
 
 ## Licence
 
-Le code est sous licence [MIT](LICENSE). Les éléments tiers gardent leur propre licence : voir [assets/LICENCES.txt](assets/LICENCES.txt).
+[MIT](LICENSE). Les polices ont leur [propre licence](interface/LICENCES.txt).
