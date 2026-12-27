@@ -1,6 +1,10 @@
 // Ce qui change à chaque version, de la plus récente à la plus ancienne. À compléter avant de publier un tag.
 
 const NOUVEAUTES = [
+  { version: '1.4', points: [
+    'Abonaute existe aussi sur Windows et sur iPhone.',
+    "Pour y retrouver tes abonnements : « Sauvegarder dans un fichier » ici, puis « Restaurer une sauvegarde » là-bas."
+  ] },
   { version: '1.3', points: [
     "Nouveau widget : il s'adapte à sa taille, d'une simple rangée à un grand format avec ta constellation.",
     'Il montre plusieurs prélèvements : touche une ligne pour ouvrir l\'abonnement.',

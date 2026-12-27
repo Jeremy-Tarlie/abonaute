@@ -17,8 +17,8 @@ Vois ce que coûtent tes abonnements chaque mois, et sois prévenu avant chaque 
 | --- | --- | --- |
 | **Android** 7 ou plus | `abonaute.apk` dans les [Releases](https://github.com/Jeremy-Tarlie/abonaute/releases). Se met à jour seul. | Oui |
 | **Site** | Pas en ligne, seulement sur ton ordinateur : `node site/ouvrir.mjs`, puis <http://localhost:8765>. Installé depuis Chrome ou Edge, il s'ouvre ensuite seul. | Non |
-| **Windows** | Pas encore dans les Releases. Non signé : Smart App Control peut le bloquer. | Si l'appli est ouverte |
-| **iPhone** iOS 16 ou plus | Pas encore dans les Releases. À installer avec [AltStore](https://altstore.io) ou [Sideloadly](https://sideloadly.io). | Oui |
+| **Windows** | `abonaute-windows.exe` dans les [Releases](https://github.com/Jeremy-Tarlie/abonaute/releases). Non signé : Smart App Control peut le bloquer. | Si l'appli est ouverte |
+| **iPhone** iOS 16 ou plus | `abonaute.ipa` dans les [Releases](https://github.com/Jeremy-Tarlie/abonaute/releases). À installer avec [AltStore](https://altstore.io) ou [Sideloadly](https://sideloadly.io). | Oui |
 
 Le widget et la sauvegarde automatique n'existent que sur Android. Pour changer d'appareil : Paramètres, « Sauvegarder dans un fichier », puis « Restaurer une sauvegarde ».
 
