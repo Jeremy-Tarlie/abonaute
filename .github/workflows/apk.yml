@@ -105,7 +105,7 @@ jobs:
           if-no-files-found: error
 
   iphone:
-    runs-on: macos-latest
+    runs-on: macos-26-intel # les Mac arm64 de GitHub sont souvent saturés
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
