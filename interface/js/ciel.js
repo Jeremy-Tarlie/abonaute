@@ -124,13 +124,18 @@ function constellation(etoiles, o = {}) {
   }
   if (o.poussiere) s = poussiere(o.poussiere, l, h, boites) + s;
   const dessin = svg(l, h, s, o.titre);
+  // Place d'une étoile à l'écran, pour les animations qui partent d'elle ou y reviennent (voir zoom.js)
+  dessin.place = i => {
+    const cadre = dessin.getBoundingClientRect(), k = l / cadre.width;
+    return { i, dessin, e: f.e, l, x: cadre.left + P[i][0] / k, y: cadre.top + P[i][1] / k, r: (i || o.sansJaune ? rayon(i) : 12) / k };
+  };
   // Toucher près d'une étoile la choisit : le doigt est plus gros qu'elle
   if (o.toucher) dessin.onclick = e => {
     const cadre = dessin.getBoundingClientRect(), k = l / cadre.width;
     const x = (e.clientX - cadre.left) * k, y = (e.clientY - cadre.top) * k;
     let proche = 0, distance = Infinity;
     P.forEach((p, i) => { const d = Math.hypot(p[0] - x, p[1] - y); if (d < distance) { distance = d; proche = i; } });
-    if (distance < 34) o.toucher(proche, { i: proche, dessin, e: f.e, l, x: cadre.left + P[proche][0] / k, y: cadre.top + P[proche][1] / k, r: (proche || o.sansJaune ? rayon(proche) : 12) / k });
+    if (distance < 34) o.toucher(proche, dessin.place(proche));
   };
   return dessin;
 }

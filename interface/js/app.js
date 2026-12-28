@@ -36,6 +36,7 @@ function afficher(mouvement) {
   $('onglets').replaceChildren(...[['accueil', 'Accueil', 'maison'], ['calendrier', 'Calendrier', 'calendrier'], ['analyse', 'Analyse', 'analyse'], ['parametres', 'Paramètres', 'reglages']]
     .map(([nom, texte, d]) => h('button', { 'aria-current': onglet === nom && 'page', onclick: () => ouvrir(nom) }, dessin(d), texte)));
   animerAbonautes($('ecran'));
+  sansRisque(lancerFilantes);
   if (mouvement) {
     mesurerFluidite();
     if (grandMouvement() && vue.nom === 'calendrier') sansRisque(() => pluie(mouvement));
@@ -47,9 +48,10 @@ function afficher(mouvement) {
 function retour() {
   if (fenetre) { fenetre.close(); return true; }
   if (pile.length) {
+    const abo = vue.nom === 'detail' && abos.find(a => a.id === vue.id);
     vue = pile.pop();
-    afficher('arriere');
-    window.scrollTo(0, vue.y);
+    const revenir = mouvement => { afficher(mouvement); window.scrollTo(0, vue.y); };
+    if (!abo || !remonter(abo, revenir)) revenir('arriere');
   } else if (vue.nom !== 'accueil' && ECRANS[vue.nom].onglet) ouvrir('accueil');
   else return false;
   return true;

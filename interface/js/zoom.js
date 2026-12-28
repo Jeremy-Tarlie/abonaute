@@ -78,7 +78,22 @@ function onde(boite, x, y, couleur, debut, taille, duree = 520) {
   o.animate([{ transform: 'scale(.2)', opacity: 0 }, { opacity: .9, offset: .08 }, { transform: `scale(${taille})`, opacity: 0 }], option(duree, debut, 'ease-out'));
 }
 
-// p : étoile touchée, { i, dessin, x, y, r } (voir constellation)
+// Copie du ciel, qui grandit autour de l'étoile p ; celle-ci est remplacée par la « voyageuse »
+function copierCiel(p, cadre) {
+  const copie = p.dessin.cloneNode(true);
+  copie.style.cssText = `position:absolute;left:${cadre.left}px;top:${cadre.top}px;width:${cadre.width}px;height:${cadre.height}px;overflow:visible;transform-origin:${p.x - cadre.left}px ${p.y - cadre.top}px`;
+  copie.querySelectorAll('.astre-ciel')[p.i].style.display = 'none';
+  return copie;
+}
+// Copie de l'écran affiché, posée exactement au même endroit
+function copierEcran() {
+  const avant = $('ecran').cloneNode(true), voile = h('div', { class: 'couche' }, avant, $('onglets').cloneNode(true));
+  avant.classList.remove('entree', 'avant', 'arriere', 'fondu', 'surplace');
+  avant.style.cssText = `position:absolute;left:0;right:0;top:${-window.scrollY}px`;
+  return { avant, voile };
+}
+
+// p : étoile touchée, voir dessin.place dans constellation
 function plonger(abo, p) {
   if (!mouvementPossible()) { ouvrir('detail', abo.id); return; }
   sansRisque(() => animerPlongee(abo, p), () => { if (vue.nom !== 'detail') ouvrir('detail', abo.id); });
@@ -87,12 +102,7 @@ function plonger(abo, p) {
 // Appareil lent : plus courte, et rien que des déplacements que l'écran sait faire sans tout redessiner
 function animerPlongee(abo, p) {
   const principale = estPrincipale(abo), c = principale ? 'var(--accent)' : vive(abo);
-  const cadre = p.dessin.getBoundingClientRect(), copie = p.dessin.cloneNode(true), ciel = h('div', { class: 'couche' }, copie);
-  copie.style.cssText = `position:absolute;left:${cadre.left}px;top:${cadre.top}px;width:${cadre.width}px;height:${cadre.height}px;overflow:visible;transform-origin:${p.x - cadre.left}px ${p.y - cadre.top}px`;
-  copie.querySelectorAll('.astre-ciel')[p.i].style.display = 'none'; // remplacée par celle qui grandit
-  const avant = $('ecran').cloneNode(true), voile = h('div', { class: 'couche' }, avant, $('onglets').cloneNode(true));
-  avant.classList.remove('entree', 'avant', 'arriere', 'fondu', 'surplace');
-  avant.style.cssText = `position:absolute;left:0;right:0;top:${-window.scrollY}px`;
+  const cadre = p.dessin.getBoundingClientRect(), copie = copierCiel(p, cadre), ciel = h('div', { class: 'couche' }, copie), { avant, voile } = copierEcran();
   avant.querySelector('.un-ciel svg').style.visibility = 'hidden';
 
   ouvrir('detail', abo.id);
@@ -144,4 +154,49 @@ function animerPlongee(abo, p) {
     e.animate([{ opacity: 0, transform: 'translateY(22px)' }, { opacity: 1, transform: 'none' }], option(340, T - 60 + i * 38, 'ease-out', 'backwards')));
   setTimeout(() => { boite.style.pointerEvents = 'none'; }, T); // la fiche est là : on peut déjà la toucher
   setTimeout(() => boite.remove(), T + 750);
+}
+
+// Retour depuis une fiche : le chemin inverse, l'étoile reprend sa place dans le ciel.
+// revenir affiche l'écran précédent. Renvoie false s'il n'y a pas de ciel où retourner.
+function remonter(abo, revenir) {
+  const m = morceaux(), c = vue.nom === 'accueil' ? !parGroupe && m.length === 1 && m[0] : vue.nom === 'constellation' && m[Math.min(vue.id, m.length - 1)];
+  const i = c ? c.abos.indexOf(abo) : -1, vrai = $('ecran').querySelector('.fiche .astre');
+  if (i < 0 || !vrai || !mouvementPossible()) return false;
+  const but = vrai.getBoundingClientRect();
+  if (but.bottom < 0) return false; // la fiche a défilé : son étoile n'est plus visible
+  const { avant, voile } = copierEcran(), coeur = vrai.cloneNode(true);
+  revenir();
+  const dessin = $('ecran').querySelector('.un-ciel svg');
+  sansRisque(() => animerRemontee(abo, dessin.place(i), but, avant, voile, coeur), () => { dessin.style.visibility = ''; });
+  mesurerFluidite();
+  return true;
+}
+function animerRemontee(abo, p, but, avant, voile, coeur) {
+  const principale = estPrincipale(abo), cadre = p.dessin.getBoundingClientRect(), bx = but.left + 48, by = but.top + 48;
+  const T = leger ? 600 : 1000, k = cielProche(abo).echelle / p.e, zoom = k * p.l / cadre.width, e0 = p.r / 48, pasCiel = [], pasEtoile = [];
+  for (let j = 0; j <= 60; j++) {
+    const m = 1 - lisse(0, .94, j / 60), dx = (bx - p.x) * m, dy = (by - p.y) * m;
+    pasCiel.push({ transform: `translate(${dx}px,${dy}px) scale(${Math.pow(zoom, m)})` });
+    pasEtoile.push({ transform: `translate(${dx - bx + p.x}px,${dy - by + p.y}px) scale(${Math.pow(e0, 1 - m)})` });
+  }
+  const copie = copierCiel(p, cadre), astre = h('div', { class: 'voyageuse', style: `left:${bx - 48}px;top:${by - 48}px` }, principale && branches(), coeur);
+  avant.querySelectorAll('.astre, .branches').forEach(e => { e.style.visibility = 'hidden'; });
+  const boite = h('div', { class: 'passage' }, h('div', { class: 'couche' }, copie), voile, astre);
+  p.dessin.style.visibility = 'hidden'; // sinon on verrait deux ciels, le temps que la copie arrive
+  document.body.append(boite);
+  voile.animate([{ opacity: 1 }, { opacity: 0 }], option(260, 0, 'linear'));
+  copie.animate(pasCiel, option(T, 0, 'linear'));
+  astre.animate(pasEtoile, option(T, 0, 'linear'));
+  if (!leger) {
+    copie.querySelectorAll('.trait').forEach(e => e.animate([{ strokeWidth: 3 / k }, { strokeWidth: 2 }], option(T - 150, 0)));
+    copie.querySelectorAll('.astre-ciel').forEach(e => e.animate([{ transform: `scale(${(e.matches('.prochaine') ? 1.3 : 1.5) / k})` }, { transform: 'none' }], option(T - 150, 0)));
+  }
+  copie.querySelectorAll('text').forEach(t => t.animate([{ opacity: 0 }, { opacity: 1 }], option(260, T - 260, 'linear')));
+  coeur.querySelector('svg, b').animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.3)' }], option(260, T * .25, 'ease-in'));
+  if (principale) coeur.animate([{ transform: 'none' }, { transform: 'scale(0)' }], option(320, T * .35, 'ease-in')); // redevient une étoile jaune
+  // Le reste de l'écran réapparaît autour du ciel, déjà exactement à sa place
+  boite.animate([{ backgroundColor: getComputedStyle(document.body).backgroundColor }, { backgroundColor: 'transparent' }], option(320, T - 320, 'linear'));
+  onde(boite, p.x, p.y, principale ? 'var(--accent)' : vive(abo), T - 60, 1, 420);
+  setTimeout(() => { p.dessin.style.visibility = ''; copie.remove(); astre.remove(); boite.style.pointerEvents = 'none'; }, T + 20);
+  setTimeout(() => boite.remove(), T + 400);
 }

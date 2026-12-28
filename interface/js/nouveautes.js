@@ -1,6 +1,10 @@
 // Ce qui change à chaque version, de la plus récente à la plus ancienne. À compléter avant de publier un tag.
 
 const NOUVEAUTES = [
+  { version: '1.8', points: [
+    'Des étoiles filantes traversent ton ciel : touche-les vite, elles se brisent en mille morceaux !',
+    "Retour depuis un abonnement : l'étoile reprend sa place dans ta constellation."
+  ] },
   { version: '1.7', points: [
     "Touche une étoile de ton ciel : tu plonges jusqu'à elle.",
     'Calendrier : les prélèvements arrivent en étoiles filantes. Touche un jour étoilé pour voir ce qui est prélevé.',
