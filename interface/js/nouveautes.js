@@ -1,6 +1,11 @@
 // Ce qui change à chaque version, de la plus récente à la plus ancienne. À compléter avant de publier un tag.
 
 const NOUVEAUTES = [
+  { version: '1.13', points: [
+    "Déplace ton abonaute où tu veux sur l'accueil : il reste là où tu le poses, même après avoir fermé l'appli.",
+    'Lance-le : il file dans la direction de ton doigt. Garde le doigt appuyé puis lâche pour le faire décoller.',
+    "Plus d'ombres sur la planète des Paramètres."
+  ] },
   { version: '1.12', points: [
     "Ton abonaute a un prénom et des tenues à gagner avec tes trophées. Son humeur suit ton budget, et il te donne des conseils.",
     "Économiser, dans Analyse : services en double, paiement à l'année et défi du mois.",

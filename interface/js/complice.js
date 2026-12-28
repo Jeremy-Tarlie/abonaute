@@ -59,68 +59,121 @@ function rendreJoueur(perso) {
   };
   const choisir = ou => derniereReponse = auHasard(REPONSES[ou].filter(n => n !== derniereReponse));
 
+  // Où il a été posé, par rapport à sa place de départ (dans le repère du personnage)
+  let ou = { x: 0, y: 0 };
+  const poser = (x, y) => { ou = { x, y }; perso.style.transform = x || y ? `translate(${x}px, ${y}px)` : ''; perso.pose = ou; };
+  perso.pose = ou;
+  const compagnon = perso.closest('.compagnon');
+  // Jusqu'où il peut aller, en pixels : tout l'écran sur l'accueil, son dessin ailleurs
+  const limites = () => {
+    const c = dessinEntier.getBoundingClientRect(), bas = $('onglets').getBoundingClientRect();
+    if (!compagnon) return [c.left, Math.max(0, c.top), c.right, Math.min(innerHeight, c.bottom)];
+    const e = $('ecran').getBoundingClientRect();
+    return [Math.max(0, e.left), 0, Math.min(innerWidth, e.right), bas.height ? bas.top : innerHeight];
+  };
+  // Ramène un déplacement voulu (repère du personnage) dans les limites ; m : du personnage au repos vers l'écran
+  const borner = (x, y, m) => {
+    const [g, h_, d, b] = limites(), k = Math.hypot(m.a, m.b), cx = m.a * 50 + m.e, cy = m.d * 52 + m.f, serre = (v, min, max) => max < min ? v : Math.max(min, Math.min(max, v));
+    return [(serre(cx + x * k, g + 24 * k, d - 24 * k) - cx) / k, (serre(cy + y * k, h_ + 36 * k, b - 36 * k) - cy) / k];
+  };
+
   perso.addEventListener('pointerdown', e => {
     if (prise || (e.pointerType === 'mouse' && e.button)) return;
-    const m = perso.getScreenCTM().inverse(), cadre = dessinEntier.getBoundingClientRect(), lui = perso.querySelector('[data-p=corps]').getBoundingClientRect();
-    prise = { id: e.pointerId, m, depart: local(e, m), x: 0, y: 0, vite: 0, t: performance.now(),
-      bornes: [cadre.left - lui.left, cadre.right - lui.right, cadre.top - lui.top, cadre.bottom - lui.bottom], sx: e.clientX, sy: e.clientY };
+    if (perso.vol) { // attrapé en plein vol : il s'arrête là où il est
+      const n = new DOMMatrixReadOnly(getComputedStyle(perso).transform);
+      perso.vol.cancel();
+      perso.vol = null;
+      // La rotation tourne autour de (50, 55) : on retire son décalage
+      poser(n.e - (50 - n.a * 50 - n.c * 55), n.f - (55 - n.b * 50 - n.d * 55));
+    }
+    const m = perso.parentNode.getScreenCTM(), p = local(e, m.inverse());
+    prise = { id: e.pointerId, m, inverse: m.inverse(), depart: { x: p.x - ou.x, y: p.y - ou.y }, traces: [], sx: e.clientX, sy: e.clientY };
     try { perso.setPointerCapture(e.pointerId); } catch (erreur) {}
-    if (!tient && !mouvementsReduits.matches) prise.long = setTimeout(() => { if (!prise || prise.tire) return; prise = null; decoller(perso, faire); }, 550);
+    // Appui long : il se prépare, et décolle quand on lâche. Bouger le doigt entre-temps le déplace, tout simplement.
+    if (!tient && !mouvementsReduits.matches) prise.long = setTimeout(() => { if (prise && !prise.tire) { prise.pret = true; parler(perso, '3, 2, 1…', 4000); } }, 650);
   });
   perso.addEventListener('pointermove', e => {
-    if (!prise || e.pointerId !== prise.id || tient || mouvementsReduits.matches) return;
-    let dx = e.clientX - prise.sx, dy = e.clientY - prise.sy;
+    if (!prise || e.pointerId !== prise.id || tient) return;
     if (!prise.tire) {
-      if (Math.hypot(dx, dy) < 9 || (perso.geste === 'fusee' && perso.occupe > Date.now())) return;
+      if (Math.hypot(e.clientX - prise.sx, e.clientY - prise.sy) < 5 || (perso.geste === 'fusee' && perso.finGeste > Date.now())) return;
       clearTimeout(prise.long);
       prise.tire = true;
       perso.style.cursor = 'grabbing';
-      if (perso.retour) perso.retour.cancel();
       faire('gigote');
-      prise.gigote = setInterval(() => { perso.occupe = Date.now() + 900; interrompre(perso, 'gigote'); }, 700);
+      if (!mouvementsReduits.matches) prise.gigote = setInterval(() => { perso.occupe = Date.now() + 900; interrompre(perso, 'gigote'); }, 700);
     }
-    const [g, d, h_, b] = prise.bornes, t = performance.now();
-    dx = Math.max(Math.min(g, 0), Math.min(Math.max(d, 0), dx));
-    dy = Math.max(Math.min(h_, 0), Math.min(Math.max(b, 0), dy));
-    const p = local({ clientX: prise.sx + dx, clientY: prise.sy + dy }, prise.m), x = p.x - prise.depart.x, y = p.y - prise.depart.y;
-    prise.vite = .6 * prise.vite + .4 * Math.hypot(x - prise.x, y - prise.y) / Math.max(1, t - prise.t);
-    prise.penche = Math.max(-28, Math.min(28, (x - prise.x) * 3));
-    Object.assign(prise, { x, y, t });
-    perso.style.transform = `translate(${x}px, ${y}px) rotate(0deg)`;
+    const p = local(e, prise.inverse), t = performance.now();
+    poser(...borner(p.x - prise.depart.x, p.y - prise.depart.y, prise.m));
+    const [g, h_, d] = limites();
+    if (e.clientX < g + 80 || e.clientX > d - 80 || e.clientY < h_ + 100) taire(perso); // sa bulle serait coupée par le bord
+    prise.traces = [...prise.traces.filter(q => t - q.t < 90), { t, ...ou }];
+    if (compagnon) surFond(perso, ou);
   });
   const lacher = e => {
     if (!prise || e.pointerId !== prise.id) return;
-    const { x, y, vite, tire, depart, long, gigote, t } = prise;
+    const { m, traces, tire, pret, depart, long, gigote } = prise;
     prise = null;
     clearTimeout(long);
     clearInterval(gigote);
     perso.style.cursor = '';
-    if (!tire) { if (e.type === 'pointerup') toucher(depart); return; }
-    // Il revient comme au bout d'un élastique ; lancé fort, il fait des tours sur lui-même
-    const lance = vite > .25 && performance.now() - t < 90, tours = lance ? (x > 0 ? -720 : 720) : 0, pas = [];
-    for (let i = 0; i <= 30; i++) {
-      const u = i / 30, r = Math.exp(-5 * u) * Math.cos(9.5 * u) * (1 - u), a = tours * (1 - Math.pow(1 - u, 2));
-      pas.push({ transform: `translate(${x * r}px, ${y * r}px) translate(50px, 55px) rotate(${a}deg) translate(-50px, -55px)` });
+    if (!tire) {
+      if (pret) { taire(perso); if (e.type === 'pointerup') decoller(perso, faire); } else if (e.type === 'pointerup') toucher(depart);
+      return;
     }
-    perso.style.transform = '';
     taire(perso);
-    perso.retour = perso.animate(pas, { duration: lance ? 1500 : 1000, easing: 'linear' });
-    if (lance) { interrompre(perso, 'gigote'); perso.occupe = Date.now() + 5200; setTimeout(() => { if (perso.isConnected && !prise) faire('tournis'); }, 1450); } else faire('surprise', 'pose');
+    // Il reste là où on le pose. Lancé, il file dans la direction du doigt en tournant sur lui-même, puis s'arrête.
+    const a = traces[0], b = traces[traces.length - 1], dt = a && b.t - a.t, frais = b && performance.now() - b.t < 60;
+    const vx = dt > 8 ? (b.x - a.x) / dt : 0, vy = dt > 8 ? (b.y - a.y) / dt : 0, lance = frais && Math.hypot(vx, vy) * Math.hypot(m.a, m.b) > .55 && !mouvementsReduits.matches && perso.animate;
+    if (lance) {
+      const de = ou, [x, y] = borner(ou.x + vx * 260, ou.y + vy * 260, m), tours = vx < 0 ? -360 : 360, pas = [];
+      for (let i = 0; i <= 24; i++) {
+        const u = 1 - Math.pow(1 - i / 24, 3);
+        pas.push({ transform: `translate(${de.x + (x - de.x) * u}px, ${de.y + (y - de.y) * u}px) translate(50px, 55px) rotate(${tours * u}deg) translate(-50px, -55px)` });
+      }
+      poser(x, y);
+      const vol = perso.vol = perso.animate(pas, { duration: 900, easing: 'linear' });
+      perso.occupe = Date.now() + 5000;
+      vol.onfinish = () => { if (perso.vol !== vol) return; perso.vol = null; if (perso.isConnected && !prise) faire('tournis'); };
+    } else faire('surprise', 'pose');
+    if (compagnon) { surFond(perso, ou); retenirPlace(perso, ou); }
   };
+  // « touch-action » ne vaut pas pour un morceau de dessin SVG : sans ceci, le téléphone fait défiler la page et coupe le déplacement
+  if (!tient) for (const nom of ['touchstart', 'touchmove']) perso.addEventListener(nom, e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
   perso.addEventListener('pointerup', lacher);
   perso.addEventListener('pointercancel', lacher);
   perso.addEventListener('click', e => e.stopPropagation()); // le bilan de l'année change de page au toucher
   perso.addEventListener('contextmenu', e => e.preventDefault());
 }
 
-// Il flotte aussi en petit dans le ciel de l'accueil, dans un dessin posé par-dessus la constellation
+// Il flotte aussi en petit dans l'accueil, dans un dessin posé par-dessus la constellation. On peut le poser où on veut : il s'en souvient.
 function inviterAbonaute() {
   const ciel = vue.nom === 'accueil' && reglages.compagnon && $('ecran').querySelector('.un-ciel'), dessin = ciel && ciel.querySelector('svg');
-  const place = dessin && dessin.libre && dessin.libre();
-  if (!place) return;
-  const { width, height } = dessin.viewBox.baseVal;
-  dessin.after(svg(width, height, abonaute(`translate(${place.x - 50 * place.e} ${place.y - 52 * place.e}) scale(${place.e})`, SALUE, { premier: 'coucou', humeur: humeur() }), '', 'compagnon'));
-  if (reglages.conseils) conseiller(dessin.nextSibling.querySelector('.abonaute'));
+  if (!dessin || !dessin.libre) return;
+  const { width, height } = dessin.viewBox.baseVal, libre = dessin.libre(), choisie = reglages.placeAbonaute;
+  if (!libre && !choisie) return;
+  const place = { e: libre ? libre.e : .5 };
+  if (choisie) { // la page a pu raccourcir depuis : il y reste visible
+    const c = dessin.getBoundingClientRect(), page = $('ecran').getBoundingClientRect(), k = width / c.width;
+    place.x = Math.max(16, Math.min(width - 16, choisie.x));
+    place.y = Math.max((page.top - c.top) * k + 28, Math.min((page.bottom - c.top) * k - 130, choisie.y));
+  } else Object.assign(place, { x: libre.x, y: libre.y });
+  const lui = svg(width, height, abonaute(`translate(${place.x - 50 * place.e} ${place.y - 52 * place.e}) scale(${place.e})`, SALUE, { premier: 'coucou', humeur: humeur() }), '', 'compagnon');
+  lui.place = place;
+  dessin.after(lui);
+  const perso = lui.querySelector('.abonaute');
+  surFond(perso, { x: 0, y: 0 });
+  if (reglages.conseils) conseiller(perso);
+}
+const placeDe = (perso, ou) => { const p = perso.closest('.compagnon').place; return { x: p.x + ou.x * p.e, y: p.y + ou.y * p.e }; };
+// En thème clair, sa combinaison blanche ne se voit que sur la nuit : hors du ciel, elle bleuit
+function surFond(perso, ou) {
+  const lui = perso.closest('.compagnon'), { x, y } = placeDe(perso, ou), { width, height } = lui.viewBox.baseVal;
+  lui.classList.toggle('dehors', x < 0 || x > width || y < 0 || y > height + 30);
+}
+function retenirPlace(perso, ou) {
+  const { x, y } = placeDe(perso, ou);
+  reglages.placeAbonaute = { x: Math.round(x), y: Math.round(y) };
+  enregistrerReglages();
 }
 // De temps en temps, il donne un conseil ; pas plus de quatre par visite, pour ne pas fatiguer
 let rangConseil = 0;
@@ -144,7 +197,8 @@ function conseiller(perso) {
 function decoller(perso, faire) {
   faire('fusee');
   const haut = -(perso.getBoundingClientRect().bottom - perso.ownerSVGElement.getBoundingClientRect().top) / Math.abs(perso.getScreenCTM().d) - 30;
-  perso.animate([[0, 0], [.21, 0], [.24, -3, 'ease-in'], [.46, haut], [.6, haut, 'ease-in'], [.8, 0], [1, 0]].map(([offset, y, easing = 'linear']) => ({ offset, transform: `translate(0px, ${y}px)`, easing })), { duration: GESTES.fusee.duree });
+  const { x, y: y0 } = perso.pose;
+  perso.animate([[0, 0], [.21, 0], [.24, -3, 'ease-in'], [.46, haut], [.6, haut, 'ease-in'], [.8, 0], [1, 0]].map(([offset, y, easing = 'linear']) => ({ offset, transform: `translate(${x}px, ${y0 + y}px)`, easing })), { duration: GESTES.fusee.duree });
   setTimeout(() => { if (perso.isConnected) eclater(perso, 50, 92, 10); }, 660);
   setTimeout(() => { if (perso.isConnected) { eclater(perso, 50, 92, 7); parler(perso, auHasard(['Tadaa !', 'Encore !', 'Quelle vue !'])); } }, 2420);
 }
@@ -172,7 +226,8 @@ function eclater(perso, x, y, n) {
 // Bulle au-dessus de sa tête, toujours à la même taille à l'écran et jamais hors du dessin
 const taire = perso => perso.querySelectorAll('.parole').forEach(e => e.remove());
 function parler(perso, texte, duree = 1700) {
-  const m = perso.getScreenCTM(), zoom = Math.hypot(m.a, m.b), bas = 10;
+  const m = perso.getScreenCTM(), zoom = Math.hypot(m.a, m.b);
+  let bas = 10;
   taire(perso);
   // Mesuré en pixels puis réduit d'un bloc : les navigateurs agrandissent de force les textes trop petits
   const regle = document.createElement('canvas').getContext('2d');
@@ -180,8 +235,10 @@ function parler(perso, texte, duree = 1700) {
   const lignes = [''];
   T(texte).split(' ').forEach(mot => { const i = lignes.length - 1; if (lignes[i] && regle.measureText(lignes[i] + ' ' + mot).width > 200) lignes.push(mot); else lignes[i] += (lignes[i] && ' ') + mot; });
   const l = Math.max(...lignes.map(x => regle.measureText(x).width)) + 24, haut = 10 + lignes.length * 18, cadre = perso.ownerSVGElement.getBoundingClientRect(), milieu = m.a * 50 + m.c * bas + m.e;
+  const dessous = m.b * 50 + m.d * bas + m.f - haut - 12 < (perso.closest('.compagnon') ? 0 : cadre.top); // trop haut : la bulle passe sous ses pieds
+  if (dessous) bas = 96;
   const x = Math.max(cadre.left + l / 2 + 6, Math.min(cadre.right - l / 2 - 6, milieu)) - milieu;
-  const e = svg(1, 1, `<g class="parole" data-brut="" pointer-events="none"><g transform="translate(50 ${bas}) scale(${1 / zoom})"><rect x="${x - l / 2}" y="${-8 - haut}" width="${l}" height="${haut}" rx="14"/><path d="M-6-8.200h12l-6 8z"/>${lignes.map((t, i) => `<text x="${x}" y="${-16.7 - (lignes.length - 1 - i) * 18}" font-size="15" text-anchor="middle">${echapper(t)}</text>`).join('')}</g></g>`, '').firstChild;
+  const e = svg(1, 1, `<g class="parole" data-brut="" pointer-events="none"><g transform="translate(50 ${bas}) scale(${1 / zoom})"><rect x="${x - l / 2}" y="${dessous ? 8 : -8 - haut}" width="${l}" height="${haut}" rx="14"/><path d="${dessous ? 'M-6 8.200h12l-6-8z' : 'M-6-8.200h12l-6 8z'}"/>${lignes.map((t, i) => `<text x="${x}" y="${dessous ? 27 + i * 18 : -16.7 - (lignes.length - 1 - i) * 18}" font-size="15" text-anchor="middle">${echapper(t)}</text>`).join('')}</g></g>`, '').firstChild;
   perso.append(e); // dedans : elle le suit quand il vole
   if (e.animate && mouvementPossible()) e.animate([{ transform: `translate(50px, ${bas}px) scale(0) translate(-50px, ${-bas}px)` }, { transform: `translate(50px, ${bas}px) scale(1.12) translate(-50px, ${-bas}px)`, offset: .7 }, { transform: 'none' }], { duration: 260, easing: 'ease-out' });
   setTimeout(() => e.remove(), duree);

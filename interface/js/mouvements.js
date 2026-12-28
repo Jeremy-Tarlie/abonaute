@@ -176,7 +176,7 @@ function dessinPaysage() {
     <rect width="358" height="196" fill="url(#ciel-nuit)"/><g class="p-nuit" opacity="${jour ? 0 : 1}">${points}<g transform="translate(6 8)">${f.traits.map(t => `<path d="M${t.map(i => f.points[i].map(chiffre).join(' ')).join('L')}" fill="none" stroke="#8b98ea" stroke-width="1.4"/>`).join('')}${f.points.map(([x, y], i) => i ? cercle(x, y, 3, 'fill="#ffffff"') : etoile(x, y, 10)).join('')}</g></g>
     <g class="p-jour" opacity="${jour ? 1 : 0}"><rect width="358" height="196" fill="url(#ciel-jour)"/>${nuage(70, 48, 1.1)}${nuage(130, 88, .7)}${nuage(322, 118, .8)}</g>
     <g transform="translate(179 236)"><g class="p-astres" transform="rotate(${jour ? 180 : 0})"><g transform="translate(96 -182)"><circle r="46" fill="url(#halo-nuit)"/><circle r="21" fill="#e9edff"/><circle cx="-6" cy="-5" r="4.500" fill="#c3cbee"/><circle cx="7" cy="5" r="3.200" fill="#c3cbee"/><circle cx="4" cy="-10" r="2.200" fill="#c3cbee"/></g><g transform="translate(-96 182)"><circle r="70" fill="url(#halo-jour)"/><circle r="24" fill="#ffd75e"/></g></g></g>
-    <circle class="jaune" cx="179" cy="440" r="290"/><g fill="#101433" opacity=".13"><ellipse cx="70" cy="184" rx="20" ry="6"/><ellipse cx="262" cy="176" rx="15" ry="4.500"/><ellipse cx="310" cy="193" rx="22" ry="5"/><ellipse cx="128" cy="172" rx="8" ry="2.500"/></g>
+    <circle class="jaune" cx="179" cy="440" r="290"/>
     ${abonaute('translate(127 66) scale(1.05)', SALUE, { humeur: humeur() })}`, '', 'paysage-svg');
 }
 // Le soleil et la lune échangent leur place, puis la lumière se répand sur tout l'écran

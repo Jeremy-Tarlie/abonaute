@@ -43,7 +43,7 @@ function lireReglages(r) {
     devise: parmi(...DEVISES.map(d => d[0])), budget: v => Number.isFinite(v) && v >= 0 && v < 1e7,
     rythme: parmi(...RYTHMES.map(x => x[0])), rappelNouveau: ouiNon,
     taux: t => t && typeof t === 'object' && Object.entries(t).every(([cle, n]) => /^[A-Z]{3}>[A-Z]{3}$/.test(cle) && Number.isFinite(n) && n > 0),
-    suivrePrix: ouiNon, saisons: ouiNon, compagnon: ouiNon, conseils: ouiNon, resume: ouiNon,
+    suivrePrix: ouiNon, saisons: ouiNon, compagnon: ouiNon, placeAbonaute: v => v === null || (!!v && Number.isFinite(v.x) && Number.isFinite(v.y)), conseils: ouiNon, resume: ouiNon,
     prenom: v => typeof v === 'string' && v.length <= 15, tenue: v => typeof v === 'string' && /^[a-z]{0,12}$/.test(v), langue: parmi('auto', 'fr', 'en'),
     budgets: t => t && typeof t === 'object' && !Array.isArray(t) && Object.entries(t).every(([g, n]) => GROUPES[g] && Number.isFinite(n) && n > 0 && n < 1e7),
     famille: t => Array.isArray(t) && t.length <= 9 && t.every(n => typeof n === 'string' && n.trim() && n.length <= 30),
