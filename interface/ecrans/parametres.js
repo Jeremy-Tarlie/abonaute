@@ -63,7 +63,7 @@ function parametres() {
         liste("À l'ouverture, afficher", 'demarrage', [['accueil', 'Accueil'], ['calendrier', 'Calendrier'], ['analyse', 'Analyse']]),
         choix('Total affiché en grand', 'total', [['mois', 'Par mois'], ['an', 'Par an']]),
         choix('Trier la liste par', 'tri', [['date', 'Date'], ['prix', 'Prix'], ['nom', 'Nom']]),
-        interrupteur('Neige et aurores selon la saison', 'saisons'),
+        interrupteur("Aurores les nuits d'hiver", 'saisons'),
         interrupteur('Afficher les étoiles éteintes', 'finis'),
         interrupteur('Masquer les montants', 'masquer')]),
       rubrique('argent', 'piggy-bank', 'Argent et budget', () => reglages.budget ? `Maximum ${enDevise(reglages.budget)} par mois` : 'Pas de maximum', [

@@ -1,6 +1,11 @@
 // Ce qui change à chaque version, de la plus récente à la plus ancienne. À compléter avant de publier un tag.
 
 const NOUVEAUTES = [
+  { version: '1.11', points: [
+    "Joue avec l'abonaute : touche sa tête, son ventre, ses mains ou ses pieds, il répond à chaque fois différemment.",
+    "Attrape-le et lance-le, ou garde le doigt appuyé pour le faire décoller. Et n'insiste pas trop, il a vite le tournis !",
+    'Plus de neige sur le ciel.'
+  ] },
   { version: '1.10', points: [
     "Ton année en images : ce que tu as payé, ton étoile la plus gourmande et ce que tu as économisé.",
     'Partage ton ciel en image, avec ou sans le total.',
@@ -13,7 +18,7 @@ const NOUVEAUTES = [
     'Ajout rapide : touche un service connu, son nom et son logo se remplissent.',
     "Dans Analyse : « Et si… ? », un objectif d'économie, des trophées et l'envoi vers ton agenda.",
     'Dans un abonnement : pause, évolution du prix, lettre de résiliation et ce que tes amis te doivent.',
-    'Il neige sur ton ciel pendant les fêtes, et certaines étoiles filantes sont de couleur.',
+    'Certaines étoiles filantes sont de couleur.',
     'Les étoiles filantes filent droit, plus vite, et se font plus rares : ouvre l\'œil !'
   ] },
   { version: '1.8', points: [

@@ -10,8 +10,8 @@ const segment = (partie, x, y, angle, long, dedans = '') =>
 function abonaute(ou, [gauche, droite] = OUVERT, { tient = false, premier = '' } = {}) {
   const bras = (cote, x, y, angle) => segment('epaule' + cote, x, y, angle, 9, segment('coude' + cote, 9, 0, 0, 9));
   const z = (n, x, y, e) => `<path data-p="z${n}" opacity="0" d="M${x} ${y}h${e}l${-e} ${e}h${e}" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
-  return `<g transform="${ou}"><g class="flotte"><g class="abonaute" data-repos="${gauche} ${droite}" data-premier="${premier}"${tient ? ' data-tient=""' : ''}><g data-p="corps">
-    ${bras('G', 38, 56, gauche)}${bras('D', 62, 54, droite)}${segment('jambeG', 43, 70, 108, 12.6)}${segment('jambeD', 57, 70, 72, 12.6)}
+  return `<g transform="${ou}"><g class="flotte"><g class="abonaute" data-repos="${gauche} ${droite}" data-premier="${premier}"${tient ? ' data-tient=""' : ''}><circle cx="50" cy="52" r="42" fill="#ffffff" opacity="0"/><g data-p="corps">
+    <path data-p="feu" opacity="0" d="M39 84Q50 120 61 84z" fill="#ff9f45"/>${bras('G', 38, 56, gauche)}${bras('D', 62, 54, droite)}${segment('jambeG', 43, 70, 108, 12.6)}${segment('jambeD', 57, 70, 72, 12.6)}
     <rect x="35" y="48" width="30" height="28" rx="10" fill="#ffffff"/><path d="M56 48h1a8 8 0 0 1 8 10v8a10 10 0 0 1-10 10h-4c5-6 6-18 5-28z" fill="#d3deee"/><rect x="42" y="59" width="14" height="9" rx="3" fill="#ff7a59"/>
     <g data-p="tete"><circle cx="50" cy="35" r="18" fill="#ffffff"/><rect x="36" y="25" width="28" height="20" rx="10" fill="#16224d"/>
       <g data-p="visage"><g data-p="yeux"><g class="cligne"><circle cx="45" cy="35" r="2" fill="#ffffff"/><circle cx="55" cy="35" r="2" fill="#ffffff"/></g></g>
@@ -75,11 +75,18 @@ const GESTES = {
 
 const mouvementsReduits = matchMedia('(prefers-reduced-motion: reduce)');
 
-// Lance un geste et renvoie sa durée
-function faireGeste(perso, nom) {
+// Lance un geste et renvoie sa durée. depuis : position actuelle de chaque partie, si un geste est interrompu
+function faireGeste(perso, nom, depuis = {}) {
   const g = GESTES[nom], [gauche, droite] = perso.dataset.repos.split(' ').map(Number);
   const partie = p => perso.querySelector(`[data-p=${p}]`);
-  const jouer = (p, images) => partie(p).animate(images, { duration: g.duree, easing: 'linear' });
+  perso.geste = nom;
+  perso.finGeste = Date.now() + g.duree;
+  perso.anims = [];
+  const jouer = (p, images) => {
+    if (depuis[p] && depuis[p] !== 'none' && images[0].transform) images[0] = { ...images[0], transform: depuis[p] };
+    delete depuis[p];
+    perso.anims.push(partie(p).animate(images, { duration: g.duree, easing: 'linear' }));
+  };
   const suivre = (p, repos, ecrire, fin = repos) => g[p] && jouer(p, [[0, ...repos], ...g[p].map(e => [e[0], ...repos.map((r, i) => e[i + 1] === undefined ? r : e[i + 1])]), [1, ...fin]]
     .map(([offset, ...v]) => ({ offset, transform: ecrire(...v), easing: 'ease-in-out' })));
   const articulation = (p, x, y, repos) => suivre(p, [repos], a => `translate(${x}px, ${y}px) rotate(${a}deg)`);
@@ -115,6 +122,20 @@ function faireGeste(perso, nom) {
     jouer('z' + (n + 1), [{ offset: 0, opacity: 0, transform: 'translate(-6px, 8px)' }, { offset: debut, opacity: 0, transform: 'translate(-6px, 8px)' }, { offset: debut + .08, opacity: 1, transform: 'translate(0, 0)' },
       { offset: .69, opacity: 1, transform: 'translate(2px, -3px)' }, { offset: .72, opacity: 0, transform: 'translate(8px, -12px)' }, { offset: 1, opacity: 0, transform: 'none' }]);
   }
+  if (g.etourdi) for (let n = 0; n < 3; n++) { // des étoiles tournent autour de sa tête
+    const images = [];
+    for (let i = 0; i <= 60; i++) {
+      const t = i / 60, a = (t * 4 + n / 3) * 2 * Math.PI;
+      images.push({ offset: t, transform: `translate(${50 + 25 * Math.cos(a)}px, ${18 + 6 * Math.sin(a)}px) scale(${.6 + .2 * Math.sin(a)})`, opacity: t < .06 || t > .9 ? 0 : 1 });
+    }
+    jouer('balle' + (n + 1), images);
+  }
+  if (g.vol) montrer('feu', [[.22, .5]], .95, 0);
+  // Ce que le nouveau geste n'utilise pas revient doucement au repos
+  for (const p in depuis) if (depuis[p] !== 'none' && !/^(balle|z)/.test(p)) {
+    const e = partie(p), a = e.animate([{ transform: depuis[p] }, { transform: getComputedStyle(e).transform }], { duration: 260, easing: 'ease-out' });
+    perso.anims.push(a);
+  }
   return g.duree;
 }
 
@@ -124,10 +145,12 @@ function animerAbonautes(ecran) {
   for (const perso of ecran.querySelectorAll('.abonaute')) {
     if (!perso.animate) continue; // très vieil appareil : il reste immobile
     const tient = 'tient' in perso.dataset;
-    const possibles = Object.keys(GESTES).filter(nom => !!GESTES[nom].tient === tient);
+    const possibles = Object.keys(GESTES).filter(nom => !!GESTES[nom].tient === tient && !GESTES[nom].appel);
+    rendreJoueur(perso);
     let sac = [], premier = perso.dataset.premier;
     const suivant = () => {
       if (!perso.isConnected) return;
+      if (perso.occupe > Date.now()) { setTimeout(suivant, perso.occupe - Date.now()); return; } // on joue avec lui
       const place = perso.getBoundingClientRect();
       if (document.hidden || mouvementsReduits.matches || place.bottom < 0 || place.top > innerHeight) { setTimeout(suivant, 1000); return; }
       if (!sac.length) sac = possibles.map(nom => [Math.random(), nom]).sort((a, b) => a[0] - b[0]).map(x => x[1]);

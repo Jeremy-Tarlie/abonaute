@@ -10,7 +10,7 @@ const REGLAGES = {
   rythme: 'Par mois', rappelNouveau: true, // pour les nouveaux abonnements
   rappels: true, jours: 2, heure: 9, prixRappel: true,
   suivrePrix: true, // comparer avec les prix publics téléchargés
-  saisons: true, // neige et aurores dans le ciel
+  saisons: true, // aurores les nuits d'hiver
   objectif: 0, // économies visées par an, 0 = aucun
   question: '', // jour de la dernière question « Tu l'utilises encore ? »
   bilanVu: 0, // dernière année racontée
