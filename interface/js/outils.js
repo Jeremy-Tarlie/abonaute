@@ -68,6 +68,7 @@ function dialogue(cls, titre, ...contenu) {
   document.body.append(popup);
   fenetre = popup;
   popup.showModal();
+  popup.scrollTop = 0; // le bouton du bas, choisi par le navigateur, ferait défiler une longue fenêtre
   return popup;
 }
 // Petite fenêtre de message ; avec faire, demande une confirmation

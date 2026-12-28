@@ -124,7 +124,7 @@ function parametres() {
         interrupteur('Installer les nouvelles versions toutes seules', 'majAuto'),
         h('p', { class: 'doux' }, "Si c'est désactivé, l'appli te prévient et attend ton accord.")]),
       rubrique('aide', 'rocket', 'Aide', () => 'Nouveautés et guide', [
-        h('button', { class: 'gros', onclick: montrerNouveautes }, 'Voir les nouveautés'),
+        h('button', { class: 'gros', onclick: () => montrerNouveautes() }, 'Voir les nouveautés'),
         h('button', { class: 'gros', onclick: () => ouvrir('guide', 0) }, 'Revoir le guide')]))
   ];
 }

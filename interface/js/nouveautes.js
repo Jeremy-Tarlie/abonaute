@@ -58,12 +58,14 @@ const NOUVEAUTES = [
   ] }
 ];
 
-function montrerNouveautes() {
-  const { version, points } = NOUVEAUTES[0];
-  localStorage.setItem('nouveautes', version);
-  message(`Nouveautés de la version ${version}`, h('ul', { class: 'puces-texte' }, points.map(p => h('li', {}, p))), 'OK');
+// depuis : dernière version vue ; celles sautées entre-temps sont montrées aussi (trois au plus)
+function montrerNouveautes(depuis) {
+  const vue = NOUVEAUTES.findIndex(n => n.version === depuis), L = NOUVEAUTES.slice(0, vue > 0 ? Math.min(vue, 3) : 1);
+  localStorage.setItem('nouveautes', L[0].version);
+  message(`Nouveautés de la version ${L[0].version}`, h('div', {}, L.map((n, i) => [i > 0 && h('h3', {}, `Version ${n.version}`), h('ul', { class: 'puces-texte' }, n.points.map(p => h('li', {}, p)))])), 'OK');
 }
 // Une seule fois après une mise à jour
 function annoncerNouveautes() {
-  if (guideVu() && localStorage.getItem('nouveautes') !== NOUVEAUTES[0].version) montrerNouveautes();
+  const depuis = localStorage.getItem('nouveautes');
+  if (guideVu() && depuis !== NOUVEAUTES[0].version) montrerNouveautes(depuis);
 }
