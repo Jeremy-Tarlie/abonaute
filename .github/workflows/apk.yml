@@ -106,7 +106,7 @@ jobs:
 
   iphone:
     runs-on: macos-26-intel # les Mac arm64 de GitHub sont souvent saturés
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
 
