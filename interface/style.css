@@ -500,3 +500,61 @@ nav button[aria-current=page] { color: var(--lien); }
   .auj span::after { animation: balise 2s ease-out infinite; }
   .leger .tourne, .leger .branches, .leger .eclat, .leger .auj span::after, .leger .flotte, .leger .filante { animation: none; }
 }
+
+/* Ajout rapide, outils, trophées et prix */
+.rapides { display: flex; overflow-x: auto; margin: 6px -16px 0; padding: 4px 12px 8px; scrollbar-width: none; }
+.rapides::-webkit-scrollbar { display: none; }
+.rapides button { flex: 0 0 78px; padding: 8px 4px; border-radius: 16px; font-size: 12px; line-height: 15px; color: var(--doux); display: flex; flex-direction: column; align-items: center; }
+.rapides .tuile { margin-bottom: 6px; }
+.rapides button[aria-pressed=true] { background: var(--bloc); color: var(--texte); }
+.alerte.info { background: var(--bloc); }
+.alerte.info > svg { color: var(--lien); }
+.alerte.info button { background: var(--accent); color: var(--sur-accent); }
+.outils, .vitrine { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.outils button { background: var(--bloc); border-radius: 22px; padding: 14px; text-align: left; display: flex; flex-direction: column; align-items: flex-start; }
+.outils b { margin-top: 10px; font-size: 17px; }
+.outils small, .vitrine small, .usage small, .objectif small, .dette small { font-size: 14px; line-height: 19px; font-weight: 400; color: var(--doux); }
+.vitrine { margin-top: 18px; }
+.vitrine > div { background: var(--bloc); border-radius: 22px; padding: 18px 12px 16px; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.vitrine b { margin: 10px 0 2px; line-height: 21px; }
+.medaille { width: 64px; height: 64px; border-radius: 32px; display: grid; place-items: center; background: var(--fond); color: var(--doux); opacity: .55; }
+.gagne .medaille { background: var(--accent); color: var(--sur-accent); opacity: 1; }
+.usage { margin-top: 20px; padding: 16px; border-radius: 22px; background: var(--bloc); }
+.usage > div:first-child { display: flex; align-items: center; }
+.usage .tuile + span { margin-left: 12px; }
+.usage small, .objectif small, .dette small { display: block; }
+.usage .gros { min-height: 48px; }
+.usage .gros:not(.accent) { background: var(--fond); }
+.objectif { display: block; width: 100%; margin-top: 14px; padding: 14px 16px 18px; border-radius: 20px; background: var(--bloc); text-align: left; }
+.objectif .jauge { margin: 12px 0 0; }
+h2 + .infos { margin-top: 0; }
+.lettre > .doux { margin: 0 4px 16px; }
+.objectif .jauge span { background: var(--accent); }
+.dette .nom { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.dette .puce { background: var(--fond); }
+.infos .dette { padding: 8px 0; }
+.simulation .ligne.eteint { opacity: .5; }
+.bascule.nue { width: auto; min-height: 0; padding: 0; background: none; }
+.bascule.nue i { display: block; }
+[aria-checked=true] > .bascule.nue i { background: var(--accent); }
+[aria-checked=true] > .bascule.nue i::after { background: var(--sur-accent); transform: translateX(22px); }
+.un-ciel.essai { min-height: 210px; }
+.trace-prix { fill: none; stroke: var(--lien); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.point-prix { fill: var(--lien); }
+.bulle { position: fixed; z-index: 30; left: 16px; right: 16px; bottom: 104px; margin: auto; max-width: 420px; padding: 14px 18px; border-radius: 20px; background: var(--accent); color: var(--sur-accent); font-weight: 600; display: flex; align-items: center; pointer-events: none; }
+.bulle svg { flex: none; margin-right: 12px; }
+.filante-ciel.rare .jaune { fill: var(--rare); }
+
+/* Saisons */
+.saison { position: absolute; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; pointer-events: none; }
+.neige i { position: absolute; top: -8px; border-radius: 50%; background: #fff; animation: neiger linear infinite; }
+[data-theme=clair] .neige i { background: #a9bbe6; }
+.aurore i { position: absolute; top: -10%; left: -20%; width: 140%; height: 60%; border-radius: 50%; opacity: .16; background: linear-gradient(90deg, transparent, #58e6b0 30%, #7a8cff 65%, transparent); animation: onduler 12s ease-in-out infinite alternate; }
+.aurore i:nth-child(2) { top: 8%; opacity: .1; }
+.aurore i:nth-child(3) { top: -20%; opacity: .12; }
+@keyframes neiger { to { transform: translate(var(--vent), 330px); } }
+@keyframes onduler { from { transform: translateX(-12%) rotate(-7deg) scaleY(.7); } to { transform: translateX(12%) rotate(5deg) scaleY(1.1); } }
+@media (prefers-reduced-motion: no-preference) {
+  .bulle { animation: depuis-bas .35s ease-out; }
+  .entree .vitrine > div { animation: depuis-bas .35s ease-out calc(var(--i) * .04s) backwards; }
+}

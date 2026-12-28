@@ -9,6 +9,11 @@ const REGLAGES = {
   taux: {}, // { 'USD>EUR': 0.92 } : valeur d'une unité dans la monnaie principale
   rythme: 'Par mois', rappelNouveau: true, // pour les nouveaux abonnements
   rappels: true, jours: 2, heure: 9, prixRappel: true,
+  suivrePrix: true, // comparer avec les prix publics téléchargés
+  saisons: true, // neige et aurores dans le ciel
+  objectif: 0, // économies visées par an, 0 = aucun
+  question: '', // jour de la dernière question « Tu l'utilises encore ? »
+  filantes: 0, rares: 0, trophees: {}, // étoiles filantes brisées ; { trophée: jour }
   majAuto: true // installer les nouvelles versions sans demander, quand Android le permet
 };
 let reglages = Object.assign({}, REGLAGES);
@@ -64,12 +69,16 @@ const echeance = (abo, k) => {
   return EN_JOURS[abo.rythme] ? jour(depart, EN_JOURS[abo.rythme] * k) : plusMois(depart, k * (EN_MOIS[abo.rythme] || 1));
 };
 
+// Pause : rien n'est prélevé entre ses deux jours
+const suspendu = (abo, d) => (abo.pauses || []).some(p => d > lire(p.du) && d < lire(p.au));
+const enPause = abo => (abo.pauses || []).find(p => lire(p.du) <= aujourdhui() && lire(p.au) > aujourdhui());
+
 // Premier prélèvement à partir d'aujourd'hui, ou à la fin de l'essai gratuit
 function prochaine(abo) {
   if (!abo.date) return null;
   const min = abo.essai && lire(abo.essai) > aujourdhui() ? lire(abo.essai) : aujourdhui();
   let k = 0;
-  while (echeance(abo, k) < min) k++;
+  while (echeance(abo, k) < min || suspendu(abo, echeance(abo, k))) k++;
   return echeance(abo, k);
 }
 
@@ -85,7 +94,7 @@ const maPart = abo => prix(abo) / (abo.partage || 1);
 const cout = abo => maPart(abo) * tauxDe(deviseDe(abo)); // ma part, dans la monnaie principale
 
 const parMois = abo => cout(abo) * (EN_JOURS[abo.rythme] ? 364 / EN_JOURS[abo.rythme] / 12 : 1 / (EN_MOIS[abo.rythme] || 1));
-const somme = liste => liste.reduce((s, a) => s + parMois(a), 0);
+const somme = liste => liste.reduce((s, a) => s + (enPause(a) ? 0 : parMois(a)), 0);
 
 // --- Historique ----------------------------------------------------------
 // abo.depuis : début de l'abonnement, si l'utilisateur l'a donné
@@ -143,7 +152,7 @@ function prelevements(abo, du, au) {
       if (d < min) continue;
       if (abo.essai && d < lire(abo.essai)) continue;
       if (abo.statut === 'fini' && d > lire(abo.fin)) continue;
-      if ((abo.pauses || []).some(p => d > lire(p.du) && d < lire(p.au))) continue;
+      if (suspendu(abo, d)) continue;
       liste.push({ abo, d, prix: cout(v), version: v });
     }
     if (suivant && suivant > depart) depart = suivant;

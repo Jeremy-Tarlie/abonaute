@@ -19,7 +19,8 @@ function filer(zone) {
   const x0 = sens > 0 ? -90 : large + 90, x1 = sens > 0 ? large + 130 : -130, y0 = haut * (.02 + Math.random() * .4), y1 = y0 + haut * (.25 + Math.random() * .3);
   const angle = Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI;
   // La zone à toucher couvre aussi la traînée : le doigt arrive toujours un peu après l'étoile
-  const e = h('div', { class: 'filante-ciel' }, h('i', { style: `transform:rotate(${angle}deg)` }), svg(76, 76, etoile(38, 38, 8), '', ''));
+  const rare = Math.random() < .12 && ['#ff8fc8', '#6fe3e1', '#a9f08a'][Math.floor(Math.random() * 3)]; // de couleur, une sur huit
+  const e = h('div', { class: 'filante-ciel' + (rare ? ' rare' : ''), style: rare ? `--rare:${rare}` : '' }, h('i', { style: `transform:rotate(${angle}deg)` }), svg(76, 76, etoile(38, 38, 8), '', ''));
   zone.append(e);
   const vol = e.animate([{ transform: `translate(${x0}px,${y0}px)` }, { transform: `translate(${x1}px,${y1}px)` }], { duration: 1400 + Math.random() * 400, easing: 'linear', fill: 'both' });
   vol.onfinish = () => e.remove();
@@ -27,6 +28,9 @@ function filer(zone) {
     e.onpointerdown = null;
     vol.pause();
     sansRisque(() => briser(e));
+    reglages.filantes++;
+    if (rare) reglages.rares++;
+    setTimeout(() => { enregistrerReglages(); feterTrophees(); }, 1300); // après l'éclat, pour ne pas le saccader
     setTimeout(() => e.remove(), 1200);
   };
 }

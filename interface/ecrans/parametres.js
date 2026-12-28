@@ -63,6 +63,7 @@ function parametres() {
         liste("À l'ouverture, afficher", 'demarrage', [['accueil', 'Accueil'], ['calendrier', 'Calendrier'], ['analyse', 'Analyse']]),
         choix('Total affiché en grand', 'total', [['mois', 'Par mois'], ['an', 'Par an']]),
         choix('Trier la liste par', 'tri', [['date', 'Date'], ['prix', 'Prix'], ['nom', 'Nom']]),
+        interrupteur('Neige et aurores selon la saison', 'saisons'),
         interrupteur('Afficher les étoiles éteintes', 'finis'),
         interrupteur('Masquer les montants', 'masquer')]),
       rubrique('argent', 'piggy-bank', 'Argent et budget', () => reglages.budget ? `Maximum ${enDevise(reglages.budget)} par mois` : 'Pas de maximum', [
@@ -86,6 +87,10 @@ function parametres() {
         peut('demarrageAuto') && [
           demarrage,
           h('p', { class: 'doux' }, "Sans cela, les rappels n'arrivent que quand Abonaute est ouvert. Avec, il reste près de l'horloge quand tu fermes sa fenêtre.")]]),
+      rubrique('prix', 'coins', 'Prix des services', () => reglages.suivrePrix ? `Relevés le ${lire(publics.date).toLocaleDateString('fr-FR')}` : 'Non suivis', [
+        interrupteur('Suivre les prix sur internet', 'suivrePrix', () => { prixCherches = 0; chercherPrix(); }),
+        h('p', { class: 'doux' }, `L'appli télécharge la liste des prix publics (Netflix, Spotify…) et la compare aux tiens sur ton appareil${peut('suivrePrix') ? ', même fermée, pour te prévenir' : " à chaque ouverture"}. Tes abonnements ne sont jamais envoyés.`),
+        h('p', { class: 'doux' }, `${compter(prixSuivis(abos).length, 'abonnement')} suivi${prixSuivis(abos).length > 1 ? 's' : ''}. La liste ne contient que les services les plus connus, en France : elle peut avoir du retard.`)]),
       rubrique('nouveaux', 'plus', 'Nouveaux abonnements', () => reglages.rythme, [
         h('div', { class: 'rythmes' }, choix('Rythme choisi au départ', 'rythme', RYTHMES)),
         rappelsPossibles && interrupteur('Rappel activé au départ', 'rappelNouveau')]),
@@ -102,7 +107,7 @@ function parametres() {
         h('button', { class: 'gros', onclick: sauvegarder }, 'Sauvegarder dans un fichier'),
         h('button', { class: 'gros', onclick: choisirSauvegarde }, 'Restaurer une sauvegarde'),
         h('button', { class: 'gros', onclick: () => message('Réinitialiser ?', "Les paramètres reviendront à leur valeur d'origine. Tes abonnements, ta monnaie et tes taux de change sont gardés.", 'Réinitialiser', () => {
-          reglages = Object.assign({}, REGLAGES, { devise: reglages.devise, taux: reglages.taux }); // sans eux, les prix changeraient de sens
+          reglages = Object.assign({}, REGLAGES, { devise: reglages.devise, taux: reglages.taux, objectif: reglages.objectif, trophees: reglages.trophees, filantes: reglages.filantes, rares: reglages.rares }); // sans eux, les prix changeraient de sens
           enregistrerReglages();
           afficher();
         }) }, 'Réinitialiser les paramètres'),

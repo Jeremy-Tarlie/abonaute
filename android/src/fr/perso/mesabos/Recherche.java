@@ -5,7 +5,7 @@ import android.app.job.JobService;
 import android.util.Log;
 import java.io.IOException;
 
-/** Réveillée par Android pour mettre l'appli à jour pendant qu'elle est fermée. */
+/** Réveillée par Android pour comparer les prix et mettre l'appli à jour pendant qu'elle est fermée. */
 public class Recherche extends JobService {
     @Override
     public boolean onStartJob(final JobParameters tache) {
@@ -13,6 +13,11 @@ public class Recherche extends JobService {
         new Thread() {
             @Override
             public void run() {
+                try {
+                    Prix.comparer(Recherche.this); // d'abord : une mise à jour arrêterait l'appli
+                } catch (IOException | RuntimeException e) {
+                    Log.w("MesAbos", "Comparaison des prix impossible", e);
+                }
                 try {
                     String tag = MiseAJour.chercher(Recherche.this);
                     if (tag != null) {

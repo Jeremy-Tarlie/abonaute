@@ -26,6 +26,7 @@ public class Rappels extends BroadcastReceiver {
     static final String ABO = "abo"; // identifiant de l'abonnement, dans l'intent d'une notification
     private static final String CANAL = "prelevements";
     private static final String CANAL_MAJ = "misesajour";
+    private static final String CANAL_PRIX = "prix";
     private static final long RETARD_MAX = 2L * 24 * 60 * 60 * 1000;
 
     @Override
@@ -80,10 +81,18 @@ public class Rappels extends BroadcastReceiver {
 
     /** Prélèvement à venir ; toucher la notification ouvre l'abonnement. */
     private static void notifier(Context c, String titre, String texte, String abo) {
+        notifierAbo(c, CANAL, titre, texte, abo);
+    }
+
+    static void notifierPrix(Context c, String titre, String texte, String abo) {
+        notifierAbo(c, CANAL_PRIX, titre, texte, abo);
+    }
+
+    private static void notifierAbo(Context c, String canal, String titre, String texte, String abo) {
         // Un numéro par abonnement, sinon toutes les notifications ouvriraient le même
         PendingIntent ouvrir = PendingIntent.getActivity(c, abo.hashCode(), new Intent(c, MainActivity.class).putExtra(ABO, abo),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        afficher(c, CANAL, titre, texte, ouvrir);
+        afficher(c, canal, titre, texte, ouvrir);
     }
 
     static void notifierMiseAJour(Context c, String titre, String texte) {
@@ -112,6 +121,7 @@ public class Rappels extends BroadcastReceiver {
     private static void creerCanaux(NotificationManager gestionnaire) {
         gestionnaire.createNotificationChannel(new NotificationChannel(CANAL, "Prélèvements à venir", NotificationManager.IMPORTANCE_DEFAULT));
         gestionnaire.createNotificationChannel(new NotificationChannel(CANAL_MAJ, "Mises à jour", NotificationManager.IMPORTANCE_LOW));
+        gestionnaire.createNotificationChannel(new NotificationChannel(CANAL_PRIX, "Changements de prix", NotificationManager.IMPORTANCE_DEFAULT));
     }
 
     /** Faux si l'utilisateur a refusé les notifications, ou coupé celles des prélèvements. */

@@ -17,6 +17,7 @@ const groupeDe = abo => GROUPE_DE[icone(abo)];
 
 function sousPrix(abo) {
   if (abo.statut === 'resilier') return h('small', { class: 'rouge' }, 'À résilier');
+  if (enPause(abo)) return 'en pause';
   const rythme = abo.rythme === 'Par mois' ? '' : abo.rythme.toLowerCase();
   return abo.partage ? [rythme, 'ta part'].filter(Boolean).join(', ') : rythme;
 }
@@ -66,6 +67,7 @@ function accueil() {
     urgent[0] && h('div', { class: 'alerte' }, dessin('cloche'),
       h('span', {}, `Résilie ${urgent[0].nom}` + (prochaine(urgent[0]) ? ` avant le ${dateLongue(prochaine(urgent[0]))}` : '') + (urgent.length > 1 ? `, et ${urgent.length - 1} autre${urgent.length > 2 ? 's' : ''}` : '')),
       h('button', { onclick: () => ouvrir('detail', urgent[0].id) }, 'Voir')),
+    alertePrix(),
     liste.length > 0 && !parGroupe && ciel(),
     liste.length > 0 && h('div', { class: 'choix' }, [['Constellation', false], ['Par groupe', true]]
       .map(([texte, oui]) => h('button', { 'aria-pressed': String(parGroupe === oui), onclick: basculer(oui) }, texte))),
@@ -73,6 +75,7 @@ function accueil() {
     liste.length > 0 && !parGroupe && [
       h('h2', {}, semaine.length ? 'Cette semaine' : 'Prochains prélèvements'),
       h('ul', { class: 'traits' }, (semaine.length ? semaine : liste).slice(0, 3).map(ligneProchaine))],
+    !nouveauxPrix(abos).length && questionUsage(),
     !liste.length && h('p', { class: 'vide' }, 'Toutes tes étoiles sont éteintes : aucun abonnement en cours.'),
     h('button', { class: 'lien', onclick: () => ouvrir('liste') }, liste.length > 1 ? `Voir les ${liste.length} abonnements` : 'Voir la liste')
   ];

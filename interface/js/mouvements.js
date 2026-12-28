@@ -107,7 +107,7 @@ function courir() {
   }
   const barre = ecran.querySelector('.payer .barre');
   if (barre) bouger(barre, [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], 900, 250);
-  [...ecran.querySelectorAll('ul > li')].slice(0, 9).forEach((li, i) => {
+  [...ecran.querySelectorAll('ul > li')].filter(li => li.querySelector('.jauge')).slice(0, 9).forEach((li, i) => {
     const attente = (dessin ? 900 : 350) + i * 90, jauge = li.querySelector('.jauge'), plein = jauge.firstChild;
     bouger(li.querySelector('.tuile'), [{ transform: 'scale(0) rotate(-120deg)' }, { transform: 'none' }], 420, attente, REBOND);
     bouger(plein, [{ transform: 'scaleX(0)' }, { transform: 'none' }], 700, attente);

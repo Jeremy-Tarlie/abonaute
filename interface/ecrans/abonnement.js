@@ -66,6 +66,7 @@ function detail(abo) {
   } }, 'Supprimer');
   const engage = abo.engagement && lire(abo.engagement) >= aujourdhui();
   const fini = abo.statut === 'fini', resilier = abo.statut === 'resilier';
+  const pause = !fini && enPause(abo);
   const paye = prelevements(abo, lire(debutDe(abo) || iso(aujourdhui())), aujourdhui());
   return [
     h('div', { class: 'haut' }, rond('retour', 'Retour', retour), h('i'), rond('crayon', 'Modifier', () => ouvrir('ajout', abo.id))),
@@ -80,16 +81,20 @@ function detail(abo) {
       paye.length > 0 && info(`Payé depuis le ${lire(debutDe(abo)).toLocaleDateString('fr-FR')}`, montant(paye.reduce((s, p) => s + p.prix, 0))),
       !fini && rappelsPossibles && info('Rappel', !reglages.rappels ? 'Désactivé' : abo.rappel === false ? 'Non' : rappelsBloques() ? `Bloqué par ${SYSTEME}` : avant(joursDe(abo))),
       fini && abo.fin && info('Résilié le', dateLongue(lire(abo.fin))),
-      info('État', fini ? 'Résilié' : resilier ? 'À résilier' : 'Actif', resilier && 'rouge'),
+      info('État', fini ? 'Résilié' : resilier ? 'À résilier' : pause ? 'En pause' : 'Actif', resilier && 'rouge'),
       abo.compte && info('Compte', abo.compte)),
+    reglages.suivrePrix && nouveauxPrix([abo]).map(x => h('div', { class: 'alerte info' }, dessin('coins'), h('span', {}, phrasePrix(x)), h('button', { onclick: () => montrerPrix(x) }, 'Voir'))),
+    courbePrix(abo), amisDe(abo),
     abo.notes && h('p', { class: 'notes' }, abo.notes),
     abo.lien && h('button', { class: 'gros lien-web', onclick: () => ouvrirLien(abo.lien) }, 'Ouvrir la page de résiliation'),
+    (resilier || (!fini && abo.lien)) && h('button', { class: 'gros lien-web', onclick: () => ouvrir('lettre', abo.id) }, 'Écrire la lettre de résiliation'),
     !fini && engage && h('p', { class: 'note' }, `Tu es engagé jusqu'au ${dateLongue(lire(abo.engagement))} : partir avant peut coûter des frais.`),
-    !fini && h('p', { class: 'note' }, resilier && d ? `Résilie-le avant le ${dateLongue(d)} pour ne pas payer la prochaine fois.` : `Sans lui, tu paierais ${montant(Math.max(0, somme(actifs()) - parMois(abo)))} par mois.`),
+    !fini && h('p', { class: 'note' }, resilier && d ? `Résilie-le avant le ${dateLongue(d)} pour ne pas payer la prochaine fois.` : pause ? `Repris le ${dateLongue(lire(pause.au))}. D'ici là, il n'est pas compté.` : `Sans lui, tu paierais ${montant(Math.max(0, somme(actifs()) - parMois(abo)))} par mois.`),
     h('div', { class: 'bas' },
       fini ? h('button', { class: 'gros accent', onclick: statut('') }, 'Rallumer cette étoile')
         : resilier ? [h('button', { class: 'gros accent', onclick: () => { changerStatut(abo, 'fini'); remplacer('parti', abo.id); } }, "C'est résilié"), h('button', { class: 'gros', onclick: statut('') }, 'Je le garde')]
-          : h('button', { class: 'gros accent', onclick: statut('resilier') }, 'Je veux le résilier'),
+          : [h('button', { class: 'gros accent', onclick: statut('resilier') }, 'Je veux le résilier'),
+            h('button', { class: 'gros', onclick: () => pause ? reprendre(abo) : mettreEnPause(abo) }, pause ? 'Reprendre maintenant' : 'Mettre en pause')],
       supprimer)
   ];
 }

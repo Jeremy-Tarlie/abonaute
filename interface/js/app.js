@@ -37,12 +37,14 @@ function afficher(mouvement) {
     .map(([nom, texte, d]) => h('button', { 'aria-current': onglet === nom && 'page', onclick: () => ouvrir(nom) }, dessin(d), texte)));
   animerAbonautes($('ecran'));
   sansRisque(lancerFilantes);
+  sansRisque(habillerCiel);
   if (mouvement) {
     mesurerFluidite();
     if (grandMouvement() && vue.nom === 'calendrier') sansRisque(() => pluie(mouvement));
     if (grandMouvement() && vue.nom === 'analyse') sansRisque(courir);
   }
   proposerMiseAJour();
+  if (['accueil', 'parti'].includes(vue.nom)) feterTrophees();
 }
 // Appelée par le bouton Retour d'Android. Renvoie false quand il faut quitter.
 function retour() {
@@ -84,6 +86,9 @@ const ECRANS = {
   liste: { contenu: liste },
   constellation: { contenu: ouvrirCiel },
   detail: { contenu: detail },
+  simulateur: { contenu: simulateur },
+  trophees: { contenu: trophees },
+  lettre: { contenu: lettre },
   parti: { contenu: parti },
   ajout: { contenu: ajout },
   releve: { contenu: ecranReleve },
@@ -103,6 +108,7 @@ if (peut('lireReleve')) releveLu();
 if (peut('lireOuverture')) ouvrirDepuisAndroid();
 if (peut('demanderNotifications') && guideVu() && reglages.rappels && actifs().some(a => a.rappel !== false)) Android.demanderNotifications();
 chercherMiseAJour();
+demarrerPrix();
 // Au retour dans l'appli, les dates peuvent avoir changé (sauf pendant une saisie)
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
@@ -112,5 +118,6 @@ document.addEventListener('visibilitychange', () => {
   if (!['ajout', 'releve'].includes(vue.nom) && appliquerPrixPrevus(abos)) enregistrer();
   planifier();
   chercherMiseAJour();
-  if (!['ajout', 'liste', 'guide', 'releve'].includes(vue.nom)) afficher();
+  chercherPrix();
+  if (!['ajout', 'liste', 'guide', 'releve', 'lettre', 'simulateur'].includes(vue.nom)) afficher();
 });

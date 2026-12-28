@@ -40,6 +40,9 @@ function lireReglages(r) {
     devise: parmi(...DEVISES.map(d => d[0])), budget: v => Number.isFinite(v) && v >= 0 && v < 1e7,
     rythme: parmi(...RYTHMES.map(x => x[0])), rappelNouveau: ouiNon,
     taux: t => t && typeof t === 'object' && Object.entries(t).every(([cle, n]) => /^[A-Z]{3}>[A-Z]{3}$/.test(cle) && Number.isFinite(n) && n > 0),
+    suivrePrix: ouiNon, saisons: ouiNon, objectif: v => Number.isFinite(v) && v >= 0 && v < 1e7, question: v => v === '' || estDate(v),
+    filantes: v => Number.isInteger(v) && v >= 0, rares: v => Number.isInteger(v) && v >= 0,
+    trophees: t => t && typeof t === 'object' && !Array.isArray(t) && Object.values(t).every(estDate),
     majAuto: ouiNon, rappels: ouiNon, jours: parmi(...DELAIS.map(d => d[0])), heure: v => Number.isInteger(v) && v >= 0 && v < 24, prixRappel: ouiNon
   };
   const bons = Object.assign({}, reglages);
@@ -76,6 +79,7 @@ function enregistrer() {
 }
 function planifier() {
   if (rappelsPossibles) Android.planifier(JSON.stringify(rappels(abos)));
+  if (peut('suivrePrix')) Android.suivrePrix(JSON.stringify(prixSuivis(abos)));
   if (peut('widget')) Android.widget(JSON.stringify(pourWidget()));
 }
 // Le widget choisit lui-même les prochains prélèvements, même si l'appli n'est pas ouverte pendant des mois
@@ -134,6 +138,9 @@ function verifierAbo(a, i) {
   Object.assign(plus, variantes(a));
   const p = a.prochainPrix;
   if (p && estDate(p.le) && estPrix(String(p.prix))) plus.prochainPrix = { le: p.le, prix: String(p.prix) };
+  if (a.tarif && /^[a-z0-9]+\/[a-z0-9]+$/.test(a.tarif.cle) && estPrix(String(a.tarif.prix))) plus.tarif = { cle: a.tarif.cle, prix: String(a.tarif.prix) };
+  if (estDate(a.utilise)) plus.utilise = a.utilise;
+  if (Array.isArray(a.amis)) plus.amis = a.amis.filter(x => x && typeof x.nom === 'string' && x.nom.trim() && estDate(x.depuis)).slice(0, 19).map(x => ({ nom: x.nom.trim().slice(0, 30), depuis: x.depuis }));
   if (DELAIS.some(d => d[0] === a.jours)) plus.jours = a.jours;
   if (lireLien(a.lien)) plus.lien = lireLien(a.lien);
   if (typeof a.compte === 'string' && a.compte.trim()) plus.compte = a.compte.trim().slice(0, 80);

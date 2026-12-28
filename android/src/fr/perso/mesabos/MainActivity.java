@@ -26,8 +26,9 @@ import java.io.OutputStream;
 import java.nio.ByteBuffer;
 import java.nio.charset.CharacterCodingException;
 import java.nio.charset.Charset;
+import org.json.JSONObject;
 
-/** Affiche l'application web embarquée dans assets/. La page n'a pas accès à Internet ; seule MiseAJour s'en sert. */
+/** Affiche l'application web embarquée dans assets/. La page n'a pas accès à Internet ; seuls MiseAJour et Prix s'en servent. */
 public class MainActivity extends Activity {
     private static final String NOTIFICATIONS = "android.permission.POST_NOTIFICATIONS";
     private static final int ECRIRE = 2, LIRE = 3, RELEVE = 4, DOSSIER = 5;
@@ -161,7 +162,7 @@ public class MainActivity extends Activity {
                     sortie.write(aEcrire.getBytes("UTF-8"));
                 }
                 aEcrire = null;
-                avertir("Sauvegarde enregistrée");
+                avertir("Fichier enregistré");
             } else if (demande == LIRE || demande == RELEVE) {
                 byte[] contenu = lireFichier(retour.getData());
                 if (demande == LIRE) lu = new String(contenu, "UTF-8");
@@ -173,7 +174,7 @@ public class MainActivity extends Activity {
             }
         } catch (IOException | RuntimeException e) {
             Log.e("MesAbos", "Sauvegarde impossible à lire ou à écrire", e);
-            avertir(demande == ECRIRE ? "La sauvegarde a échoué" : "Impossible de lire ce fichier");
+            avertir(demande == ECRIRE ? "L'enregistrement a échoué" : "Impossible de lire ce fichier");
         }
     }
 
@@ -225,7 +226,7 @@ public class MainActivity extends Activity {
         public void sauvegarder(String nom, String contenu) {
             aEcrire = contenu;
             choisirFichier(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
-                    .setType("application/json").putExtra(Intent.EXTRA_TITLE, nom), ECRIRE);
+                    .setType(nom.endsWith(".ics") ? "text/calendar" : "application/json").putExtra(Intent.EXTRA_TITLE, nom), ECRIRE);
         }
 
         @JavascriptInterface
@@ -299,6 +300,37 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public boolean modeNuit() {
             return (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        }
+
+        @JavascriptInterface
+        public void suivrePrix(String json) {
+            Prix.suivre(getApplicationContext(), json);
+        }
+
+        /** Télécharge les prix publics puis les rend à la page. Sans connexion, rien ne se passe. */
+        @JavascriptInterface
+        public void chercherPrix() {
+            new Thread() {
+                @Override
+                public void run() {
+                    try {
+                        dansLaPage("prixLus(" + JSONObject.quote(Prix.telecharger()) + ")");
+                    } catch (IOException | RuntimeException e) {
+                        Log.w("MesAbos", "Prix publics inaccessibles", e);
+                    }
+                }
+            }.start();
+        }
+
+        /** Envoie un texte avec l'appli choisie : e-mail, messages… */
+        @JavascriptInterface
+        public void partager(final String texte) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, texte), null));
+                }
+            });
         }
 
         /** Ouvre une page dans le navigateur du téléphone. */

@@ -3,10 +3,11 @@
 const contenuSauvegarde = () => JSON.stringify({ appli: 'mes-abos', version: 3, abos, reglages }, null, 2);
 
 function sauvegarder() {
-  const contenu = contenuSauvegarde();
-  const nom = `abonaute-${iso(aujourdhui())}.json`;
+  enregistrerFichier(`abonaute-${iso(aujourdhui())}.json`, contenuSauvegarde(), 'application/json');
+}
+function enregistrerFichier(nom, contenu, type) {
   if (peut('sauvegarder')) return Android.sauvegarder(nom, contenu);
-  const url = URL.createObjectURL(new Blob([contenu], { type: 'application/json' }));
+  const url = URL.createObjectURL(new Blob([contenu], { type }));
   h('a', { href: url, download: nom }).click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

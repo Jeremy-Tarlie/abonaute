@@ -2,6 +2,11 @@
 
 const NOUVEAUTES = [
   { version: '1.9', points: [
+    "Prix suivis sur internet : si Netflix, Spotify… change de prix, l'appli te prévient. Rien de tes abonnements n'est envoyé.",
+    'Ajout rapide : touche un service connu, son nom et son logo se remplissent.',
+    "Dans Analyse : « Et si… ? », un objectif d'économie, des trophées et l'envoi vers ton agenda.",
+    'Dans un abonnement : pause, évolution du prix, lettre de résiliation et ce que tes amis te doivent.',
+    'Il neige sur ton ciel pendant les fêtes, et certaines étoiles filantes sont de couleur.',
     'Les étoiles filantes filent droit, plus vite, et se font plus rares : ouvre l\'œil !'
   ] },
   { version: '1.8', points: [

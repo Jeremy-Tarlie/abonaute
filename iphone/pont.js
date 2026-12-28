@@ -1,7 +1,7 @@
 // Le pont de l'iPhone (voir « peut » dans interface/js/donnees.js), exécuté avant la page.
 // Application.swift définit d'abord depart = { memoire, permis }.
 (() => {
-  const CLES = ['abos', 'reglages', 'guide', 'nouveautes'];
+  const CLES = ['abos', 'reglages', 'guide', 'nouveautes', 'prix'];
   const dire = (...quoi) => webkit.messageHandlers.pont.postMessage(quoi);
   const { memoire, permis } = window.depart;
   window.pont = { permis, ouverture: null }; // tenu à jour par Application.swift
@@ -18,6 +18,7 @@
     reglerNotifications: () => dire('reglerNotifications'),
     lireOuverture: () => { const id = pont.ouverture; pont.ouverture = null; return id; },
     sauvegarder: (nom, contenu) => dire('sauvegarder', nom, contenu),
+    partager: texte => dire('partager', texte),
     ouvrirLien: lien => dire('ouvrirLien', lien),
     apparence: clair => dire('apparence', clair ? 'clair' : 'sombre')
   };

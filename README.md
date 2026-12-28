@@ -9,7 +9,8 @@ Vois ce que coûtent tes abonnements chaque mois, et sois prévenu avant chaque 
 - **Rappels** avant un prélèvement, la fin d'un essai gratuit ou d'un engagement
 - **Import d'un relevé bancaire** (CSV ou OFX) pour trouver tes abonnements
 - **Partage, monnaies, budget** et suivi des résiliations
-- **Vie privée** : pas de compte, tes données restent sur ton appareil
+- **Prix suivis** : l'appli compare tes prix à la liste publique `interface/js/prix.js` et te prévient d'un changement
+- **Vie privée** : pas de compte, tes données restent sur ton appareil. Seules la liste des prix et les mises à jour sont téléchargées
 
 ## Installer
 
@@ -38,6 +39,8 @@ L'interface est en HTML, CSS et JavaScript, sans dépendance. Chaque plateforme 
 GitHub Actions construit les applis à chaque envoi sur `main`. Le site n'est publié nulle part. Pour publier une version, complète `interface/js/nouveautes.js`, puis envoie un tag comme `v1.4`.
 
 La clé `android/cle.keystore` signe l'APK. Garde-la en lieu sûr et ne la publie pas : sans elle, les mises à jour ne s'installent plus. GitHub la lit dans le secret `CLE_BASE64`.
+
+Pour annoncer un changement de prix, modifie `interface/js/prix.js` (le prix et la date) sur `main` : les applis installées le lisent sans nouvelle version.
 
 ## Licence
 

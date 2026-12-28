@@ -163,6 +163,13 @@ final class Ecran: UIViewController, WKNavigationDelegate, WKScriptMessageHandle
             if let page = URL(string: UIApplication.openNotificationSettingsURLString) { UIApplication.shared.open(page) }
         case "sauvegarder":
             if textes.count == 2 { sauvegarder(textes[0], textes[1]) }
+        case "partager":
+            if let texte = textes.first {
+                let partage = UIActivityViewController(activityItems: [texte], applicationActivities: nil)
+                partage.popoverPresentationController?.sourceView = view // obligatoire sur iPad
+                partage.popoverPresentationController?.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.maxY, width: 0, height: 0)
+                present(partage, animated: true)
+            }
         case "ouvrirLien":
             if let texte = textes.first, let lien = URL(string: texte), ["http", "https"].contains(lien.scheme) { UIApplication.shared.open(lien) }
         case "apparence":

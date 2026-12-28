@@ -65,16 +65,48 @@ function ajout(abo) {
   const champLien = h('input', { type: 'url', inputmode: 'url', autocomplete: 'off', maxlength: 500, placeholder: 'https://…', value: abo && abo.lien || null });
   const champNotes = h('textarea', { rows: 3, maxlength: 500 }, abo && abo.notes || '');
   const rempli = abo && ['partage', 'devise', 'essai', 'engagement', 'prochainPrix', 'jours', 'compte', 'lien', 'notes'].some(cle => abo[cle] != null && abo[cle] !== '');
+  const champAmis = h('input', { autocomplete: 'off', maxlength: 200, placeholder: 'Ex. : Léa, Tom', value: abo && abo.amis ? abo.amis.map(a => a.nom).join(', ') : null });
   const options = h('details', { class: 'options', open: rempli ? '' : null }, h('summary', {}, "Plus d'options"),
     h('div', {},
       h('h3', {}, 'Prix'),
       champ('Partagé entre combien de personnes ?', champPartage),
+      champ('Avec qui ? Pour suivre ce qu\'on te doit', champAmis),
       champ('Monnaie', champDevise), blocTaux,
       !fini && [champ('Prix prévu plus tard', champFuturPrix), champ('À partir du', champFuturLe),
         h('h3', {}, 'Dates importantes'),
         champ("Essai gratuit jusqu'au", champEssai), champ("Engagé jusqu'au", champEngagement), rappelsPossibles && champ('Délai du rappel', champJours)],
       h('h3', {}, 'Pour résilier'),
       champ('Compte utilisé', champCompte), champ('Page pour résilier', champLien), champ('Notes', champNotes)));
+  // Ajout rapide : le nom, le logo, et le prix si on le connaît
+  let tarif = abo && abo.tarif || null;
+  const blocRythme = h('div', { class: 'rythmes' }), blocFormules = h('div', {});
+  const montrerRythme = () => blocRythme.replaceChildren(groupe(choix, 'rythme', RYTHMES, () => montrerPasse()));
+  montrerRythme();
+  const montrerFormules = service => {
+    const L = formules(service), boutons = L.map(f => h('button', { class: 'puce', onclick: e => prendre(f, e.currentTarget) }, `${f.nom}, ${enDevise(f.prix, 'EUR')}`));
+    const prendre = (f, b) => {
+      tarif = { cle: f.cle, prix: String(f.prix) };
+      champPrix.value = ecrire(f.prix.toFixed(2));
+      choix.rythme = f.rythme;
+      choix.devise = reglages.devise === 'EUR' ? '' : 'EUR';
+      champDevise.value = choix.devise;
+      montrerTaux();
+      montrerRythme();
+      boutons.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    };
+    blocFormules.replaceChildren(...(L.length ? [h('div', { class: 'puces' }, boutons), h('p', { class: 'note' }, `Prix relevés le ${lire(publics.date).toLocaleDateString('fr-FR')}, à vérifier. Écris le tien s'il est différent.`)]
+      : [h('p', { class: 'note' }, 'Écris le prix que tu paies.')]));
+    if (L.length === 1) prendre(L[0], boutons[0]);
+  };
+  const rapides = !abo && h('div', { class: 'rapides', role: 'group', 'aria-label': 'Ajout rapide' }, Object.entries(CONNUS).map(([cle, [nom, icone, couleur, lettres]]) => h('button', { onclick: e => {
+    Object.assign(choix, { icone, couleur, lettres });
+    champNom.value = nom;
+    tarif = null;
+    champPrix.value = '';
+    montrerLogo();
+    e.currentTarget.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget)));
+    montrerFormules(cle);
+  } }, tuile({ icone, couleur, lettres }), nom)));
   const refuser = (texte, saisie) => {
     if (options.contains(saisie)) options.open = true;
     erreur.textContent = texte;
@@ -104,6 +136,10 @@ function ajout(abo) {
       if (champFuturLe.value && !texteFutur) return refuser('Écris le nouveau prix, ou efface sa date.', champFuturPrix);
     }
     if (champLien.value.trim() && !lien) return refuser("Cette adresse web n'est pas valable.", champLien);
+    // Un ami déjà noté garde son compte ; un nouveau doit sa part à partir d'aujourd'hui
+    const noms = [...new Set(champAmis.value.split(',').map(x => x.trim().slice(0, 30)).filter(Boolean))];
+    if (partage() && noms.length > partage() - 1) return refuser(`À ${partage()} avec toi, cela fait ${compter(partage() - 1, 'prénom')} au plus.`, champAmis);
+    const amis = partage() && noms.length ? noms.map(nom => (abo && abo.amis || []).find(a => a.nom === nom) || { nom, depuis: iso(jour(aujourdhui(), -1)) }) : null;
     const cible = abo || { id: Date.now().toString(36), statut: '' };
     // Date inchangée : on garde la date d'origine (un abo du 31 reste au 31)
     const memeDate = abo && date === dateAffichee && abo.rythme === choix.rythme;
@@ -121,7 +157,10 @@ function ajout(abo) {
       changerTaux(choix.devise, lireTaux(champTaux.value));
       enregistrerReglages();
     }
-    const facultatifs = { devise: choix.devise, partage: partage(), lien, compte: champCompte.value.trim(), notes: champNotes.value.trim() };
+    // Le suivi tient tant que le service reste le même
+    if (tarif && (serviceDe(nom) !== tarif.cle.split('/')[0] || choix.rythme !== (publics.prix[tarif.cle] || {}).rythme && choix.rythme !== 'Par mois')) tarif = null;
+    if (tarif && publics.prix[tarif.cle] && publics.prix[tarif.cle].prix === Number(texte)) tarif = { cle: tarif.cle, prix: texte };
+    const facultatifs = { tarif, amis, devise: choix.devise, partage: partage(), lien, compte: champCompte.value.trim(), notes: champNotes.value.trim() };
     if (!fini) Object.assign(facultatifs, {
       essai: champEssai.value, engagement: champEngagement.value, jours: champJours.value && Number(champJours.value),
       prochainPrix: texteFutur && { le: champFuturLe.value, prix: texteFutur }
@@ -136,10 +175,12 @@ function ajout(abo) {
   };
   return [
     h('div', { class: 'haut' }, rond('fermer', 'Fermer', retour), h('h1', {}, abo ? 'Modifier' : 'Nouvelle étoile')),
+    rapides,
     apercu,
     h('form', { onsubmit: valider, novalidate: '' },
       h('label', { class: 'saisie-prix' }, 'Prix', champPrix),
-      h('div', { class: 'rythmes' }, groupe(choix, 'rythme', RYTHMES, () => montrerPasse())),
+      blocFormules,
+      blocRythme,
       question,
       h('label', { class: 'champ' }, 'Nom', champNom),
       !fini && h('label', { class: 'champ' }, abo ? 'Prochain prélèvement' : "Jour du prélèvement (aujourd'hui par défaut)", champDate),

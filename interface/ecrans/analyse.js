@@ -6,7 +6,7 @@ const premierJour = () => abos.map(debutDe).filter(Boolean).map(lire).reduce((a,
 
 function analyse() {
   const haut = h('div', { class: 'haut' }, h('h1', {}, 'Analyse'));
-  if (!abos.length) return [haut, h('p', { class: 'vide' }, 'Ajoute des abonnements pour voir où part ton argent.')];
+  if (!abos.length) return [haut, h('p', { class: 'vide' }, 'Ajoute des abonnements pour voir où part ton argent.'), outils()];
   const jourMeme = aujourdhui(), an = jourMeme.getFullYear(), mois = premierDuMois(jourMeme);
   if (!dates) dates = { du: plusMois(mois, -5), au: jourMeme };
   const annee = a => bilan(abos, new Date(a, 0, 1), new Date(a, 11, 31));
@@ -47,13 +47,15 @@ function analyse() {
   }
   const max = b.parAbo.length ? b.parAbo[0].total : 0;
   return [haut, filtre, contenu,
+    periode === 'annee' && avancement(), onTeDoit(),
     b.parAbo.length > 0 && h('h2', {}, 'Par abonnement'),
     !b.parAbo.length && h('p', { class: 'vide' }, 'Aucun prélèvement connu sur cette période. Pour compter le passé, ouvre un abonnement, touche le crayon et remplis « Abonné depuis ».'),
     h('ul', {}, b.parAbo.map(({ abo, nombre, total }) => {
       const li = ligne(abo, h('small', {}, compter(nombre, 'prélèvement') + (abo.statut === 'fini' ? ', résilié' : '')), montant(total), '');
       li.append(h('div', { class: 'jauge', 'aria-hidden': 'true' }, h('span', { style: `width:${max ? total / max * 100 : 0}%;background:${vive(abo)}` })));
       return li;
-    }))
+    })),
+    outils()
   ];
 }
 

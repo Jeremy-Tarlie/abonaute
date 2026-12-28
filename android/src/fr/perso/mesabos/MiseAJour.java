@@ -138,8 +138,11 @@ public class MiseAJour extends BroadcastReceiver {
     }
 
     private static byte[] telecharger(String chemin, int max) throws IOException {
-        HttpURLConnection lien = (HttpURLConnection) new URL(
-                "https://github.com/" + Depot.NOM + "/releases/" + chemin).openConnection();
+        return lire("https://github.com/" + Depot.NOM + "/releases/" + chemin, max);
+    }
+
+    static byte[] lire(String adresse, int max) throws IOException {
+        HttpURLConnection lien = (HttpURLConnection) new URL(adresse).openConnection();
         lien.setConnectTimeout(15000);
         lien.setReadTimeout(30000);
         lien.setUseCaches(false);
