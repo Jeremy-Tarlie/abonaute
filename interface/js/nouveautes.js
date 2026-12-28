@@ -2,9 +2,9 @@
 
 const NOUVEAUTES = [
   { version: '1.13', points: [
-    "Déplace ton abonaute où tu veux sur l'accueil : il reste là où tu le poses, même après avoir fermé l'appli.",
+    "Déplace ton abonaute où tu veux dans ton ciel : il y reste, même après avoir fermé l'appli. Lâché en dehors, il y revient tout seul.",
     'Lance-le : il file dans la direction de ton doigt. Garde le doigt appuyé puis lâche pour le faire décoller.',
-    "Plus d'ombres sur la planète des Paramètres."
+    "Plus d'ombre grise sur sa combinaison, ni sur la planète des Paramètres."
   ] },
   { version: '1.12', points: [
     "Ton abonaute a un prénom et des tenues à gagner avec tes trophées. Son humeur suit ton budget, et il te donne des conseils.",

@@ -22,7 +22,7 @@ function abonaute(ou, [gauche, droite] = OUVERT, { tient = false, premier = '', 
   const z = (n, x, y, e) => `<path data-p="z${n}" opacity="0" d="M${x} ${y}h${e}l${-e} ${e}h${e}" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
   return `<g transform="${ou}"><g class="flotte"><g class="${fige ? '' : 'abonaute'}" data-humeur="${humeur}" data-repos="${gauche} ${droite}" data-premier="${premier}"${tient ? ' data-tient=""' : ''}><circle cx="50" cy="52" r="42" fill="#ffffff" opacity="0"/><g data-p="corps">
     <path data-p="feu" opacity="0" d="M39 84Q50 120 61 84z" fill="#ff9f45"/>${g(t.dos)}${bras('G', 38, 56, gauche)}${bras('D', 62, 54, droite)}${segment('jambeG', 43, 70, 108, 12.6)}${segment('jambeD', 57, 70, 72, 12.6)}
-    <rect x="35" y="48" width="30" height="28" rx="10" fill="#ffffff"/><path d="M56 48h1a8 8 0 0 1 8 10v8a10 10 0 0 1-10 10h-4c5-6 6-18 5-28z" fill="#d3deee"/><rect x="42" y="59" width="14" height="9" rx="3" fill="#ff7a59"/>${g(t.cou)}
+    <rect x="35" y="48" width="30" height="28" rx="10" fill="#ffffff"/><rect x="42" y="59" width="14" height="9" rx="3" fill="#ff7a59"/>${g(t.cou)}
     <g data-p="tete"><circle cx="50" cy="35" r="18" fill="#ffffff"/>${g(t.casque)}<rect x="36" y="25" width="28" height="20" rx="10" fill="#16224d"/>
       <g data-p="visage"><g data-p="yeux"><g class="cligne"><circle cx="45" cy="35" r="2" fill="#ffffff"/><circle cx="55" cy="35" r="2" fill="#ffffff"/></g></g>
         <path data-p="joie" opacity="0" d="M42.500 35.500q2.500-4 5 0M52.500 35.500q2.500-4 5 0" fill="none" stroke="#ffffff" stroke-width="1.800" stroke-linecap="round"/>

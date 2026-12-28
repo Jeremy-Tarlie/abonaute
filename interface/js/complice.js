@@ -124,18 +124,26 @@ function rendreJoueur(perso) {
     // Il reste là où on le pose. Lancé, il file dans la direction du doigt en tournant sur lui-même, puis s'arrête.
     const a = traces[0], b = traces[traces.length - 1], dt = a && b.t - a.t, frais = b && performance.now() - b.t < 60;
     const vx = dt > 8 ? (b.x - a.x) / dt : 0, vy = dt > 8 ? (b.y - a.y) / dt : 0, lance = frais && Math.hypot(vx, vy) * Math.hypot(m.a, m.b) > .55 && !mouvementsReduits.matches && perso.animate;
-    if (lance) {
-      const de = ou, [x, y] = borner(ou.x + vx * 260, ou.y + vy * 260, m), tours = vx < 0 ? -360 : 360, pas = [];
+    // Sur l'accueil, il vit dans le ciel : lâché dehors, il y retourne par le plus court chemin
+    const de = ou, but = lance ? borner(ou.x + vx * 260, ou.y + vy * 260, m) : [ou.x, ou.y];
+    const [x, y] = compagnon ? dansLeCiel(perso, ...but) : but, revient = Math.hypot(x - but[0], y - but[1]) > 1;
+    if ((lance || revient) && !mouvementsReduits.matches && perso.animate) {
+      const tours = lance ? (vx < 0 ? -360 : 360) : 0, pas = [];
       for (let i = 0; i <= 24; i++) {
         const u = 1 - Math.pow(1 - i / 24, 3);
         pas.push({ transform: `translate(${de.x + (x - de.x) * u}px, ${de.y + (y - de.y) * u}px) translate(50px, 55px) rotate(${tours * u}deg) translate(-50px, -55px)` });
       }
       poser(x, y);
-      const vol = perso.vol = perso.animate(pas, { duration: 900, easing: 'linear' });
-      perso.occupe = Date.now() + 5000;
-      vol.onfinish = () => { if (perso.vol !== vol) return; perso.vol = null; if (perso.isConnected && !prise) faire('tournis'); };
-    } else faire('surprise', 'pose');
-    if (compagnon) { surFond(perso, ou); retenirPlace(perso, ou); }
+      const vol = perso.vol = perso.animate(pas, { duration: lance ? 900 : 700, easing: 'linear' });
+      if (compagnon) setTimeout(() => { if (perso.vol === vol) surFond(perso, ou); }, 250); // déjà rentré dans le ciel
+      if (lance) perso.occupe = Date.now() + 5000; else faire('nage', 'pose');
+      vol.onfinish = () => { if (perso.vol !== vol) return; perso.vol = null; if (lance && perso.isConnected && !prise) faire('tournis'); };
+    } else {
+      poser(x, y);
+      if (compagnon) surFond(perso, ou);
+      faire('surprise', 'pose');
+    }
+    if (compagnon) retenirPlace(perso, ou);
   };
   // « touch-action » ne vaut pas pour un morceau de dessin SVG : sans ceci, le téléphone fait défiler la page et coupe le déplacement
   if (!tient) for (const nom of ['touchstart', 'touchmove']) perso.addEventListener(nom, e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
@@ -145,18 +153,14 @@ function rendreJoueur(perso) {
   perso.addEventListener('contextmenu', e => e.preventDefault());
 }
 
-// Il flotte aussi en petit dans l'accueil, dans un dessin posé par-dessus la constellation. On peut le poser où on veut : il s'en souvient.
+// Il flotte aussi en petit dans l'accueil, dans un dessin posé par-dessus la constellation. On peut le poser où on veut dans le ciel : il s'en souvient.
 function inviterAbonaute() {
   const ciel = vue.nom === 'accueil' && reglages.compagnon && $('ecran').querySelector('.un-ciel'), dessin = ciel && ciel.querySelector('svg');
   if (!dessin || !dessin.libre) return;
   const { width, height } = dessin.viewBox.baseVal, libre = dessin.libre(), choisie = reglages.placeAbonaute;
   if (!libre && !choisie) return;
   const place = { e: libre ? libre.e : .5 };
-  if (choisie) { // la page a pu raccourcir depuis : il y reste visible
-    const c = dessin.getBoundingClientRect(), page = $('ecran').getBoundingClientRect(), k = width / c.width;
-    place.x = Math.max(16, Math.min(width - 16, choisie.x));
-    place.y = Math.max((page.top - c.top) * k + 28, Math.min((page.bottom - c.top) * k - 130, choisie.y));
-  } else Object.assign(place, { x: libre.x, y: libre.y });
+  Object.assign(place, choisie ? serrerCiel(choisie.x, choisie.y, width, height) : { x: libre.x, y: libre.y });
   const lui = svg(width, height, abonaute(`translate(${place.x - 50 * place.e} ${place.y - 52 * place.e}) scale(${place.e})`, SALUE, { premier: 'coucou', humeur: humeur() }), '', 'compagnon');
   lui.place = place;
   dessin.after(lui);
@@ -164,11 +168,17 @@ function inviterAbonaute() {
   surFond(perso, { x: 0, y: 0 });
   if (reglages.conseils) conseiller(perso);
 }
+// Le point du ciel le plus proche, à l'intérieur des bords (repère du ciel, puis repère du personnage)
+const serrerCiel = (x, y, l, h) => ({ x: Math.max(26, Math.min(l - 26, x)), y: Math.max(36, Math.min(h - 32, y)) });
+function dansLeCiel(perso, x, y) {
+  const lui = perso.closest('.compagnon'), p = placeDe(perso, { x, y }), { width, height } = lui.viewBox.baseVal, q = serrerCiel(p.x, p.y, width, height);
+  return [(q.x - lui.place.x) / lui.place.e, (q.y - lui.place.y) / lui.place.e];
+}
 const placeDe = (perso, ou) => { const p = perso.closest('.compagnon').place; return { x: p.x + ou.x * p.e, y: p.y + ou.y * p.e }; };
 // En thème clair, sa combinaison blanche ne se voit que sur la nuit : hors du ciel, elle bleuit
 function surFond(perso, ou) {
   const lui = perso.closest('.compagnon'), { x, y } = placeDe(perso, ou), { width, height } = lui.viewBox.baseVal;
-  lui.classList.toggle('dehors', x < 0 || x > width || y < 0 || y > height + 30);
+  lui.classList.toggle('dehors', x < 0 || x > width || y < 0 || y > height);
 }
 function retenirPlace(perso, ou) {
   const { x, y } = placeDe(perso, ou);
