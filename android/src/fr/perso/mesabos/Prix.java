@@ -46,8 +46,8 @@ final class Prix {
                 double avant = s.getDouble("prix"), apres = formule.optDouble("prix", 0);
                 if (!(apres > 0 && apres < 10000) || Math.abs(apres - avant) < .005) continue;
                 if (!dits.add(s.getString("id") + " " + avant + " " + apres)) continue; // déjà annoncé
-                Rappels.notifierPrix(c, s.getString("nom") + (apres > avant ? " augmente" : " baisse"),
-                        String.format(Locale.FRANCE, "Le prix public passe de %.2f € à %.2f €. Touche pour voir.", avant, apres), s.getString("id"));
+                Rappels.notifierPrix(c, s.getString("nom") + (apres > avant ? Widget.dit(c, " augmente", " is going up") : Widget.dit(c, " baisse", " is going down")),
+                        String.format(Widget.anglais(c) ? Locale.UK : Locale.FRANCE, Widget.dit(c, "Le prix public passe de %.2f € à %.2f €. Touche pour voir.", "The public price goes from €%.2f to €%.2f. Tap to view."), avant, apres), s.getString("id"));
             }
             prefs(c).edit().putStringSet("dits", dits).apply();
         } catch (JSONException e) {

@@ -79,8 +79,9 @@ function onde(boite, x, y, couleur, debut, taille, duree = 520) {
 }
 
 // Copie du ciel, qui grandit autour de l'étoile p ; celle-ci est remplacée par la « voyageuse »
-function copierCiel(p, cadre) {
+function copierCiel(p, cadre, sens) {
   const copie = p.dessin.cloneNode(true);
+  copie.classList.add(sens); // thème clair : voir style.css
   copie.style.cssText = `position:absolute;left:${cadre.left}px;top:${cadre.top}px;width:${cadre.width}px;height:${cadre.height}px;overflow:visible;transform-origin:${p.x - cadre.left}px ${p.y - cadre.top}px`;
   copie.querySelectorAll('.astre-ciel')[p.i].style.display = 'none';
   return copie;
@@ -102,7 +103,7 @@ function plonger(abo, p) {
 // Appareil lent : plus courte, et rien que des déplacements que l'écran sait faire sans tout redessiner
 function animerPlongee(abo, p) {
   const principale = estPrincipale(abo), c = principale ? 'var(--accent)' : vive(abo);
-  const cadre = p.dessin.getBoundingClientRect(), copie = copierCiel(p, cadre), ciel = h('div', { class: 'couche' }, copie), { avant, voile } = copierEcran();
+  const cadre = p.dessin.getBoundingClientRect(), copie = copierCiel(p, cadre, 'nuit-jour'), ciel = h('div', { class: 'couche' }, copie), { avant, voile } = copierEcran();
   avant.querySelector('.un-ciel svg').style.visibility = 'hidden';
 
   ouvrir('detail', abo.id);
@@ -179,7 +180,7 @@ function animerRemontee(abo, p, but, avant, voile, coeur) {
     pasCiel.push({ transform: `translate(${dx}px,${dy}px) scale(${Math.pow(zoom, m)})` });
     pasEtoile.push({ transform: `translate(${dx - bx + p.x}px,${dy - by + p.y}px) scale(${Math.pow(e0, 1 - m)})` });
   }
-  const copie = copierCiel(p, cadre), astre = h('div', { class: 'voyageuse', style: `left:${bx - 48}px;top:${by - 48}px` }, principale && branches(), coeur);
+  const copie = copierCiel(p, cadre, 'jour-nuit'), astre = h('div', { class: 'voyageuse', style: `left:${bx - 48}px;top:${by - 48}px` }, principale && branches(), coeur);
   avant.querySelectorAll('.astre, .branches').forEach(e => { e.style.visibility = 'hidden'; });
   const boite = h('div', { class: 'passage' }, h('div', { class: 'couche' }, copie), voile, astre);
   p.dessin.style.visibility = 'hidden'; // sinon on verrait deux ciels, le temps que la copie arrive

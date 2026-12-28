@@ -11,6 +11,7 @@ const CACHEE = '--cachee'; // lancée au démarrage de l'ordinateur, sans fenêt
 
 let fenetre, icone;
 let quitter = false;
+let langue = '';     // celle de l'appli, dite par la page
 let rappels = [];    // [{ id, quand, titre, texte }]
 let aOuvrir = null;  // abonnement du rappel touché, en attente de app.js
 const affiches = new Set(); // sans cela, le ramasse-miettes ferait perdre le clic sur un rappel
@@ -92,7 +93,8 @@ function notifier({ id, titre, texte }) {
   n.show();
 }
 
-ipcMain.on('planifier', (_, json) => {
+ipcMain.on('planifier', (_, json, l) => {
+  if (l && l !== langue) { langue = l; montrerIcone(); }
   traiter(); // d'abord ce qui est dû, avant de remplacer la liste
   rappels = JSON.parse(json);
   garder();
@@ -113,7 +115,8 @@ function montrerIcone() {
   if (!demarrageAuto()) return;
   icone = new Tray(nativeImage.createFromPath(ICONE).resize({ width: 32, height: 32 }));
   icone.setToolTip('Abonaute');
-  icone.setContextMenu(Menu.buildFromTemplate([{ label: 'Ouvrir Abonaute', click: montrer }, { label: 'Quitter', click: () => app.quit() }]));
+  const en = langue ? langue === 'en' : !app.getLocale().startsWith('fr');
+  icone.setContextMenu(Menu.buildFromTemplate([{ label: en ? 'Open Abonaute' : 'Ouvrir Abonaute', click: montrer }, { label: en ? 'Quit' : 'Quitter', click: () => app.quit() }]));
   icone.on('click', montrer);
 }
 ipcMain.on('demarrageAuto', e => { e.returnValue = demarrageAuto(); });

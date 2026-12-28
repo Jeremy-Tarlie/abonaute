@@ -68,7 +68,7 @@ final class Verrou {
 
     @SuppressWarnings("deprecation") // seule façon commune à Android 7 et aux suivants, sans bibliothèque
     private void demander(int demande) {
-        Intent question = ecran.getSystemService(KeyguardManager.class).createConfirmDeviceCredentialIntent("Abonaute", "Pour voir tes abonnements");
+        Intent question = ecran.getSystemService(KeyguardManager.class).createConfirmDeviceCredentialIntent("Abonaute", Widget.dit(ecran, "Pour voir tes abonnements", "To see your subscriptions"));
         if (question == null) { // plus aucun code sur le téléphone : le verrou ne protégerait rien
             ecrire(false);
             lever();
@@ -97,14 +97,14 @@ final class Verrou {
         r.setBackgroundColor(Color.rgb(0x10, 0x14, 0x33));
         r.setClickable(true); // rien ne passe à la page
         TextView texte = new TextView(ecran);
-        texte.setText("Abonaute est verrouillé");
+        texte.setText(Widget.dit(ecran, "Abonaute est verrouillé", "Abonaute is locked"));
         texte.setTextColor(Color.WHITE);
         texte.setTextSize(20);
         texte.setGravity(Gravity.CENTER);
         texte.setPadding(0, 0, 0, 40);
         r.addView(texte);
         Button bouton = new Button(ecran);
-        bouton.setText("Déverrouiller");
+        bouton.setText(Widget.dit(ecran, "Déverrouiller", "Unlock"));
         bouton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {

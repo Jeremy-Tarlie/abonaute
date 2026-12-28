@@ -87,7 +87,7 @@ public class MiseAJour extends BroadcastReceiver {
                 c.startActivity(confirmer.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             } else {
                 prefs(c).edit().remove("enCours").apply();
-                Rappels.notifierMiseAJour(c, "Mise à jour disponible", "Touche pour ouvrir Abonaute et l'installer");
+                Rappels.notifierMiseAJour(c, Widget.dit(c, "Mise à jour disponible", "Update available"), Widget.dit(c, "Touche pour ouvrir Abonaute et l'installer", "Tap to open Abonaute and install it"));
             }
             return;
         }
@@ -101,7 +101,7 @@ public class MiseAJour extends BroadcastReceiver {
     static void installee(Context c) {
         if (!prefs(c).getBoolean("enCours", false)) return; // installée à la main
         prefs(c).edit().remove("enCours").remove("annoncee").apply();
-        Rappels.notifierMiseAJour(c, "Abonaute est à jour", "Touche pour voir les nouveautés");
+        Rappels.notifierMiseAJour(c, Widget.dit(c, "Abonaute est à jour", "Abonaute is up to date"), Widget.dit(c, "Touche pour voir les nouveautés", "Tap to see what's new"));
     }
 
     /** Appli fermée : prévient une seule fois par version. */
@@ -109,7 +109,7 @@ public class MiseAJour extends BroadcastReceiver {
         MainActivity.dansLaPage("miseAJourTrouvee('" + tag + "', true)");
         if (tag.equals(prefs(c).getString("annoncee", null))) return;
         prefs(c).edit().putString("annoncee", tag).apply();
-        Rappels.notifierMiseAJour(c, "Mise à jour disponible", "Touche pour ouvrir Abonaute et l'installer");
+        Rappels.notifierMiseAJour(c, Widget.dit(c, "Mise à jour disponible", "Update available"), Widget.dit(c, "Touche pour ouvrir Abonaute et l'installer", "Tap to open Abonaute and install it"));
     }
 
     /** Cherche deux fois par jour, même appli fermée. */

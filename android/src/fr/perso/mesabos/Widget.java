@@ -12,8 +12,10 @@ import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
+import android.graphics.Shader;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
@@ -64,6 +66,16 @@ public class Widget extends AppWidgetProvider {
         toutDessiner(c);
     }
 
+    /** L'appli est-elle en anglais ? Avant son premier lancement, la langue du téléphone décide. */
+    static boolean anglais(Context c) {
+        String langue = lire(c).optString("langue");
+        return langue.isEmpty() ? !Locale.getDefault().getLanguage().equals("fr") : langue.equals("en");
+    }
+
+    static String dit(Context c, String francais, String anglais) {
+        return anglais(c) ? anglais : francais;
+    }
+
     private static void toutDessiner(Context c) {
         AppWidgetManager gestionnaire = AppWidgetManager.getInstance(c);
         int[] widgets = gestionnaire.getAppWidgetIds(new ComponentName(c, Widget.class));
@@ -97,6 +109,7 @@ public class Widget extends AppWidgetProvider {
     /** Dessine pour une taille en dp. */
     static RemoteViews dessiner(Context c, float l, float h) {
         JSONObject o = lire(c);
+        boolean en = anglais(c);
         // Un texte agrandi dans les réglages du téléphone prend plus de place
         float zoom = Math.max(1, c.getResources().getConfiguration().fontScale), ligne = HAUTEUR_LIGNE * zoom;
         boolean etroit = l < 230, bande = h < 96 * zoom && !etroit, grand = !etroit && h >= 300 * zoom;
@@ -114,13 +127,18 @@ public class Widget extends AppWidgetProvider {
         vue.setOnClickPendingIntent(android.R.id.background, ouvrir(c, null));
         vue.setTextViewText(R.id.total, o.optString("total", "Abonaute"));
         vue.setTextColor(R.id.total, texte);
-        String sous = o.optString("sous", "Touche pour ouvrir l'appli");
+        String sous = o.optString("sous", dit(c, "Touche pour ouvrir l'appli", "Tap to open the app"));
         // Sans la place, on raccourcit plutôt que de laisser Android couper les mots
         boolean court = !grand && l < 360 * zoom;
-        vue.setTextViewText(R.id.sous, court ? sous.split(",")[0] : sous);
-        vue.setTextColor(R.id.sous, doux);
-
         List<JSONObject> prochains = prochains(o.optJSONArray("prochains"));
+        // Ce qui reste à payer ce mois-ci, tant qu'un prélèvement y est encore prévu
+        String mois = new SimpleDateFormat("yyyy-MM", Locale.ROOT).format(new Date());
+        String aVenir = prochains.isEmpty() || !prochains.get(0).optString("jour").startsWith(mois) ? "" : prochains.get(0).optString("reste");
+        String debut = sous.split(",")[0];
+        vue.setTextViewText(R.id.sous, court ? debut : !grand || aVenir.isEmpty() || l < 300 * zoom ? sous : debut + ", " + aVenir);
+        vue.setTextColor(R.id.sous, doux);
+        String conseil = grand ? o.optString("conseil") : "";
+        float bas = conseil.isEmpty() ? 0 : 4 + 18 * zoom; // hauteur du conseil, sous les lignes
         JSONObject budget = o.optJSONObject("budget");
         boolean sousVisible = h >= 16 + 34 + 18 * zoom;
         int place; // nombre de lignes qui tiennent
@@ -136,13 +154,13 @@ public class Widget extends AppWidgetProvider {
         else if (!grand) place = (int) ((h - 20) / ligne);
         else {
             // Le ciel garde au moins 62 dp, et prend toute la place que les lignes laissent
-            float reste = h - 22 - 42 - 18 * zoom - (budget == null ? 0 : 12 + 18 * zoom) - 4;
+            float reste = h - 22 - 42 - 18 * zoom - (budget == null ? 0 : 12 + 18 * zoom) - 4 - bas;
             place = Math.min(6, (int) ((reste - 62) / ligne));
         }
         place = Math.max(0, Math.min(place, prochains.size()));
         vue.setViewVisibility(R.id.sous, sousVisible ? View.VISIBLE : View.GONE);
         vue.removeAllViews(R.id.lignes);
-        for (int i = 0; i < place; i++) vue.addView(R.id.lignes, ligne(c, prochains.get(i), etroit || !grand && l < 300 * zoom, grand || l >= 420 * zoom, texte, doux, alerte));
+        for (int i = 0; i < place; i++) vue.addView(R.id.lignes, ligne(c, prochains.get(i), etroit || !grand && l < 300 * zoom, grand || l >= 420 * zoom, texte, doux, alerte, en));
         vue.setViewVisibility(R.id.lignes, place > 0 ? View.VISIBLE : View.GONE);
 
         if (!etroit && !bande) {
@@ -150,10 +168,10 @@ public class Widget extends AppWidgetProvider {
             boolean depasse = budget != null && budget.optDouble("part") > 1.0001;
             if (budget != null) {
                 String reste = budget.optString("texte");
-                vue.setTextViewText(R.id.budget, court ? reste.split(" sur ")[0] : reste);
+                vue.setTextViewText(R.id.budget, court ? reste.split(en ? " of " : " sur ")[0] : reste);
                 vue.setTextColor(R.id.budget, depasse ? alerte : doux);
             }
-            float hautCiel = grand ? h - 22 - 42 - 18 * zoom - (budget == null ? 0 : 12 + 18 * zoom) - 4 - place * ligne
+            float hautCiel = grand ? h - 22 - 42 - 18 * zoom - (budget == null ? 0 : 12 + 18 * zoom) - 4 - bas - place * ligne
                     : h - 20 - 36 - 18 * zoom - (budget == null ? 0 : 18 * zoom);
             JSONObject ciel = o.optJSONObject("ciel");
             boolean visible = ciel != null && hautCiel >= 40;
@@ -161,9 +179,15 @@ public class Widget extends AppWidgetProvider {
             if (visible) {
                 String premier = prochains.isEmpty() ? "" : prochains.get(0).optString("id");
                 vue.setImageViewBitmap(R.id.ciel, ciel(c, ciel, premier, grand ? l - 32 : (l - 42) / 2.25f, hautCiel, clair, accent));
-                vue.setContentDescription(R.id.ciel, "Constellation : " + ciel.optString("nom"));
+                vue.setContentDescription(R.id.ciel, (en ? "Constellation: " : "Constellation : ") + ciel.optString("nom"));
             }
             if (grand) {
+                vue.setTextViewText(R.id.conseil, conseil);
+                vue.setTextColor(R.id.conseil, texte);
+                vue.setViewVisibility(R.id.conseil, conseil.isEmpty() ? View.GONE : View.VISIBLE);
+                vue.setInt(R.id.plus, "setColorFilter", accent);
+                vue.setContentDescription(R.id.plus, dit(c, "Ajouter un abonnement", "Add a subscription"));
+                vue.setOnClickPendingIntent(R.id.plus, ouvrir(c, "+"));
                 vue.setViewVisibility(R.id.barre, budget == null ? View.GONE : View.VISIBLE);
                 if (budget != null) vue.setImageViewBitmap(R.id.barre, barre(c, l - 32, budget.optDouble("part", 0), depasse ? alerte : accent, clair ? 0xffd5daf1 : 0xff2a3060));
             }
@@ -171,14 +195,14 @@ public class Widget extends AppWidgetProvider {
         return vue;
     }
 
-    private static RemoteViews ligne(Context c, JSONObject p, boolean serre, boolean large, int texte, int doux, int alerte) {
+    private static RemoteViews ligne(Context c, JSONObject p, boolean serre, boolean large, int texte, int doux, int alerte, boolean en) {
         RemoteViews vue = new RemoteViews(c.getPackageName(), R.layout.widget_ligne);
         boolean resilier = p.optBoolean("resilier");
-        String prix = p.optString("prix"), quand = quand(p.optString("jour"));
+        String prix = p.optString("prix"), quand = quand(p.optString("jour"), en);
         vue.setTextViewText(R.id.nom, p.optString("nom"));
         vue.setTextColor(R.id.nom, texte);
         // Étroit : le prix passe sous le nom
-        vue.setTextViewText(R.id.date, serre ? prix + ", " + quand.replace("Aujourd'hui", "auj.").toLowerCase(Locale.FRANCE) : resilier && large ? quand + ", à résilier" : quand);
+        vue.setTextViewText(R.id.date, serre ? prix + ", " + (en ? quand.replaceFirst("^To", "to") : quand.replace("Aujourd'hui", "auj.").toLowerCase(Locale.FRANCE)) : resilier && large ? quand + (en ? ", to cancel" : ", à résilier") : quand);
         vue.setTextColor(R.id.date, resilier ? alerte : doux);
         vue.setTextViewText(R.id.prix, prix);
         vue.setTextColor(R.id.prix, texte);
@@ -215,13 +239,14 @@ public class Widget extends AppWidgetProvider {
     }
 
     /** « Aujourd'hui », « Demain », « Vendredi » dans la semaine, puis « 3 janvier ». */
-    private static String quand(String jour) {
+    private static String quand(String jour, boolean en) {
         try {
             SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT);
             Date d = format.parse(jour);
             long n = Math.round((d.getTime() - format.parse(format.format(new Date())).getTime()) / 864e5);
-            if (n == 0) return "Aujourd'hui";
-            if (n == 1) return "Demain";
+            if (n == 0) return en ? "Today" : "Aujourd'hui";
+            if (n == 1) return en ? "Tomorrow" : "Demain";
+            if (en) return new SimpleDateFormat(n < 7 ? "EEEE" : "d MMMM", Locale.UK).format(d);
             String nom = new SimpleDateFormat(n < 7 ? "EEEE" : "d MMMM", Locale.FRANCE).format(d);
             return n < 7 ? nom.substring(0, 1).toUpperCase(Locale.FRANCE) + nom.substring(1) : nom.replaceFirst("^1 ", "1er ");
         } catch (ParseException e) {
@@ -259,18 +284,23 @@ public class Widget extends AppWidgetProvider {
         for (int i = 0; i < P.length; i++) P[i] = new float[] {(coord(points, i, 0) - (x0 + x1) / 2) * e + l / 2, (coord(points, i, 1) - (y0 + y1) / 2) * e + h / 2};
         if (P.length == 1) P[0] = new float[] {l / 2, h / 2};
 
-        if (!clair) { // fines étoiles du fond, toujours aux mêmes places
-            java.util.Random hasard = new java.util.Random(7);
-            p.setColor(Color.WHITE);
-            for (int i = 0; i < l * h / 700; i++) {
-                p.setAlpha(70 + hasard.nextInt(130));
-                toile.drawCircle(hasard.nextFloat() * l, hasard.nextFloat() * h, .5f + hasard.nextFloat() * .6f, p);
-            }
+        if (clair) { // thème clair : une fenêtre ouverte sur la nuit, comme sur l'accueil
+            p.setShader(new LinearGradient(0, 0, 0, h, new int[] {0xff0b0e27, 0xff151a45, 0xff2f3c94}, new float[] {0, .55f, 1}, Shader.TileMode.CLAMP));
+            toile.drawRoundRect(0, 4, l, h - 4, 14, 14, p); // un peu d'air avec les textes voisins
+            toile.clipRect(0, 4, l, h - 4);
+            p.setShader(null);
+        }
+        // Fines étoiles du fond, toujours aux mêmes places
+        java.util.Random hasard = new java.util.Random(7);
+        p.setColor(Color.WHITE);
+        for (int i = 0; i < l * h / 700; i++) {
+            p.setAlpha(70 + hasard.nextInt(130));
+            toile.drawCircle(hasard.nextFloat() * l, hasard.nextFloat() * h, .5f + hasard.nextFloat() * .6f, p);
         }
         p.setStyle(Paint.Style.STROKE);
         p.setStrokeWidth(2 * zoom);
         p.setStrokeJoin(Paint.Join.ROUND);
-        p.setColor(clair ? 0xff8e9be0 : 0xff6d7bd0);
+        p.setColor(clair ? 0xff8290e6 : 0xff6d7bd0);
         for (int i = 0; i < traits.length(); i++) {
             JSONArray t = traits.optJSONArray(i);
             Path trait = new Path();
@@ -298,7 +328,7 @@ public class Widget extends AppWidgetProvider {
                 p.setColor(couleur(etoile.optString("couleur"), 0xff7f8ff0));
                 p.setAlpha(90);
                 toile.drawCircle(x, y, r + 4 * zoom, p);
-                p.setColor(clair ? 0xff2c3a8f : Color.WHITE);
+                p.setColor(Color.WHITE);
                 toile.drawCircle(x, y, r, p);
             }
         }

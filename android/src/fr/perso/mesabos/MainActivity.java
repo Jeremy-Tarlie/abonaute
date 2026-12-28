@@ -86,7 +86,7 @@ public class MainActivity extends Activity {
                 dansLaPage(LIRE_RELEVE);
             } catch (IOException | RuntimeException e) {
                 Log.e("MesAbos", "Fichier partagé illisible", e);
-                avertir("Impossible de lire ce fichier");
+                avertir("Impossible de lire ce fichier", "Can't read this file");
             }
         } else if (intent.hasExtra(Rappels.ABO)) {
             aOuvrir = intent.getStringExtra(Rappels.ABO);
@@ -172,7 +172,7 @@ public class MainActivity extends Activity {
                     sortie.write(aEcrire.getBytes("UTF-8"));
                 }
                 aEcrire = null;
-                avertir("Fichier enregistré");
+                avertir("Fichier enregistré", "File saved");
             } else if (demande == LIRE || demande == RELEVE) {
                 byte[] contenu = lireFichier(retour.getData());
                 if (demande == LIRE) lu = new String(contenu, "UTF-8");
@@ -184,7 +184,8 @@ public class MainActivity extends Activity {
             }
         } catch (IOException | RuntimeException e) {
             Log.e("MesAbos", "Sauvegarde impossible à lire ou à écrire", e);
-            avertir(demande == ECRIRE ? "L'enregistrement a échoué" : "Impossible de lire ce fichier");
+            if (demande == ECRIRE) avertir("L'enregistrement a échoué", "Saving failed");
+            else avertir("Impossible de lire ce fichier", "Can't read this file");
         }
     }
 
@@ -197,7 +198,8 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void avertir(String texte) {
+    private void avertir(String francais, String anglais) {
+        String texte = Widget.dit(this, francais, anglais);
         Toast.makeText(this, texte, Toast.LENGTH_LONG).show();
     }
 
@@ -208,7 +210,7 @@ public class MainActivity extends Activity {
                 try {
                     startActivityForResult(choix, demande);
                 } catch (ActivityNotFoundException e) {
-                    avertir("Aucune application de fichiers sur ce téléphone");
+                    avertir("Aucune application de fichiers sur ce téléphone", "No file app on this phone");
                 }
             }
         });
@@ -372,7 +374,7 @@ public class MainActivity extends Activity {
                         startActivity(Partage.envoyer(MainActivity.this, nom, type, Base64.decode(contenu, Base64.DEFAULT)));
                     } catch (IOException | RuntimeException e) {
                         Log.e("MesAbos", "Partage impossible", e);
-                        avertir("Le partage a échoué");
+                        avertir("Le partage a échoué", "Sharing failed");
                     }
                 }
             });
@@ -400,7 +402,7 @@ public class MainActivity extends Activity {
                     try {
                         startActivity(new Intent(Intent.ACTION_VIEW, page).addCategory(Intent.CATEGORY_BROWSABLE));
                     } catch (ActivityNotFoundException e) {
-                        avertir("Aucun navigateur sur ce téléphone");
+                        avertir("Aucun navigateur sur ce téléphone", "No browser on this phone");
                     }
                 }
             });
@@ -423,7 +425,7 @@ public class MainActivity extends Activity {
                     try {
                         startActivity(reglages);
                     } catch (ActivityNotFoundException e) {
-                        avertir("Ouvre les réglages d'Android, puis Applications, Abonaute, Notifications");
+                        avertir("Ouvre les réglages d'Android, puis Applications, Abonaute, Notifications", "Open Android settings, then Apps, Abonaute, Notifications");
                     }
                 }
             });

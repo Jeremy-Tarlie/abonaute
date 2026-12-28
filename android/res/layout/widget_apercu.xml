@@ -35,7 +35,7 @@
             android:maxLines="1"
             android:textColor="#b4bbdf"
             android:textSize="13sp"
-            android:text="par mois" />
+            android:text="@string/par_mois" />
     </LinearLayout>
     <LinearLayout
         android:layout_width="0dp"
@@ -66,7 +66,7 @@
                     android:maxLines="1"
                     android:textColor="#ffffff"
                     android:textSize="14sp"
-                    android:text="Musique"
+                    android:text="@string/musique"
                     android:textStyle="bold" />
                 <TextView
                     android:layout_width="match_parent"
@@ -75,7 +75,7 @@
                     android:maxLines="1"
                     android:textColor="#b4bbdf"
                     android:textSize="12sp"
-                    android:text="Demain" />
+                    android:text="@string/demain" />
             </LinearLayout>
             <TextView
                 android:layout_width="wrap_content"
@@ -120,7 +120,7 @@
                     android:maxLines="1"
                     android:textColor="#b4bbdf"
                     android:textSize="12sp"
-                    android:text="Vendredi" />
+                    android:text="@string/vendredi" />
             </LinearLayout>
             <TextView
                 android:layout_width="wrap_content"

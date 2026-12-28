@@ -2,4 +2,8 @@
 <resources>
     <string name="importer">Importer dans Abonaute</string>
     <string name="widget">Total des abonnements et prochain prélèvement</string>
+    <string name="par_mois">par mois</string>
+    <string name="demain">Demain</string>
+    <string name="vendredi">Vendredi</string>
+    <string name="musique">Musique</string>
 </resources>

@@ -22,6 +22,8 @@ icone 152 icone-ipad@2x~ipad
 
 # VERSION_CODE et VERSION_NAME (facultatifs) remplacent la version d'Info.plist
 cp iphone/Info.plist "$APPLI/"
+# Seul texte que iOS lit lui-même : la raison de Face ID
+mkdir -p "$APPLI/en.lproj" && echo '"NSFaceIDUsageDescription" = "To open Abonaute when you have locked it.";' > "$APPLI/en.lproj/InfoPlist.strings"
 regler() { /usr/libexec/PlistBuddy -c "$1" "$APPLI/Info.plist"; }
 regler "Add :CFBundleSupportedPlatforms array"
 regler "Add :CFBundleSupportedPlatforms:0 string $PLATEFORME"

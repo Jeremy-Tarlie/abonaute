@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rond percé d'un +, teinté avec la couleur choisie -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="36dp"
+    android:height="36dp"
+    android:viewportWidth="36"
+    android:viewportHeight="36">
+    <path
+        android:fillColor="#ffffff"
+        android:fillType="evenOdd"
+        android:pathData="M18,0A18,18 0 1,1 18,36A18,18 0 1,1 18,0ZM16.6,10V16.6H10V19.4H16.6V26H19.4V19.4H26V16.6H19.4V10Z" />
+</vector>

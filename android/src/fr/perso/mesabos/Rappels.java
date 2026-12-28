@@ -65,7 +65,7 @@ public class Rappels extends BroadcastReceiver {
             Log.e("MesAbos", "Action illisible", e);
         }
         c.getSystemService(NotificationManager.class).cancel(intent.getIntExtra("notification", 0));
-        Toast.makeText(c, "fini".equals(faire) ? "Noté : résilié" : "Noté : à résilier", Toast.LENGTH_SHORT).show();
+        Toast.makeText(c, "fini".equals(faire) ? Widget.dit(c, "Noté : résilié", "Noted: cancelled") : Widget.dit(c, "Noté : à résilier", "Noted: to cancel"), Toast.LENGTH_SHORT).show();
         MainActivity.dansLaPage("typeof ECRANS !== 'undefined' && actionsLues(true)");
     }
 
@@ -133,7 +133,7 @@ public class Rappels extends BroadcastReceiver {
         Notification.Action bouton = null;
         if (!faire.isEmpty()) {
             Intent fait = new Intent(c, Rappels.class).setAction(FAIT).putExtra(ABO, abo).putExtra("faire", faire).putExtra("notification", (titre + texte).hashCode());
-            bouton = new Notification.Action.Builder(null, "fini".equals(faire) ? "C'est résilié" : "Je veux le résilier",
+            bouton = new Notification.Action.Builder(null, "fini".equals(faire) ? Widget.dit(c, "C'est résilié", "It's cancelled") : Widget.dit(c, "Je veux le résilier", "I want to cancel"),
                     PendingIntent.getBroadcast(c, (abo + faire).hashCode(), fait, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE)).build();
         }
         afficher(c, canal, titre, texte, ouvrir, bouton);
@@ -156,17 +156,17 @@ public class Rappels extends BroadcastReceiver {
                 .setAutoCancel(true);
         if (bouton != null) n.addAction(bouton);
         if (Build.VERSION.SDK_INT >= 26) { // canal obligatoire depuis Android 8
-            creerCanaux(gestionnaire);
+            creerCanaux(c, gestionnaire);
             n.setChannelId(canal);
         }
         gestionnaire.notify((titre + texte).hashCode(), n.build());
     }
 
     @TargetApi(26)
-    private static void creerCanaux(NotificationManager gestionnaire) {
-        gestionnaire.createNotificationChannel(new NotificationChannel(CANAL, "Prélèvements à venir", NotificationManager.IMPORTANCE_DEFAULT));
-        gestionnaire.createNotificationChannel(new NotificationChannel(CANAL_MAJ, "Mises à jour", NotificationManager.IMPORTANCE_LOW));
-        gestionnaire.createNotificationChannel(new NotificationChannel(CANAL_PRIX, "Changements de prix", NotificationManager.IMPORTANCE_DEFAULT));
+    private static void creerCanaux(Context c, NotificationManager gestionnaire) {
+        gestionnaire.createNotificationChannel(new NotificationChannel(CANAL, Widget.dit(c, "Prélèvements à venir", "Upcoming payments"), NotificationManager.IMPORTANCE_DEFAULT));
+        gestionnaire.createNotificationChannel(new NotificationChannel(CANAL_MAJ, Widget.dit(c, "Mises à jour", "Updates"), NotificationManager.IMPORTANCE_LOW));
+        gestionnaire.createNotificationChannel(new NotificationChannel(CANAL_PRIX, Widget.dit(c, "Changements de prix", "Price changes"), NotificationManager.IMPORTANCE_DEFAULT));
     }
 
     /** Faux si l'utilisateur a refusé les notifications, ou coupé celles des prélèvements. */

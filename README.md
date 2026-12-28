@@ -10,6 +10,8 @@ Vois ce que coûtent tes abonnements chaque mois, et sois prévenu avant chaque 
 - **Import d'un relevé bancaire** (CSV ou OFX) pour trouver tes abonnements
 - **Partage, monnaies, budget** et suivi des résiliations
 - **Prix suivis** : l'appli compare tes prix à la liste publique `interface/js/prix.js` et te prévient d'un changement
+- **Pistes pour économiser** : services en double, paiement à l'année, coût de chaque utilisation, défi du mois et partage en famille
+- **En français et en anglais** : un nouveau texte s'ajoute aussi dans `interface/js/anglais.js`
 - **Vie privée** : pas de compte, tes données restent sur ton appareil. Seules la liste des prix et les mises à jour sont téléchargées
 
 ## Installer

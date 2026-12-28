@@ -101,13 +101,19 @@ function pourWidget() {
     total: montant(total * (parAn ? 12 : 1)), sous: T(!liste.length ? 'Touche pour ajouter' : `${parAn ? 'par an' : 'par mois'}, ${compter(liste.length, 'abonnement')}`),
     // reste : ce qui sera encore prélevé ce mois-là à partir de ce prélèvement. Le widget l'affiche sans rien calculer.
     prochains: venir.slice(0, 150).map((p, i) => ({ id: p.abo.id, jour: iso(p.d), nom: p.abo.nom, prix: montantDe(p.version), couleur: vive(p.abo), resilier: p.abo.statut === 'resilier',
-      reste: i < 60 ? T(`Encore ${montant(venir.slice(i).filter(x => moisDe(x.d) === moisDe(p.d)).reduce((s, x) => s + x.prix, 0))} ce mois-ci`) : '' })),
-    langue: LANGUE, conseil: reglages.conseils && liste.length ? T(conseils(abos).find(t => /^(Résilie|Aïe|Trop|Tu as)/.test(t)) || '') : '',
+      reste: i < 60 ? T(`encore ${montant(venir.slice(i).filter(x => moisDe(x.d) === moisDe(p.d)).reduce((s, x) => s + x.prix, 0))} ce mois-ci`) : '' })),
+    langue: LANGUE, conseil: conseilWidget(),
     ciel: premiere && { nom: T(premiere.nom), points: CONSTELLATIONS[premiere.n][1], traits: CONSTELLATIONS[premiere.n][2],
       etoiles: premiere.abos.map(a => ({ id: a.id, couleur: vive(a), rayon: Math.min(10, 3 + Math.sqrt(Math.max(0, parMois(a))) * .8) })) },
     budget: reglages.budget > 0 ? { part: total / reglages.budget, texte: T(reste < -.004 ? `Dépassé de ${montant(-reste)}` : `Reste ${montant(Math.max(0, reste))} sur ${montant(reglages.budget)}`) } : null,
     theme: reglages.theme, accents: { sombre: ACCENTS[reglages.accent].sombre[0], clair: ACCENTS[reglages.accent].clair[0] }
   };
+}
+// Un conseil qui reste vrai même si l'appli n'est pas rouverte : rien qui dépende du jour
+function conseilWidget() {
+  if (!reglages.conseils) return '';
+  const aResilier = actifs().find(a => a.statut === 'resilier');
+  return T(aResilier ? `Pense à résilier ${aResilier.nom}` : conseils(abos).find(t => /^(Trop|Tu as)/.test(t)) || '');
 }
 const actifs = () => abos.filter(a => a.statut !== 'fini');
 const parDate = (a, b) => (prochaine(a) || 9e15) - (prochaine(b) || 9e15);

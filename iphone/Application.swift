@@ -4,16 +4,29 @@ import UIKit
 import UserNotifications
 import WebKit
 
+/// Texte dans la langue choisie dans l'appli, ou sinon celle de l'iPhone.
+func dit(_ francais: String, _ anglais: String) -> String {
+    let memoire = UserDefaults.standard.dictionary(forKey: "memoire") as? [String: String]
+    let reglages = memoire?["reglages"].flatMap { try? JSONSerialization.jsonObject(with: Data($0.utf8)) as? [String: Any] }
+    var langue = reglages?["langue"] as? String ?? "auto"
+    if langue != "fr" && langue != "en" { langue = Bundle.main.preferredLocalizations.first ?? "fr" }
+    return langue.hasPrefix("fr") ? francais : anglais
+}
+
+/// Boutons sous les rappels ; l'appli s'ouvre pour noter la réponse.
+func poserBoutons() {
+    let boutons = ["fini": dit("C'est résilié", "It's cancelled"), "resilier": dit("Je veux le résilier", "I want to cancel")]
+    UNUserNotificationCenter.current().setNotificationCategories(Set(boutons.map { faire, titre in
+        UNNotificationCategory(identifier: faire, actions: [UNNotificationAction(identifier: faire, title: titre, options: [.foreground])], intentIdentifiers: [])
+    }))
+}
+
 @main
 final class Application: UIResponder, UIApplicationDelegate, UNUserNotificationCenterDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         let centre = UNUserNotificationCenter.current()
         centre.delegate = self
-        // Boutons sous les rappels ; l'appli s'ouvre pour noter la réponse
-        let boutons = ["fini": "C'est résilié", "resilier": "Je veux le résilier"]
-        centre.setNotificationCategories(Set(boutons.map { faire, titre in
-            UNNotificationCategory(identifier: faire, actions: [UNNotificationAction(identifier: faire, title: titre, options: [.foreground])], intentIdentifiers: [])
-        }))
+        poserBoutons()
         return true
     }
 
@@ -225,7 +238,7 @@ final class Ecran: UIViewController, WKNavigationDelegate, WKScriptMessageHandle
             try contenu.write(to: fichier, atomically: true, encoding: .utf8)
             present(UIDocumentPickerViewController(forExporting: [fichier], asCopy: true), animated: true)
         } catch {
-            let alerte = UIAlertController(title: "La sauvegarde a échoué", message: error.localizedDescription, preferredStyle: .alert)
+            let alerte = UIAlertController(title: dit("La sauvegarde a échoué", "Backup failed"), message: error.localizedDescription, preferredStyle: .alert)
             alerte.addAction(UIAlertAction(title: "OK", style: .default))
             present(alerte, animated: true)
         }
@@ -234,7 +247,7 @@ final class Ecran: UIViewController, WKNavigationDelegate, WKScriptMessageHandle
     // MARK: Verrou
 
     private func reconnaitre(_ suite: @escaping (Bool) -> Void) {
-        LAContext().evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Pour voir tes abonnements") { reconnu, _ in
+        LAContext().evaluatePolicy(.deviceOwnerAuthentication, localizedReason: dit("Pour voir tes abonnements", "To see your subscriptions")) { reconnu, _ in
             DispatchQueue.main.async { suite(reconnu) }
         }
     }
@@ -274,7 +287,7 @@ final class Ecran: UIViewController, WKNavigationDelegate, WKScriptMessageHandle
         vue.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         vue.backgroundColor = Self.nuit
         let bouton = UIButton(type: .system)
-        bouton.setTitle("Déverrouiller Abonaute", for: .normal)
+        bouton.setTitle(dit("Déverrouiller Abonaute", "Unlock Abonaute"), for: .normal)
         bouton.setTitleColor(.white, for: .normal)
         bouton.titleLabel?.font = .systemFont(ofSize: 20, weight: .semibold)
         bouton.addTarget(self, action: #selector(deverrouiller), for: .touchUpInside)
@@ -302,6 +315,7 @@ final class Ecran: UIViewController, WKNavigationDelegate, WKScriptMessageHandle
 
     private func planifier(_ liste: String) {
         guard let rappels = try? JSONSerialization.jsonObject(with: Data(liste.utf8)) as? [[String: Any]] else { return }
+        poserBoutons() // la langue a pu changer
         centre.removeAllPendingNotificationRequests()
         for (i, rappel) in rappels.prefix(Self.rappelsMax).enumerated() { // déjà triés par date
             guard let quand = rappel["quand"] as? Double, let titre = rappel["titre"] as? String, let texte = rappel["texte"] as? String else { continue }
