@@ -13,6 +13,7 @@ const SVG = {
   lecture: '<path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.5-6 0-8 1.500zM12 6.500v13"/>',
   maison: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
   autre: '<path d="M4 12a8 8 0 0113.700-5.600L20 9M20 4v5h-5M20 12a8 8 0 01-13.700 5.600L4 15M4 20v-5h5"/>',
+  loupe: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.500 15.500L21 21"/>',
   plus: '<path d="M12 5v14M5 12h14"/>', retour: '<path d="M15 5l-7 7 7 7"/>', suite: '<path d="M9 5l7 7-7 7"/>',
   fermer: '<path d="M6 6l12 12M18 6L6 18"/>', crayon: '<path d="M4 20l1-4.500L16.500 4 20 7.500 8.500 19z"/>',
   reglages: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
@@ -89,7 +90,7 @@ function ligne(abo, sous, montant, sousMontant, cls = '') {
 
 const compter = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
 const majuscule = t => t[0].toUpperCase() + t.slice(1);
-const nomMois = (d, annee) => d.toLocaleDateString('fr-FR', annee ? { month: 'long', year: 'numeric' } : { month: 'long' });
+const nomMois = (d, annee) => d.toLocaleDateString(LOCALE, annee ? { month: 'long', year: 'numeric' } : { month: 'long' });
 const premierDuMois = d => new Date(d.getFullYear(), d.getMonth(), 1);
 
 // Conversions pour les curseurs : teinte 0-359, vivacité et clarté 0-100

@@ -13,7 +13,7 @@ function defiler(e, duree, attente) {
   const suite = t => {
     if (!e.isConnected) return;
     const u = Math.min(1, Math.max(0, (t - debut) / duree));
-    e.textContent = u === 1 ? fin : fin.replace(m[0], (n * (1 - Math.pow(1 - u, 3))).toLocaleString('fr-FR', { minimumFractionDigits: decimales, maximumFractionDigits: decimales }) + queue);
+    e.textContent = u === 1 ? fin : fin.replace(m[0], (n * (1 - Math.pow(1 - u, 3))).toLocaleString(LOCALE, { minimumFractionDigits: decimales, maximumFractionDigits: decimales }) + queue);
     if (u < 1) requestAnimationFrame(suite);
   };
   suite(0);
@@ -46,7 +46,7 @@ function ouvrirJour(d, prevus, bouton) {
   const depart = bouton.querySelector('svg').getBoundingClientRect(), voir = abo => () => { popup.close(); ouvrir('detail', abo.id); };
   const astre = svg(140, 110, `<defs><radialGradient id="lueur-jour"><stop offset="0" stop-color="var(--accent)" stop-opacity=".55"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></radialGradient></defs><circle class="lueur-jour" cx="70" cy="55" r="70" fill="url(#lueur-jour)"/>${etoile(70, 55, 42)}`, '', 'jour-astre');
   const popup = dialogue('feuille du-jour', dateLongue(d), astre,
-    h('h2', {}, majuscule(d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }))),
+    h('h2', {}, majuscule(d.toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long' }))),
     h('p', { class: 'doux' }, compter(prevus.length, 'prélèvement') + (prevus.length > 1 ? `, ${montant(prevus.reduce((s, p) => s + p.prix, 0))}` : '')),
     h('div', { class: 'liste-jour' }, prevus.map(p => h('button', { class: 'ligne', onclick: voir(p.abo) }, tuile(p.abo), h('span', { class: 'nom' }, p.abo.nom, h('small', {}, p.d < aujourdhui() ? 'Déjà prélevé' : dans(p.d))), h('span', { class: 'prix' }, montant(p.prix))))),
     h('div', { class: prevus.length > 1 ? 'bas' : 'deux' }, h('button', { class: 'gros', onclick: () => popup.close() }, 'Fermer'), prevus.length === 1 && h('button', { class: 'gros accent', onclick: voir(prevus[0].abo) }, 'Voir le détail')));
@@ -177,7 +177,7 @@ function dessinPaysage() {
     <g class="p-jour" opacity="${jour ? 1 : 0}"><rect width="358" height="196" fill="url(#ciel-jour)"/>${nuage(70, 48, 1.1)}${nuage(130, 88, .7)}${nuage(322, 118, .8)}</g>
     <g transform="translate(179 236)"><g class="p-astres" transform="rotate(${jour ? 180 : 0})"><g transform="translate(96 -182)"><circle r="46" fill="url(#halo-nuit)"/><circle r="21" fill="#e9edff"/><circle cx="-6" cy="-5" r="4.500" fill="#c3cbee"/><circle cx="7" cy="5" r="3.200" fill="#c3cbee"/><circle cx="4" cy="-10" r="2.200" fill="#c3cbee"/></g><g transform="translate(-96 182)"><circle r="70" fill="url(#halo-jour)"/><circle r="24" fill="#ffd75e"/></g></g></g>
     <circle class="jaune" cx="179" cy="440" r="290"/><g fill="#101433" opacity=".13"><ellipse cx="70" cy="184" rx="20" ry="6"/><ellipse cx="262" cy="176" rx="15" ry="4.500"/><ellipse cx="310" cy="193" rx="22" ry="5"/><ellipse cx="128" cy="172" rx="8" ry="2.500"/></g>
-    ${abonaute('translate(127 66) scale(1.05)', SALUE)}`, '', 'paysage-svg');
+    ${abonaute('translate(127 66) scale(1.05)', SALUE, { humeur: humeur() })}`, '', 'paysage-svg');
 }
 // Le soleil et la lune échangent leur place, puis la lumière se répand sur tout l'écran
 function changerCiel(paysage, theme, changer) {

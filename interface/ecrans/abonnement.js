@@ -7,12 +7,12 @@ function liste() {
   const finis = reglages.finis ? abos.filter(a => a.statut === 'fini' && garder(a)) : [];
   const simple = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
   const resultat = h('div', {});
-  const champ = h('input', { type: 'search', autocomplete: 'off', placeholder: "Nom de l'abonnement", value: vue.cherche || '', oninput: () => { vue.cherche = champ.value; montrer(); } });
+  const champ = h('input', { type: 'search', autocomplete: 'off', placeholder: "Nom, groupe ou note", value: vue.cherche || '', oninput: () => { vue.cherche = champ.value; montrer(); } });
   const section = (titre, siens, faire, total) => siens.length > 0 && [
     h('h2', { class: 'avec-total' }, titre, total && h('small', {}, montant(siens.reduce((s, a) => s + cout(a), 0)))),
     h('ul', { class: 'traits' }, siens.map(faire))];
   const montrer = () => {
-    const mot = simple(champ.value), ok = a => simple(a.nom).includes(mot);
+    const mot = simple(champ.value), ok = a => simple(`${a.nom} ${T(groupeDe(a))} ${a.notes || ''}`).includes(mot);
     const L = enCours.filter(ok).sort(TRIS[reglages.tri]), F = finis.filter(ok);
     const jours = a => prochaine(a) ? ecart(prochaine(a)) : Infinity;
     const blocs = reglages.tri === 'date' ? [
@@ -25,6 +25,7 @@ function liste() {
     if (!L.length && !F.length) resultat.replaceChildren(h('p', { class: 'note' }, mot ? 'Aucun abonnement à ce nom.' : 'Aucun abonnement.'));
   };
   montrer();
+  if (vue.id && vue.id.chercher && !vue.cherche) setTimeout(() => { if (champ.isConnected) champ.focus(); }, 380); // après l'arrivée de l'écran
   return [
     h('div', { class: 'haut' }, rond('retour', 'Retour', retour), h('h1', {}, groupe || compter(enCours.length, 'abonnement')), boutonPlus()),
     h('label', { class: 'champ' }, 'Chercher', champ),
@@ -78,12 +79,14 @@ function detail(abo) {
       !fini && abo.prochainPrix && info(`À partir du ${dateLongue(lire(abo.prochainPrix.le))}`, montant(prix(abo.prochainPrix) / (abo.partage || 1), deviseDe(abo))),
       !fini && engage && info("Engagé jusqu'au", dateLongue(lire(abo.engagement))),
       info('Coût sur un an', montant(parMois(abo) * 12)),
-      paye.length > 0 && info(`Payé depuis le ${lire(debutDe(abo)).toLocaleDateString('fr-FR')}`, montant(paye.reduce((s, p) => s + p.prix, 0))),
+      paye.length > 0 && info(`Payé depuis le ${lire(debutDe(abo)).toLocaleDateString(LOCALE)}`, montant(paye.reduce((s, p) => s + p.prix, 0))),
       !fini && rappelsPossibles && info('Rappel', !reglages.rappels ? 'Désactivé' : abo.rappel === false ? 'Non' : rappelsBloques() ? `Bloqué par ${SYSTEME}` : avant(joursDe(abo))),
       fini && abo.fin && info('Résilié le', dateLongue(lire(abo.fin))),
       info('État', fini ? 'Résilié' : resilier ? 'À résilier' : pause ? 'En pause' : 'Actif', resilier && 'rouge'),
+      payeurDe(abo) && info('Payé par', abo.payeur),
       abo.compte && info('Compte', abo.compte)),
     reglages.suivrePrix && nouveauxPrix([abo]).map(x => h('div', { class: 'alerte info' }, dessin('coins'), h('span', {}, phrasePrix(x)), h('button', { onclick: () => montrerPrix(x) }, 'Voir'))),
+    !fini && !pause && prix(abo) > 0 && suiviUsage(abo),
     courbePrix(abo), amisDe(abo),
     abo.notes && h('p', { class: 'notes' }, abo.notes),
     abo.lien && h('button', { class: 'gros lien-web', onclick: () => ouvrirLien(abo.lien) }, 'Ouvrir la page de résiliation'),

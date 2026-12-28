@@ -22,7 +22,7 @@ function lirePrixPublics(texte) {
     for (const [cle, f] of Object.entries(lu.prix)) {
       if (!/^[a-z0-9]+\/[a-z0-9]+$/.test(cle) || !f || typeof f.nom !== 'string' || !(f.prix > 0 && f.prix < 10000)) continue;
       if (f.rythme && !RYTHMES.some(r => r[0] === f.rythme)) continue;
-      prix[cle] = { nom: f.nom.slice(0, 40), prix: f.prix, ...(f.rythme && { rythme: f.rythme }) };
+      prix[cle] = { nom: f.nom.slice(0, 40), prix: f.prix, ...(f.rythme && { rythme: f.rythme }), ...(f.annuel > 0 && f.annuel < 10000 && { annuel: f.annuel }) };
     }
     return Object.keys(prix).length ? { date: lu.date, prix } : null;
   } catch (e) { return null; }
@@ -94,6 +94,7 @@ const TROPHEES = [
   ['menage', 'Grand ménage', 'Résilie 3 abonnements', 'wrench', a => a.filter(x => x.statut === 'fini').length >= 3],
   ['cent', 'Cent de gagnés', 'Économise 100 par an', 'coins', a => a.filter(x => x.statut === 'fini').reduce((s, x) => s + parMois(x) * 12, 0) >= 100],
   ['objectif', 'Mission accomplie', "Atteins ton objectif d'économie", 'trophy', a => reglages.objectif > 0 && economies(a) >= reglages.objectif],
+  ['defi', 'Défi relevé', 'Réussis le défi du mois', 'zap', a => defiGagne(a)],
   ['partage', "À plusieurs, c'est mieux", 'Partage un abonnement', 'gift', a => a.some(x => x.partage)],
   ['filante', 'Vœu exaucé', 'Brise une étoile filante', 'rocket', () => reglages.filantes >= 1],
   ['filantes', "Chasseur d'étoiles", 'Brise 10 étoiles filantes', 'swords', () => reglages.filantes >= 10],

@@ -79,6 +79,7 @@ test('résilié ou en pause : pas de prélèvement', () => {
 
 test('rappels : délai propre, essai, engagement, nouveau prix', () => {
   const app = charger();
+  app('reglages.resume = false');
   const r = (abo, n = 1) => app(`rappels([${JSON.stringify({ ...base, ...abo })}]).slice(0, ${n}).map(r => [r.id, new Date(r.quand).toLocaleString('sv'), r.titre.replace(/\\s/g, ' '), r.texte.replace(/\\s/g, ' ')])`);
   assert.deepEqual(r({}), [['x', '2027-01-03 09:00:00', 'Test : 10,00 €', 'Prélèvement prévu le 5 janvier.']]);
   assert.equal(r({ rythme: 'Par an', date: '2027-03-01', jours: 30 })[0][1], '2027-01-30 09:00:00');
@@ -103,7 +104,8 @@ test('sauvegarde : tout est gardé, le reste est refusé', () => {
 
 test('les réglages enregistrés sont tous relus au démarrage', () => {
   const choisis = { version: 3, theme: 'clair', accent: 'rose', demarrage: 'analyse', total: 'an', tri: 'nom', finis: false, masquer: true, devise: 'CHF', budget: 80, taux: { 'USD>EUR': .9 }, rythme: 'Par an', rappelNouveau: false,
-    rappels: false, jours: 7, heure: 18, prixRappel: false, suivrePrix: false, saisons: false, compagnon: false, objectif: 120, question: '2026-12-01', bilanVu: 2026, filantes: 4, rares: 1, trophees: { premiere: '2026-12-01' }, majAuto: false };
+    rappels: false, jours: 7, heure: 18, prixRappel: false, suivrePrix: false, saisons: false, compagnon: false, objectif: 120, question: '2026-12-01', bilanVu: 2026, filantes: 4, rares: 1, trophees: { premiere: '2026-12-01' }, majAuto: false,
+    prenom: 'Léo', tenue: 'cape', conseils: false, langue: 'en', budgets: { Maison: 40 }, famille: ['Tom'], resume: false, defi: { mois: '2026-12', id: 'x', etat: 'accepte' }, voulus: ['video3'] };
   const app = charger('2026-12-27', { reglages: JSON.stringify(choisis) });
   assert.deepEqual(app('reglages'), choisis);
   assert.deepEqual(app('Object.keys(REGLAGES).sort()'), Object.keys(choisis).sort()); // un nouveau réglage doit être ajouté ici

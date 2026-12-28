@@ -35,7 +35,7 @@ function dossierChange(nouveau) {
 function etatDossier() {
   const { nom, date, erreur } = JSON.parse(Android.dossierSauvegarde());
   if (!nom) return "Choisis un dossier : l'appli y écrira une copie après chaque changement, et gardera les 5 dernières.";
-  return `Dossier : ${nom}. ` + (erreur ? "La dernière sauvegarde a échoué : choisis à nouveau le dossier." : date ? `Dernière sauvegarde le ${new Date(date).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}.` : 'Première sauvegarde en cours.');
+  return `Dossier : ${nom}. ` + (erreur ? "La dernière sauvegarde a échoué : choisis à nouveau le dossier." : date ? `Dernière sauvegarde le ${new Date(date).toLocaleString(LOCALE, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}.` : 'Première sauvegarde en cours.');
 }
 
 function choisirSauvegarde() {

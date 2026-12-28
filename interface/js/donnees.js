@@ -29,6 +29,7 @@ const ACCENTS = {
 let abos = [];
 try { abos = JSON.parse(localStorage.getItem(CLE)) || []; } catch (e) {}
 try { reglages = lireReglages(JSON.parse(localStorage.getItem('reglages'))); } catch (e) {}
+choisirLangue(reglages.langue);
 
 // Ne garde que des réglages connus ; les autres reprennent leur valeur actuelle
 function lireReglages(r) {
@@ -42,7 +43,12 @@ function lireReglages(r) {
     devise: parmi(...DEVISES.map(d => d[0])), budget: v => Number.isFinite(v) && v >= 0 && v < 1e7,
     rythme: parmi(...RYTHMES.map(x => x[0])), rappelNouveau: ouiNon,
     taux: t => t && typeof t === 'object' && Object.entries(t).every(([cle, n]) => /^[A-Z]{3}>[A-Z]{3}$/.test(cle) && Number.isFinite(n) && n > 0),
-    suivrePrix: ouiNon, saisons: ouiNon, compagnon: ouiNon, objectif: v => Number.isFinite(v) && v >= 0 && v < 1e7, question: v => v === '' || estDate(v),
+    suivrePrix: ouiNon, saisons: ouiNon, compagnon: ouiNon, conseils: ouiNon, resume: ouiNon,
+    prenom: v => typeof v === 'string' && v.length <= 15, tenue: v => typeof v === 'string' && /^[a-z]{0,12}$/.test(v), langue: parmi('auto', 'fr', 'en'),
+    budgets: t => t && typeof t === 'object' && !Array.isArray(t) && Object.entries(t).every(([g, n]) => GROUPES[g] && Number.isFinite(n) && n > 0 && n < 1e7),
+    famille: t => Array.isArray(t) && t.length <= 9 && t.every(n => typeof n === 'string' && n.trim() && n.length <= 30),
+    defi: t => t && typeof t === 'object' && !Array.isArray(t) && (!t.mois || (/^\d{4}-\d\d$/.test(t.mois) && typeof t.id === 'string' && ['', 'accepte', 'passe'].includes(t.etat))),
+    voulus: t => Array.isArray(t) && t.length <= 50 && t.every(c => typeof c === 'string' && /^[a-z]+\d+$/.test(c)), objectif: v => Number.isFinite(v) && v >= 0 && v < 1e7, question: v => v === '' || estDate(v),
     filantes: v => Number.isInteger(v) && v >= 0, rares: v => Number.isInteger(v) && v >= 0,
     bilanVu: v => Number.isInteger(v) && v >= 0,
     trophees: t => t && typeof t === 'object' && !Array.isArray(t) && Object.values(t).every(estDate),
@@ -81,7 +87,7 @@ function enregistrer() {
   sauvegarderBientot();
 }
 function planifier() {
-  if (rappelsPossibles) Android.planifier(JSON.stringify(rappels(abos)));
+  if (rappelsPossibles) Android.planifier(JSON.stringify(rappels(abos).map(r => ({ ...r, titre: T(r.titre), texte: T(r.texte) }))));
   if (peut('suivrePrix')) Android.suivrePrix(JSON.stringify(prixSuivis(abos)));
   if (peut('widget')) Android.widget(JSON.stringify(pourWidget()));
 }
@@ -92,17 +98,20 @@ function pourWidget() {
   const premiere = morceaux()[0]; // la constellation principale de l'accueil
   const reste = reglages.budget - total;
   return {
-    total: montant(total * (parAn ? 12 : 1)), sous: !liste.length ? 'Touche pour ajouter' : `${parAn ? 'par an' : 'par mois'}, ${compter(liste.length, 'abonnement')}`,
-    prochains: venir.slice(0, 150).map(p => ({ id: p.abo.id, jour: iso(p.d), nom: p.abo.nom, prix: montantDe(p.version), couleur: vive(p.abo), resilier: p.abo.statut === 'resilier' })),
-    ciel: premiere && { nom: premiere.nom, points: CONSTELLATIONS[premiere.n][1], traits: CONSTELLATIONS[premiere.n][2],
+    total: montant(total * (parAn ? 12 : 1)), sous: T(!liste.length ? 'Touche pour ajouter' : `${parAn ? 'par an' : 'par mois'}, ${compter(liste.length, 'abonnement')}`),
+    // reste : ce qui sera encore prélevé ce mois-là à partir de ce prélèvement. Le widget l'affiche sans rien calculer.
+    prochains: venir.slice(0, 150).map((p, i) => ({ id: p.abo.id, jour: iso(p.d), nom: p.abo.nom, prix: montantDe(p.version), couleur: vive(p.abo), resilier: p.abo.statut === 'resilier',
+      reste: i < 60 ? T(`Encore ${montant(venir.slice(i).filter(x => moisDe(x.d) === moisDe(p.d)).reduce((s, x) => s + x.prix, 0))} ce mois-ci`) : '' })),
+    langue: LANGUE, conseil: reglages.conseils && liste.length ? T(conseils(abos).find(t => /^(Résilie|Aïe|Trop|Tu as)/.test(t)) || '') : '',
+    ciel: premiere && { nom: T(premiere.nom), points: CONSTELLATIONS[premiere.n][1], traits: CONSTELLATIONS[premiere.n][2],
       etoiles: premiere.abos.map(a => ({ id: a.id, couleur: vive(a), rayon: Math.min(10, 3 + Math.sqrt(Math.max(0, parMois(a))) * .8) })) },
-    budget: reglages.budget > 0 ? { part: total / reglages.budget, texte: reste < -.004 ? `Dépassé de ${montant(-reste)}` : `Reste ${montant(Math.max(0, reste))} sur ${montant(reglages.budget)}` } : null,
+    budget: reglages.budget > 0 ? { part: total / reglages.budget, texte: T(reste < -.004 ? `Dépassé de ${montant(-reste)}` : `Reste ${montant(Math.max(0, reste))} sur ${montant(reglages.budget)}`) } : null,
     theme: reglages.theme, accents: { sombre: ACCENTS[reglages.accent].sombre[0], clair: ACCENTS[reglages.accent].clair[0] }
   };
 }
 const actifs = () => abos.filter(a => a.statut !== 'fini');
 const parDate = (a, b) => (prochaine(a) || 9e15) - (prochaine(b) || 9e15);
-const TRIS = { date: parDate, prix: (a, b) => parMois(b) - parMois(a), nom: (a, b) => a.nom.localeCompare(b.nom, 'fr') };
+const TRIS = { date: parDate, prix: (a, b) => parMois(b) - parMois(a), nom: (a, b) => a.nom.localeCompare(b.nom, LANGUE) };
 const montant = (n, devise) => reglages.masquer ? '••••' : enDevise(n, devise);
 const montantDe = abo => montant(maPart(abo), deviseDe(abo)); // ma part, dans la monnaie de l'abonnement
 // Monnaies utilisées dont le taux manque : leurs abonnements ne sont pas comptés
@@ -111,7 +120,7 @@ function changerTaux(devise, valeur) {
   reglages.taux = { ...reglages.taux, [cleTaux(devise)]: valeur };
 }
 const lireTaux = s => { const n = Number(s.replace(/\s/g, '').replace(',', '.')); return n > 0 && Number.isFinite(n) ? n : 0; };
-const ecrire = n => String(n).replace('.', ',');
+const ecrire = n => LANGUE === 'fr' ? String(n).replace('.', ',') : String(n);
 const lirePrix = s => s.replace(/[\s€$£]/g, '').replace(',', '.');
 // Adresse web complète, ou '' si ce n'en est pas une
 function lireLien(texte) {
@@ -142,6 +151,10 @@ function verifierAbo(a, i) {
   if (p && estDate(p.le) && estPrix(String(p.prix))) plus.prochainPrix = { le: p.le, prix: String(p.prix) };
   if (a.tarif && /^[a-z0-9]+\/[a-z0-9]+$/.test(a.tarif.cle) && estPrix(String(a.tarif.prix))) plus.tarif = { cle: a.tarif.cle, prix: String(a.tarif.prix) };
   if (estDate(a.utilise)) plus.utilise = a.utilise;
+  if (Array.isArray(a.usages)) plus.usages = a.usages.filter(estDate).slice(-400);
+  if (estPrix(String(a.annuel || ''))) plus.annuel = String(a.annuel);
+  if (estDate(a.engagementVu)) plus.engagementVu = a.engagementVu;
+  if (typeof a.payeur === 'string' && a.payeur.trim()) plus.payeur = a.payeur.trim().slice(0, 30);
   if (Array.isArray(a.amis)) plus.amis = a.amis.filter(x => x && typeof x.nom === 'string' && x.nom.trim() && estDate(x.depuis)).slice(0, 19).map(x => ({ nom: x.nom.trim().slice(0, 30), depuis: x.depuis }));
   if (DELAIS.some(d => d[0] === a.jours)) plus.jours = a.jours;
   if (lireLien(a.lien)) plus.lien = lireLien(a.lien);

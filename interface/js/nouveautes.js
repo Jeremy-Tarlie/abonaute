@@ -1,6 +1,14 @@
 // Ce qui change à chaque version, de la plus récente à la plus ancienne. À compléter avant de publier un tag.
 
 const NOUVEAUTES = [
+  { version: '1.12', points: [
+    "Ton abonaute a un prénom et des tenues à gagner avec tes trophées. Son humeur suit ton budget, et il te donne des conseils.",
+    "Économiser, dans Analyse : services en double, paiement à l'année et défi du mois.",
+    "Touche « Je l'ai utilisé » dans un abonnement pour savoir combien te revient chaque utilisation.",
+    'Un maximum par groupe, une loupe sur l\'accueil, et un écran Famille pour voir qui paie quoi.',
+    "Rappels : fin d'engagement, et résumé au début de chaque mois.",
+    'Abonaute parle aussi anglais : Paramètres, « Langue ».'
+  ] },
   { version: '1.11', points: [
     "Corrigé : la version 1.10 oubliait tes réglages à chaque ouverture (thème, budget, rappels, monnaie). Vérifie-les une fois dans Paramètres.",
     "Joue avec l'abonaute : touche sa tête, son ventre, ses mains ou ses pieds, il répond à chaque fois différemment.",

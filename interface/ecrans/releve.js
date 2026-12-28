@@ -331,7 +331,7 @@ function ecranReleve() {
   const { depenses, trouves, tableau } = releve;
   const nouveaux = trouves.filter(s => !s.deja), deja = trouves.length - nouveaux.length;
   const dates = depenses.map(o => +o.d), du = new Date(Math.min(...dates)), au = new Date(Math.max(...dates));
-  const enClair = d => d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+  const enClair = d => d.toLocaleDateString(LOCALE, { day: 'numeric', month: 'short', year: 'numeric' });
   const court = depenses.length > 0 && (au - du) / 864e5 < 60;
   const ajouter = h('button', { class: 'gros accent', onclick: ajouterReleve });
   const compterChoix = () => {

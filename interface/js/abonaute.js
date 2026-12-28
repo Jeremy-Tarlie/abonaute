@@ -3,21 +3,31 @@
 // Bras au repos : angles des épaules gauche et droite, en degrés (0 : vers la droite, 90 : vers le bas)
 const OUVERT = [203, -39];
 const SALUE = [155, -39];
+// Tenues gagnées avec les trophées (voir TENUES dans conseils.js) : dos (derrière lui), cou, casque (sous la visière), tete (par-dessus)
+const TENUE_DESSINS = {
+  bonnet: { tete: '<path d="M32.500 26C33 10 67 10 67.500 26z" fill="#e5484d"/><rect x="30.500" y="22.500" width="39" height="6.500" rx="3.200" fill="#b93238"/><circle cx="50" cy="12" r="5" fill="#ffd25e"/>' },
+  echarpe: { cou: '<path d="M58 53l7 17-7 2.500-5-17z" fill="#2f9e6b"/><rect x="34" y="48.500" width="32" height="8" rx="4" fill="#3fbf84"/>' },
+  antennes: { tete: '<path d="M42 19Q38 10 34 6M58 19Q62 10 66 6" fill="none" stroke="#8f9fe0" stroke-width="2.200" stroke-linecap="round"/><circle cx="34" cy="5" r="4" fill="#ff8fc8"/><circle cx="66" cy="5" r="4" fill="#6fe3e1"/>' },
+  cape: { dos: '<path d="M38 50Q22 72 24 95Q33 87 41 92Q50 86 59 92Q67 87 76 95Q78 72 62 50z" fill="#e5484d"/><path d="M41 92Q43 72 45 56M59 92Q57 72 55 56" stroke="#b93238" stroke-width="1.500" fill="none"/>', cou: '<rect x="37" y="48.500" width="26" height="5" rx="2.500" fill="#b93238"/><circle cx="50" cy="51" r="3" fill="#ffd25e"/>' },
+  dore: { casque: '<circle cx="50" cy="35" r="18" fill="#ffc93c"/><path d="M38 25Q42 19.500 48 19" stroke="#fff3c4" stroke-width="2.500" stroke-linecap="round" fill="none"/>' },
+  couronne: { tete: '<path d="M36 20L33.500 5.500L42.500 11.500L50 2.500L57.500 11.500L66.500 5.500L64 20Q50 15.500 36 20z" fill="#ffd25e" stroke="#e0a800" stroke-width="1" stroke-linejoin="round"/><circle cx="50" cy="12.500" r="2" fill="#e5484d"/><circle cx="41" cy="14.500" r="1.500" fill="#3f7bff"/><circle cx="59" cy="14.500" r="1.500" fill="#3f7bff"/>' }
+};
 const place = (x, y, angle = 0) => `translate(${x} ${y}) rotate(${angle})`;
 const segment = (partie, x, y, angle, long, dedans = '') =>
   `<g data-p="${partie}" transform="${place(x, y, angle)}"><path d="M0 0H${long}" stroke="#ffffff" stroke-width="10" stroke-linecap="round" fill="none"/>${dedans}</g>`;
 // tient : sa main droite tient quelque chose, elle ne doit pas bouger. premier : geste fait en arrivant.
-function abonaute(ou, [gauche, droite] = OUVERT, { tient = false, premier = '' } = {}) {
+function abonaute(ou, [gauche, droite] = OUVERT, { tient = false, premier = '', humeur = '', tenue = tenueDe(), fige = false } = {}) {
+  const t = TENUE_DESSINS[tenue] || {}, g = x => x ? `<g class="tenue">${x}</g>` : '';
   const bras = (cote, x, y, angle) => segment('epaule' + cote, x, y, angle, 9, segment('coude' + cote, 9, 0, 0, 9));
   const z = (n, x, y, e) => `<path data-p="z${n}" opacity="0" d="M${x} ${y}h${e}l${-e} ${e}h${e}" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
-  return `<g transform="${ou}"><g class="flotte"><g class="abonaute" data-repos="${gauche} ${droite}" data-premier="${premier}"${tient ? ' data-tient=""' : ''}><circle cx="50" cy="52" r="42" fill="#ffffff" opacity="0"/><g data-p="corps">
-    <path data-p="feu" opacity="0" d="M39 84Q50 120 61 84z" fill="#ff9f45"/>${bras('G', 38, 56, gauche)}${bras('D', 62, 54, droite)}${segment('jambeG', 43, 70, 108, 12.6)}${segment('jambeD', 57, 70, 72, 12.6)}
-    <rect x="35" y="48" width="30" height="28" rx="10" fill="#ffffff"/><path d="M56 48h1a8 8 0 0 1 8 10v8a10 10 0 0 1-10 10h-4c5-6 6-18 5-28z" fill="#d3deee"/><rect x="42" y="59" width="14" height="9" rx="3" fill="#ff7a59"/>
-    <g data-p="tete"><circle cx="50" cy="35" r="18" fill="#ffffff"/><rect x="36" y="25" width="28" height="20" rx="10" fill="#16224d"/>
+  return `<g transform="${ou}"><g class="flotte"><g class="${fige ? '' : 'abonaute'}" data-humeur="${humeur}" data-repos="${gauche} ${droite}" data-premier="${premier}"${tient ? ' data-tient=""' : ''}><circle cx="50" cy="52" r="42" fill="#ffffff" opacity="0"/><g data-p="corps">
+    <path data-p="feu" opacity="0" d="M39 84Q50 120 61 84z" fill="#ff9f45"/>${g(t.dos)}${bras('G', 38, 56, gauche)}${bras('D', 62, 54, droite)}${segment('jambeG', 43, 70, 108, 12.6)}${segment('jambeD', 57, 70, 72, 12.6)}
+    <rect x="35" y="48" width="30" height="28" rx="10" fill="#ffffff"/><path d="M56 48h1a8 8 0 0 1 8 10v8a10 10 0 0 1-10 10h-4c5-6 6-18 5-28z" fill="#d3deee"/><rect x="42" y="59" width="14" height="9" rx="3" fill="#ff7a59"/>${g(t.cou)}
+    <g data-p="tete"><circle cx="50" cy="35" r="18" fill="#ffffff"/>${g(t.casque)}<rect x="36" y="25" width="28" height="20" rx="10" fill="#16224d"/>
       <g data-p="visage"><g data-p="yeux"><g class="cligne"><circle cx="45" cy="35" r="2" fill="#ffffff"/><circle cx="55" cy="35" r="2" fill="#ffffff"/></g></g>
         <path data-p="joie" opacity="0" d="M42.500 35.500q2.500-4 5 0M52.500 35.500q2.500-4 5 0" fill="none" stroke="#ffffff" stroke-width="1.800" stroke-linecap="round"/>
         <path data-p="dodo" opacity="0" d="M42.500 34.500q2.500 3 5 0M52.500 34.500q2.500 3 5 0" fill="none" stroke="#ffffff" stroke-width="1.800" stroke-linecap="round"/>
-        <path data-p="sourire" d="M47 39q3 3 6 0" fill="none" stroke="#ffffff" stroke-width="1.800" stroke-linecap="round"/><ellipse data-p="oh" opacity="0" cx="50" cy="40" rx="2" ry="2.500" fill="#ffffff"/></g></g></g>
+        <path data-p="sourire" d="${humeur === 'inquiet' ? 'M47 41q3-3 6 0' : 'M47 39q3 3 6 0'}" fill="none" stroke="#ffffff" stroke-width="1.800" stroke-linecap="round"/><ellipse data-p="oh" opacity="0" cx="50" cy="40" rx="2" ry="2.500" fill="#ffffff"/>${humeur === 'content' ? '<g class="joues" fill="#ff8fa3" opacity=".85"><ellipse cx="41" cy="39.500" rx="2.200" ry="1.300"/><ellipse cx="59" cy="39.500" rx="2.200" ry="1.300"/></g>' : ''}</g>${g(t.tete)}${humeur === 'inquiet' ? '<path class="goutte" d="M70 20q5 7 0 9.500q-5-2.500 0-9.500z" fill="#7fc4ff"/>' : ''}</g></g>
     ${[1, 2, 3].map(n => `<g data-p="balle${n}" opacity="0">${etoile(0, 0, 7)}</g>`).join('')}${z(1, 68, 22, 5)}${z(2, 75, 12, 7)}${z(3, 85, -1, 9)}</g></g></g>`;
 }
 
@@ -62,6 +72,9 @@ const GESTES = {
     tete: [[.15, 8], [.3, 20], [.5, 16], [.68, 22], [.74, -6], [.82, 0]], corps: [[.3, 0, 4, 5], [.68, 0, 5, 6], [.74, 0, -9, -3, .97, 1.06], [.84, 0, 1, 0, 1.03, .97]],
     epauleG: [[.3, 112], [.68, 112], [.74, 235], [.86, 200]], epauleD: [[.3, 68], [.68, 68], [.74, -55], [.86, -20]], jambeG: [[.7, 108], [.74, 135]], jambeD: [[.7, 72], [.74, 45]],
     dodo: [.16, .7], oh: [.72, .88], ronfle: true },
+  soucieux: { duree: 3400, humeur: 'inquiet', // les mains sur la tête, il secoue le casque
+    epauleG: [[.12, 238], [.85, 238]], coudeG: [[.12, 62], [.85, 62]], epauleD: [[.12, -58], [.85, -58]], coudeD: [[.12, -62], [.85, -62]],
+    tete: [[.2, -10], [.32, 10], [.44, -10], [.56, 10], [.68, -8], [.8, 0]], corps: [[.15, 0, 3, 0, 1.03, .96], [.85, 0, 3, 0, 1.03, .96]], jambeG: [[.3, 114], [.6, 102]], jambeD: [[.3, 78], [.6, 66]] },
   // Pour les scènes où il tient l'étoile : la main droite et le corps restent en place
   pedale: { duree: 3000, tient: true,
     jambeG: [[.12, 145], [.25, 75], [.38, 145], [.51, 75], [.64, 145], [.77, 75], [.9, 135]], jambeD: [[.12, 105], [.25, 40], [.38, 105], [.51, 40], [.64, 105], [.77, 40], [.9, 60]],
@@ -139,13 +152,16 @@ function faireGeste(perso, nom, depuis = {}) {
   return g.duree;
 }
 
+// Inquiet, il ne danse pas ; content, il ne s'endort pas
+const POUR_HUMEUR = (humeur, nom) => humeur === 'inquiet' ? ['soucieux', 'regarde', 'marche', 'coucou'].includes(nom) : !GESTES[nom].humeur && !(humeur === 'content' && nom === 'dodo');
+
 // Enchaîne les gestes au hasard tant que le personnage est à l'écran : tous passent avant qu'un geste ne revienne
 let dernierGeste = '';
 function animerAbonautes(ecran) {
   for (const perso of ecran.querySelectorAll('.abonaute')) {
     if (!perso.animate) continue; // très vieil appareil : il reste immobile
     const tient = 'tient' in perso.dataset;
-    const possibles = Object.keys(GESTES).filter(nom => !!GESTES[nom].tient === tient && !GESTES[nom].appel);
+    const possibles = Object.keys(GESTES).filter(nom => !!GESTES[nom].tient === tient && !GESTES[nom].appel && (tient || POUR_HUMEUR(perso.dataset.humeur, nom)));
     rendreJoueur(perso);
     let sac = [], premier = perso.dataset.premier;
     const suivant = () => {

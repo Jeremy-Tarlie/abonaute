@@ -128,7 +128,7 @@ function constellation(etoiles, o = {}) {
   dessin.libre = () => {
     const traits = f.traits.flatMap(t => t.slice(1).flatMap((b, k) => [0, .125, .25, .375, .5, .625, .75, .875, 1].map(u => [P[t[k]][0] + (P[b][0] - P[t[k]][0]) * u, P[t[k]][1] + (P[b][1] - P[t[k]][1]) * u])));
     let mieux = null;
-    for (let y = 70; y <= h - 24; y += 6) for (let x = 28; x <= l - 28; x += 6) {
+    for (let y = 92; y <= h - 24; y += 6) for (let x = 28; x <= l - 28; x += 6) {
       let d = Math.min(x, l - x, h - y) - 2;
       P.forEach((p, i) => { d = Math.min(d, Math.hypot(p[0] - x, p[1] - y) - (i || o.sansJaune ? rayon(i) + 8 : 26)); });
       for (const B of boites) d = Math.min(d, Math.hypot(Math.max(B[0] - x, 0, x - B[2]), Math.max(B[1] - y, 0, y - B[3])) - 2);

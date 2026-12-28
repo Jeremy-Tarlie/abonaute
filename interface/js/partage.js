@@ -24,6 +24,7 @@ const envoyerSauvegarde = () => message("Vers un autre téléphone", "Installe A
 function imageDuCiel(avecPrix, avecNoms) {
   const L = 1080, H = 1350, toile = h('canvas', { width: L, height: H }), c = toile.getContext('2d'), jaune = ACCENTS[reglages.accent].sombre[0];
   const texte = (t, x, y, taille, teinte, police = '"Space Grotesk"', gras = 700) => {
+    t = T(t);
     c.font = `${gras} ${taille}px ${police}, sans-serif`;
     c.fillStyle = teinte;
     c.textAlign = 'center';

@@ -64,15 +64,19 @@ function ajout(abo) {
   const champCompte = h('input', { maxlength: 80, autocomplete: 'off', placeholder: 'E-mail ou numéro de client', value: abo && abo.compte || null });
   const champLien = h('input', { type: 'url', inputmode: 'url', autocomplete: 'off', maxlength: 500, placeholder: 'https://…', value: abo && abo.lien || null });
   const champNotes = h('textarea', { rows: 3, maxlength: 500 }, abo && abo.notes || '');
-  const rempli = abo && ['partage', 'devise', 'essai', 'engagement', 'prochainPrix', 'jours', 'compte', 'lien', 'notes'].some(cle => abo[cle] != null && abo[cle] !== '');
+  const rempli = abo && ['partage', 'devise', 'essai', 'engagement', 'prochainPrix', 'annuel', 'payeur', 'jours', 'compte', 'lien', 'notes'].some(cle => abo[cle] != null && abo[cle] !== '');
   const champAmis = h('input', { autocomplete: 'off', maxlength: 200, placeholder: 'Ex. : Léa, Tom', value: abo && abo.amis ? abo.amis.map(a => a.nom).join(', ') : null });
+  const champAnnuel = h('input', { inputmode: 'decimal', autocomplete: 'off', maxlength: 10, placeholder: 'Ex. : 99,90', value: abo && abo.annuel ? ecrire(abo.annuel) : null });
+  const champPayeur = h('select', {}, ['', ...reglages.famille].map(nom => h('option', { value: nom, 'data-brut': nom && '', selected: nom === (abo ? payeurDe(abo) : '') && '' }, nom || 'Moi')));
   const options = h('details', { class: 'options', open: rempli ? '' : null }, h('summary', {}, "Plus d'options"),
     h('div', {},
       h('h3', {}, 'Prix'),
       champ('Partagé entre combien de personnes ?', champPartage),
       champ('Avec qui ? Pour suivre ce qu\'on te doit', champAmis),
+      reglages.famille.length > 0 && champ('Payé par', champPayeur),
       champ('Monnaie', champDevise), blocTaux,
       !fini && [champ('Prix prévu plus tard', champFuturPrix), champ('À partir du', champFuturLe),
+        champ("Prix si tu payais à l'année", champAnnuel),
         h('h3', {}, 'Dates importantes'),
         champ("Essai gratuit jusqu'au", champEssai), champ("Engagé jusqu'au", champEngagement), rappelsPossibles && champ('Délai du rappel', champJours)],
       h('h3', {}, 'Pour résilier'),
@@ -94,7 +98,7 @@ function ajout(abo) {
       montrerRythme();
       boutons.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
     };
-    blocFormules.replaceChildren(...(L.length ? [h('div', { class: 'puces' }, boutons), h('p', { class: 'note' }, `Prix relevés le ${lire(publics.date).toLocaleDateString('fr-FR')}, à vérifier. Écris le tien s'il est différent.`)]
+    blocFormules.replaceChildren(...(L.length ? [h('div', { class: 'puces' }, boutons), h('p', { class: 'note' }, `Prix relevés le ${lire(publics.date).toLocaleDateString(LOCALE)}, à vérifier. Écris le tien s'il est différent.`)]
       : [h('p', { class: 'note' }, 'Écris le prix que tu paies.')]));
     if (L.length === 1) prendre(L[0], boutons[0]);
   };
@@ -135,6 +139,8 @@ function ajout(abo) {
       if (texteFutur && !(champFuturLe.value > jourMeme)) return refuser('Choisis une date future pour le nouveau prix.', champFuturLe);
       if (champFuturLe.value && !texteFutur) return refuser('Écris le nouveau prix, ou efface sa date.', champFuturPrix);
     }
+    const texteAnnuel = lirePrix(champAnnuel.value);
+    if (!fini && texteAnnuel && !estPrix(texteAnnuel)) return refuser('Écris le prix pour un an, par exemple 99,90.', champAnnuel);
     if (champLien.value.trim() && !lien) return refuser("Cette adresse web n'est pas valable.", champLien);
     // Un ami déjà noté garde son compte ; un nouveau doit sa part à partir d'aujourd'hui
     const noms = [...new Set(champAmis.value.split(',').map(x => x.trim().slice(0, 30)).filter(Boolean))];
@@ -160,10 +166,10 @@ function ajout(abo) {
     // Le suivi tient tant que le service reste le même
     if (tarif && (serviceDe(nom) !== tarif.cle.split('/')[0] || choix.rythme !== (publics.prix[tarif.cle] || {}).rythme && choix.rythme !== 'Par mois')) tarif = null;
     if (tarif && publics.prix[tarif.cle] && publics.prix[tarif.cle].prix === Number(texte)) tarif = { cle: tarif.cle, prix: texte };
-    const facultatifs = { tarif, amis, devise: choix.devise, partage: partage(), lien, compte: champCompte.value.trim(), notes: champNotes.value.trim() };
+    const facultatifs = { payeur: champPayeur.value, tarif, amis, devise: choix.devise, partage: partage(), lien, compte: champCompte.value.trim(), notes: champNotes.value.trim() };
     if (!fini) Object.assign(facultatifs, {
       essai: champEssai.value, engagement: champEngagement.value, jours: champJours.value && Number(champJours.value),
-      prochainPrix: texteFutur && { le: champFuturLe.value, prix: texteFutur }
+      annuel: texteAnnuel, prochainPrix: texteFutur && { le: champFuturLe.value, prix: texteFutur }
     });
     for (const [cle, valeur] of Object.entries(facultatifs)) if (valeur || (cle === 'jours' && valeur === 0)) cible[cle] = valeur; else delete cible[cle];
     if (depuis) cible.depuis = depuis; else delete cible.depuis;
@@ -232,7 +238,7 @@ function choisirLogo(choix, fini) {
       const [titre, logos] = Object.entries(GROUPES)[i];
       let visibles = 0;
       Object.keys(logos).forEach(n => {
-        const texte = ' ' + simple(`${titre} ${logos[n][0]} ${logos[n][2]}`);
+        const texte = ' ' + simple(`${titre} ${logos[n][0]} ${logos[n][2]} ${T(titre)} ${T(logos[n][0])}`);
         const ok = mots.every(m => texte.includes(' ' + m));
         boutons[n].hidden = !ok;
         if (ok) visibles++;

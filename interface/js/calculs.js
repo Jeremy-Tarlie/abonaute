@@ -12,6 +12,12 @@ const REGLAGES = {
   suivrePrix: true, // comparer avec les prix publics téléchargés
   saisons: true, // aurores les nuits d'hiver
   compagnon: true, // l'abonaute flotte dans le ciel de l'accueil
+  prenom: '', tenue: '', conseils: true, // l'abonaute : son prénom, sa tenue, et s'il donne des conseils
+  langue: 'auto', // 'fr', 'en' ou celle de l'appareil
+  budgets: {}, // { groupe: maximum par mois }
+  famille: [], // prénoms de ceux qui paient aussi
+  resume: true, // notification au début de chaque mois
+  defi: {}, voulus: [], // défi du mois ; doublons assumés (voir conseils.js)
   objectif: 0, // économies visées par an, 0 = aucun
   question: '', // jour de la dernière question « Tu l'utilises encore ? »
   bilanVu: 0, // dernière année racontée
@@ -28,7 +34,7 @@ const EN_JOURS = { 'Par semaine': 7, 'Toutes les 4 semaines': 28 };
 const joursDe = abo => Number.isInteger(abo.jours) ? abo.jours : reglages.jours;
 const avant = (n = reglages.jours) => ({ 0: 'le jour même', 1: 'la veille', 7: '1 semaine avant', 14: '2 semaines avant', 30: '1 mois avant', 60: '2 mois avant', 90: '3 mois avant' })[n] || `${n} jours avant`;
 
-const enDevise = (n, devise = reglages.devise) => n.toLocaleString('fr-FR', { style: 'currency', currency: devise });
+const enDevise = (n, devise = reglages.devise) => n.toLocaleString(LOCALE, { style: 'currency', currency: devise });
 const jour = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 const aujourdhui = () => jour(new Date(), 0);
 const lire = s => new Date(s + 'T00:00');
@@ -38,7 +44,7 @@ const ecart = d => Math.round((d - aujourdhui()) / 864e5);
 function dateLongue(d) {
   const options = { day: 'numeric', month: 'long' };
   if (d.getFullYear() !== aujourdhui().getFullYear() && ecart(d) > 330) options.year = 'numeric';
-  return d.toLocaleDateString('fr-FR', options).replace(/^1 /, '1er ');
+  return d.toLocaleDateString(LOCALE, options).replace(/^1 (?=\D)/, LANGUE === 'fr' ? '1er ' : '1 ');
 }
 
 function quand(d) {
@@ -46,7 +52,7 @@ function quand(d) {
   if (n === 0) return "Aujourd'hui";
   if (n === 1) return 'Demain';
   if (n < 7) {
-    const nom = d.toLocaleDateString('fr-FR', { weekday: 'long' });
+    const nom = d.toLocaleDateString(LOCALE, { weekday: 'long' });
     return nom[0].toUpperCase() + nom.slice(1) + ' ' + dateLongue(d);
   }
   return dateLongue(d);
@@ -179,6 +185,22 @@ function bilan(abos, du, au) {
   return { nombre: tous.length, total: total(tous), paye: total(tous.filter(paye)), venir: total(tous.filter(p => !paye(p))), parAbo, mois };
 }
 
+// Résumé envoyé le premier jour de chacun des 12 prochains mois
+function resumes(abos) {
+  const L = [], debut = new Date(aujourdhui().getFullYear(), aujourdhui().getMonth(), 1), tous = abos.flatMap(a => prelevements(a, debut, plusMois(debut, 13)));
+  const du = k => { const m = plusMois(debut, k), p = plusMois(debut, k + 1), siens = tous.filter(x => x.d >= m && x.d < p); return { m, n: siens.length, total: siens.reduce((s, x) => s + x.prix, 0) }; };
+  const nom = m => m.toLocaleDateString(LOCALE, { month: 'long' });
+  for (let k = 0; k <= 12; k++) {
+    const mois = du(k), envoi = new Date(mois.m);
+    envoi.setHours(reglages.heure);
+    if (envoi <= new Date() || !mois.n) continue;
+    const passe = k ? du(k - 1) : null, combien = n => `${n} prélèvement${n > 1 ? 's' : ''}`;
+    L.push({ id: 'resume', quand: envoi.getTime(), titre: `Ton mois de ${nom(mois.m)}`, texte: !reglages.prixRappel ? `${combien(mois.n)} ce mois-ci.`
+      : `${combien(mois.n)} ce mois-ci, pour ${enDevise(mois.total)}.` + (passe && passe.n ? ` En ${nom(passe.m)} : ${enDevise(passe.total)}.` : '') });
+  }
+  return L;
+}
+
 // --- Rappels -------------------------------------------------------------
 
 // Rappels des 13 prochains mois, transmis à Android : [{ id, quand, titre, texte }]
@@ -209,6 +231,11 @@ function rappels(abos) {
     });
     if (a.essai && !essaiDit && a.statut !== 'resilier' && lire(a.essai) >= aujourdhui()) ajouter(lire(a.essai), `Fin de l'essai gratuit : ${a.nom}`, `Il se termine le ${dateLongue(lire(a.essai))}.`, 'resilier');
     if (a.engagement && lire(a.engagement) >= aujourdhui()) ajouter(lire(a.engagement), `Fin d'engagement : ${a.nom}`, `Tu pourras partir après le ${dateLongue(lire(a.engagement))}, ou renégocier le prix.`);
+    if (a.engagement && a.statut !== 'resilier' && lire(a.engagement) >= jour(aujourdhui(), -1)) {
+      const libre = jour(lire(a.engagement), 1 + joursDe(a)); // ajouter() enlève le délai : la notification tombe le lendemain de la fin
+      ajouter(libre, `Tu es libre de quitter ${a.nom}`, "Ton engagement est terminé : tu peux résilier sans frais, ou demander un meilleur prix.", 'resilier');
+    }
   });
+  if (reglages.resume) liste.push(...resumes(abos));
   return liste.sort((x, y) => x.quand - y.quand);
 }

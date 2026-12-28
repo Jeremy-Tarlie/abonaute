@@ -52,10 +52,23 @@ function parametres() {
     reglages.budget = Number(texte);
     enregistrerReglages();
   } });
+  const groupesUtilises = [...new Set([...actifs().map(groupeDe), ...Object.keys(reglages.budgets)])], erreurGroupe = h('p', { class: 'erreur', role: 'alert' });
+  const parGroupe = groupesUtilises.map(g => {
+    const saisie = h('input', { inputmode: 'decimal', autocomplete: 'off', maxlength: 10, placeholder: 'Pas de limite', value: reglages.budgets[g] ? ecrire(reglages.budgets[g]) : null, oninput: () => {
+      const texte = lirePrix(saisie.value), ok = !texte || estPrix(texte), b = { ...reglages.budgets };
+      erreurGroupe.textContent = ok ? '' : 'Écris un montant, par exemple 50.';
+      if (!ok) return;
+      if (Number(texte) > 0) b[g] = Number(texte); else delete b[g];
+      reglages.budgets = b;
+      enregistrerReglages();
+    } });
+    return h('label', { class: 'champ' }, g, saisie);
+  });
   const quandRappel = () => `${(DELAIS.find(d => d[0] === reglages.jours) || [0, ''])[1]}, à ${reglages.heure} h`;
   return [
     h('div', { class: 'haut' }, h('h1', {}, 'Paramètres')),
     paysage,
+    h('button', { class: 'ligne-copain', onclick: () => ouvrir('copain') }, h('span', {}, reglages.prenom ? h('b', { 'data-brut': '' }, reglages.prenom) : h('b', {}, 'Mon abonaute'), h('small', {}, 'Prénom, tenues et conseils')), dessin('suite', 20)),
     h('div', { class: 'choix ambiance', role: 'group', 'aria-label': 'Thème' }, themes),
     h('div', { class: 'couleurs', role: 'group', 'aria-label': "Couleur de l'étoile et des boutons" }, pastilles),
     h('div', { class: 'rubriques' },
@@ -71,7 +84,8 @@ function parametres() {
         liste('Monnaie principale', 'devise', DEVISES, afficher),
         taux,
         h('label', { class: 'champ' }, 'Maximum à dépenser en abonnements par mois', budget),
-        erreur]),
+        erreur,
+        groupesUtilises.length > 0 && [h('p', { class: 'doux' }, 'Maximum par mois, groupe par groupe (facultatif)'), parGroupe, erreurGroupe]]),
       rubrique('rappels', 'cloche', 'Rappels', () => !rappelsPossibles ? "Seulement dans l'appli" : bloques ? `Bloqués par ${SYSTEME}` : reglages.rappels ? quandRappel() : 'Désactivés', [
         !rappelsPossibles && [
           h('p', { class: 'doux' }, "Le site ne peut pas te prévenir quand il est fermé. Pour recevoir des rappels, installe l'appli, puis restaures-y ta sauvegarde."),
@@ -84,14 +98,17 @@ function parametres() {
         rappelsPossibles && reglages.rappels && [
           liste('Quand me prévenir', 'jours', DELAIS),
           liste('Heure du rappel', 'heure', Array.from({ length: 24 }, (_, n) => [n, `${n} h`])),
+          interrupteur('Résumé au début de chaque mois', 'resume'),
           interrupteur('Prix dans les notifications', 'prixRappel')],
         peut('demarrageAuto') && [
           demarrage,
           h('p', { class: 'doux' }, "Sans cela, les rappels n'arrivent que quand Abonaute est ouvert. Avec, il reste près de l'horloge quand tu fermes sa fenêtre.")]]),
-      rubrique('prix', 'coins', 'Prix des services', () => reglages.suivrePrix ? `Relevés le ${lire(publics.date).toLocaleDateString('fr-FR')}` : 'Non suivis', [
+      rubrique('prix', 'coins', 'Prix des services', () => reglages.suivrePrix ? `Relevés le ${lire(publics.date).toLocaleDateString(LOCALE)}` : 'Non suivis', [
         interrupteur('Suivre les prix sur internet', 'suivrePrix', () => { prixCherches = 0; chercherPrix(); }),
         h('p', { class: 'doux' }, `L'appli télécharge la liste des prix publics (Netflix, Spotify…) et la compare aux tiens sur ton appareil${peut('suivrePrix') ? ', même fermée, pour te prévenir' : " à chaque ouverture"}. Tes abonnements ne sont jamais envoyés.`),
         h('p', { class: 'doux' }, `${compter(prixSuivis(abos).length, 'abonnement')} suivi${prixSuivis(abos).length > 1 ? 's' : ''}. La liste ne contient que les services les plus connus, en France : elle peut avoir du retard.`)]),
+      rubrique('langue', 'languages', 'Langue', () => ({ auto: `Celle de l'appareil`, fr: 'Français', en: 'English' })[reglages.langue], [
+        liste("Langue de l'appli", 'langue', [['auto', "Celle de l'appareil"], ['fr', 'Français'], ['en', 'English']], () => location.reload())]),
       rubrique('nouveaux', 'plus', 'Nouveaux abonnements', () => reglages.rythme, [
         h('div', { class: 'rythmes' }, choix('Rythme choisi au départ', 'rythme', RYTHMES)),
         rappelsPossibles && interrupteur('Rappel activé au départ', 'rappelNouveau')]),
@@ -112,7 +129,7 @@ function parametres() {
         h('button', { class: 'gros', onclick: sauvegarder }, 'Sauvegarder dans un fichier'),
         h('button', { class: 'gros', onclick: choisirSauvegarde }, 'Restaurer une sauvegarde'),
         h('button', { class: 'gros', onclick: () => message('Réinitialiser ?', "Les paramètres reviendront à leur valeur d'origine. Tes abonnements, ta monnaie et tes taux de change sont gardés.", 'Réinitialiser', () => {
-          reglages = Object.assign({}, REGLAGES, { devise: reglages.devise, taux: reglages.taux, objectif: reglages.objectif, trophees: reglages.trophees, filantes: reglages.filantes, rares: reglages.rares, bilanVu: reglages.bilanVu }); // sans eux, les prix changeraient de sens
+          reglages = Object.assign({}, REGLAGES, { devise: reglages.devise, taux: reglages.taux, langue: reglages.langue, prenom: reglages.prenom, tenue: reglages.tenue, famille: reglages.famille, defi: reglages.defi, objectif: reglages.objectif, trophees: reglages.trophees, filantes: reglages.filantes, rares: reglages.rares, bilanVu: reglages.bilanVu }); // sans eux, les prix changeraient de sens
           enregistrerReglages();
           afficher();
         }) }, 'Réinitialiser les paramètres'),

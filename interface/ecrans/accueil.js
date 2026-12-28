@@ -11,9 +11,6 @@ function morceaux() {
   let debut = 0;
   return decouper(tous.length).map((n, k) => ({ n, k, nom: nomCiel(n), abos: tous.slice(debut, debut += n) }));
 }
-const GROUPE_DE = {};
-for (const g in GROUPES) for (const i in GROUPES[g]) GROUPE_DE[i] = g;
-const groupeDe = abo => GROUPE_DE[icone(abo)];
 
 function sousPrix(abo) {
   if (abo.statut === 'resilier') return h('small', { class: 'rouge' }, 'À résilier');
@@ -40,9 +37,9 @@ function alerteTaux() {
 }
 
 function accueil() {
-  const haut = h('div', { class: 'haut' }, h('h1', {}, 'Abonaute'), boutonPlus());
+  const haut = h('div', { class: 'haut' }, h('h1', {}, 'Abonaute'), abos.length > 1 && rond('loupe', 'Chercher un abonnement', () => ouvrir('liste', { chercher: true })), boutonPlus());
   if (!abos.length) {
-    return [haut, h('div', { class: 'scene' }, svg(390, 380, poussiere(60, 390, 380) + `<g transform="translate(0 20)">${pointilles(20, 390, 250, 30, 20)}</g>` + abonaute('translate(115 190) scale(1.6)', SALUE))),
+    return [haut, h('div', { class: 'scene' }, svg(390, 380, poussiere(60, 390, 380) + `<g transform="translate(0 20)">${pointilles(20, 390, 250, 30, 20)}</g>` + abonaute('translate(115 190) scale(1.6)', SALUE, { humeur: humeur() }))),
       h('div', { class: 'vide' }, h('h2', {}, 'Ton ciel est vide'),
         h('p', {}, "Ajoute un premier abonnement pour allumer l'Étoile polaire. Chaque ajout dessine une nouvelle constellation."),
         h('button', { class: 'gros accent', onclick: () => ouvrir('ajout') }, 'Ajouter un abonnement'),
@@ -68,6 +65,7 @@ function accueil() {
       h('span', {}, `Résilie ${urgent[0].nom}` + (prochaine(urgent[0]) ? ` avant le ${dateLongue(prochaine(urgent[0]))}` : '') + (urgent.length > 1 ? `, et ${urgent.length - 1} autre${urgent.length > 2 ? 's' : ''}` : '')),
       h('button', { onclick: () => ouvrir('detail', urgent[0].id) }, 'Voir')),
     alertePrix(),
+    alerteEngagement(),
     inviterBilan(),
     liste.length > 0 && !parGroupe && ciel(),
     liste.length > 0 && h('div', { class: 'choix' }, [['Constellation', false], ['Par groupe', true]]
@@ -102,7 +100,8 @@ function groupes(liste) {
     const n = decouper(siens.length)[0];
     return h('button', { onclick: () => ouvrir('liste', { groupe: nom }) },
       constellation(siens.slice(0, n).map(pourCiel), { l: 150, h: 96, mx: 22, my: 16, z: .7, sansJaune: true }),
-      h('b', {}, nom), h('small', {}, `${nomsCiel(siens.length)}, ${compter(siens.length, 'étoile')}`), h('strong', {}, montant(somme(siens))));
+      h('b', {}, nom), h('small', {}, `${nomsCiel(siens.length)}, ${compter(siens.length, 'étoile')}`), h('strong', {}, montant(somme(siens))),
+      reglages.budgets[nom] > 0 && h('span', { class: 'budget' + (somme(siens) > reglages.budgets[nom] + .004 ? ' depasse' : '') }, h('div', { class: 'jauge', 'aria-hidden': 'true' }, h('span', { style: `width:${Math.min(100, somme(siens) / reglages.budgets[nom] * 100)}%` })), `sur ${montant(reglages.budgets[nom])}`));
   }));
 }
 

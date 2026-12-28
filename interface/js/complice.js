@@ -44,7 +44,7 @@ function rendreJoueur(perso) {
   let prise = null, touches = [];
   const local = (e, m) => { const p = dessinEntier.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(m); };
   const faire = (nom, mot = nom) => {
-    if (MOTS[mot]) parler(perso, auHasard(MOTS[mot]));
+    if (MOTS[mot]) parler(perso, reglages.prenom && ['coucou', 'surprise'].includes(mot) && Math.random() < .5 ? T("Moi, c'est {} !").replace('{}', reglages.prenom) : auHasard(MOTS[mot]));
     if (mouvementsReduits.matches) return;
     perso.occupe = Date.now() + interrompre(perso, nom) + 700;
   };
@@ -119,7 +119,25 @@ function inviterAbonaute() {
   const place = dessin && dessin.libre && dessin.libre();
   if (!place) return;
   const { width, height } = dessin.viewBox.baseVal;
-  dessin.after(svg(width, height, abonaute(`translate(${place.x - 50 * place.e} ${place.y - 52 * place.e}) scale(${place.e})`, SALUE, { premier: 'coucou' }), '', 'compagnon'));
+  dessin.after(svg(width, height, abonaute(`translate(${place.x - 50 * place.e} ${place.y - 52 * place.e}) scale(${place.e})`, SALUE, { premier: 'coucou', humeur: humeur() }), '', 'compagnon'));
+  if (reglages.conseils) conseiller(dessin.nextSibling.querySelector('.abonaute'));
+}
+// De temps en temps, il donne un conseil ; pas plus de quatre par visite, pour ne pas fatiguer
+let rangConseil = 0;
+function conseiller(perso) {
+  let reste = 4;
+  const parlerPlusTard = attente => setTimeout(() => {
+    if (!perso.isConnected || !reste) return;
+    const L = conseils(abos), libre = !(perso.occupe > Date.now()) && !document.hidden && !fenetre && !document.querySelector('.passage');
+    if (!L.length) return;
+    if (libre) {
+      reste--;
+      parler(perso, L[rangConseil++ % L.length], 5000);
+      if (!mouvementsReduits.matches && perso.animate) perso.occupe = Date.now() + interrompre(perso, humeur() === 'inquiet' ? 'soucieux' : 'coucou') + 1500;
+    }
+    parlerPlusTard(libre ? 16000 : 4000);
+  }, attente);
+  parlerPlusTard(3500);
 }
 
 // Appui long : il part comme une fusée et retombe
@@ -153,16 +171,18 @@ function eclater(perso, x, y, n) {
 
 // Bulle au-dessus de sa tête, toujours à la même taille à l'écran et jamais hors du dessin
 const taire = perso => perso.querySelectorAll('.parole').forEach(e => e.remove());
-function parler(perso, texte) {
+function parler(perso, texte, duree = 1700) {
   const m = perso.getScreenCTM(), zoom = Math.hypot(m.a, m.b), bas = 10;
   taire(perso);
   // Mesuré en pixels puis réduit d'un bloc : les navigateurs agrandissent de force les textes trop petits
   const regle = document.createElement('canvas').getContext('2d');
   regle.font = '700 15px Inter, sans-serif';
-  const l = regle.measureText(texte).width + 24, cadre = perso.ownerSVGElement.getBoundingClientRect(), milieu = m.a * 50 + m.c * bas + m.e;
+  const lignes = [''];
+  T(texte).split(' ').forEach(mot => { const i = lignes.length - 1; if (lignes[i] && regle.measureText(lignes[i] + ' ' + mot).width > 200) lignes.push(mot); else lignes[i] += (lignes[i] && ' ') + mot; });
+  const l = Math.max(...lignes.map(x => regle.measureText(x).width)) + 24, haut = 10 + lignes.length * 18, cadre = perso.ownerSVGElement.getBoundingClientRect(), milieu = m.a * 50 + m.c * bas + m.e;
   const x = Math.max(cadre.left + l / 2 + 6, Math.min(cadre.right - l / 2 - 6, milieu)) - milieu;
-  const e = svg(1, 1, `<g class="parole" pointer-events="none"><g transform="translate(50 ${bas}) scale(${1 / zoom})"><rect x="${x - l / 2}" y="-36" width="${l}" height="28" rx="14"/><path d="M-6-8.200h12l-6 8z"/><text x="${x}" y="-16.700" font-size="15" text-anchor="middle">${echapper(texte)}</text></g></g>`, '').firstChild;
+  const e = svg(1, 1, `<g class="parole" data-brut="" pointer-events="none"><g transform="translate(50 ${bas}) scale(${1 / zoom})"><rect x="${x - l / 2}" y="${-8 - haut}" width="${l}" height="${haut}" rx="14"/><path d="M-6-8.200h12l-6 8z"/>${lignes.map((t, i) => `<text x="${x}" y="${-16.7 - (lignes.length - 1 - i) * 18}" font-size="15" text-anchor="middle">${echapper(t)}</text>`).join('')}</g></g>`, '').firstChild;
   perso.append(e); // dedans : elle le suit quand il vole
   if (e.animate && mouvementPossible()) e.animate([{ transform: `translate(50px, ${bas}px) scale(0) translate(-50px, ${-bas}px)` }, { transform: `translate(50px, ${bas}px) scale(1.12) translate(-50px, ${-bas}px)`, offset: .7 }, { transform: 'none' }], { duration: 260, easing: 'ease-out' });
-  setTimeout(() => e.remove(), 1700);
+  setTimeout(() => e.remove(), duree);
 }

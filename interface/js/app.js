@@ -63,6 +63,7 @@ function retour() {
 // Appelée par l'appli native quand une notification a été touchée : montre l'abonnement concerné
 function ouvrirDepuisAndroid() {
   const id = Android.lireOuverture();
+  if (id === '+' && !['ajout', 'releve', 'guide'].includes(vue.nom)) { if (fenetre) fenetre.close(); ouvrir('ajout'); return; } // bouton du widget
   if (!abos.some(a => a.id === id) || ['ajout', 'releve', 'guide'].includes(vue.nom)) return; // ne pas perdre une saisie
   if (fenetre) fenetre.close();
   ouvrir('accueil');
@@ -105,6 +106,9 @@ const ECRANS = {
   simulateur: { contenu: simulateur },
   annee: { contenu: annee },
   trophees: { contenu: trophees },
+  pistes: { contenu: pistes },
+  famille: { contenu: famille },
+  copain: { contenu: copain },
   lettre: { contenu: lettre },
   parti: { contenu: parti },
   ajout: { contenu: ajout },
@@ -113,6 +117,7 @@ const ECRANS = {
   guide: { contenu: guide }
 };
 
+traduirePage();
 actionsLues();
 appliquerPrixPrevus(abos) && enregistrer();
 appliquerTheme();

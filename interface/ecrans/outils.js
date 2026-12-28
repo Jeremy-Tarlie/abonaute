@@ -25,6 +25,9 @@ function outils() {
     bilanDe(anneeRacontee()).total > 0 && o('sparkles', `Ton année ${anneeRacontee()}`, 'Le bilan, en images', () => ouvrir('annee')),
     actifs().length > 0 && o('camera', 'Partager', 'Ton ciel en image', partagerCiel),
     o('piggy-bank', 'Objectif', reglages.objectif ? `${enDevise(reglages.objectif)} par an` : 'Choisis combien économiser', choisirObjectif),
+    actifs().length > 0 && o('coins', 'Économiser', 'Doublons, paiement à l\'année, défi du mois', () => ouvrir('pistes')),
+    actifs().length > 0 && o('users', 'Famille', 'Qui paie quoi à la maison', () => ouvrir('famille')),
+    o('rocket', 'Mon abonaute', 'Prénom et tenues', () => ouvrir('copain')),
     o('trophy', 'Trophées', `${gagnes} sur ${TROPHEES.length}`, () => ouvrir('trophees')),
     actifs().length > 0 && o('calendrier', 'Agenda', 'Mets tes prélèvements dans ton calendrier', () => message('Ajouter à ton agenda ?',
       "L'appli crée un fichier avec les prélèvements des 12 prochains mois. Ouvre-le ensuite pour les ajouter à ton agenda. Si un abonnement change, il faudra le refaire.", 'Créer le fichier',
@@ -127,17 +130,27 @@ function reprendre(abo) {
 }
 
 // --- Lettre de résiliation ----------------------------------------------------
-const texteLettre = (abo, nom) => `Objet : résiliation de mon abonnement ${abo.nom}
+const texteLettre = (abo, nom) => LANGUE === 'en' ? `Subject: cancellation of my ${abo.nom} subscription
+
+Dear Sir or Madam,
+
+Please cancel my ${abo.nom} subscription${abo.compte ? ` (account or customer number: ${abo.compte})` : ''}, ${abo.engagement && lire(abo.engagement) >= aujourdhui() ? `at the end of my commitment, on ${lire(abo.engagement).toLocaleDateString(LOCALE)}` : 'as soon as possible'}.
+
+Please confirm the end date in writing, and do not take any payment after it.
+
+Kind regards,
+${nom || '[Your name]'}
+${aujourdhui().toLocaleDateString(LOCALE)}` : `Objet : résiliation de mon abonnement ${abo.nom}
 
 Madame, Monsieur,
 
-Je vous demande de résilier mon abonnement ${abo.nom}${abo.compte ? ` (compte ou numéro de client : ${abo.compte})` : ''}, ${abo.engagement && lire(abo.engagement) >= aujourdhui() ? `à la fin de mon engagement, le ${lire(abo.engagement).toLocaleDateString('fr-FR')}` : 'à la première date possible'}.
+Je vous demande de résilier mon abonnement ${abo.nom}${abo.compte ? ` (compte ou numéro de client : ${abo.compte})` : ''}, ${abo.engagement && lire(abo.engagement) >= aujourdhui() ? `à la fin de mon engagement, le ${lire(abo.engagement).toLocaleDateString(LOCALE)}` : 'à la première date possible'}.
 
 Merci de me confirmer par écrit la date de fin du contrat, et de ne plus rien prélever après cette date.
 
 Cordialement,
 ${nom || '[Ton nom]'}
-Le ${aujourdhui().toLocaleDateString('fr-FR')}`;
+Le ${aujourdhui().toLocaleDateString(LOCALE)}`;
 function lettre(abo) {
   const nom = h('input', { autocomplete: 'name', maxlength: 80, oninput: () => { if (!modifie) zone.value = texteLettre(abo, nom.value.trim()); } });
   let modifie = false;
@@ -192,9 +205,9 @@ function courbePrix(abo) {
   L.forEach((v, i) => { chemin += i ? `H${chiffre(x(+lire(v.du)))}V${chiffre(y(v.p))}` : `M${x(t0)} ${chiffre(y(v.p))}`; });
   // Seuls le premier et le dernier prix sont écrits, du côté où la ligne ne passe pas
   const nom = (v, X, cote, autre) => `<text class="nom" x="${X}" y="${chiffre(y(v.p) + (v.p < autre.p ? 18 : -10))}" text-anchor="${cote}">${echapper(montant(v.p, v.devise))}</text>`;
-  const premier = L[0], dernier = L[L.length - 1], ecart_ = dernier.p - premier.p, annee = d => lire(d).toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' });
+  const premier = L[0], dernier = L[L.length - 1], ecart_ = dernier.p - premier.p, annee = d => lire(d).toLocaleDateString(LOCALE, { month: 'short', year: 'numeric' });
   return [h('h2', {}, 'Évolution du prix'), h('div', { class: 'graphique courbe' }, svg(l, 136, `<path class="axe" d="M0 116H${l}"/><path class="trace-prix trace" pathLength="1" d="${chemin}H${l - 12}"/>`
     + L.slice(1).map(v => cercle(x(+lire(v.du)), y(v.p), 4.5, 'class="point-prix"')).join('') + nom(premier, 12, 'start', L[1]) + nom(dernier, l - 12, 'end', L[L.length - 2])
-    + `<text class="doux" x="12" y="132">${annee(premier.du)}</text><text class="doux" x="${l - 12}" y="132" text-anchor="end">${t1 > +aujourdhui() ? new Date(t1).toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' }) : "aujourd'hui"}</text>`, L.map(v => `${annee(v.du)} : ${montant(v.p, v.devise)}`).join(', '), 'ciel')),
+    + `<text class="doux" x="12" y="132">${annee(premier.du)}</text><text class="doux" x="${l - 12}" y="132" text-anchor="end">${t1 > +aujourdhui() ? new Date(t1).toLocaleDateString(LOCALE, { month: 'short', year: 'numeric' }) : "aujourd'hui"}</text>`, L.map(v => `${annee(v.du)} : ${montant(v.p, v.devise)}`).join(', '), 'ciel')),
     Math.abs(ecart_) > .004 && h('p', { class: 'note' }, `${montant(Math.abs(ecart_), dernier.devise)} de ${ecart_ > 0 ? 'plus' : 'moins'} qu'au début` + (premier.p && !reglages.masquer ? `, soit ${ecart_ > 0 ? '+' : '−'}${Math.round(Math.abs(ecart_) / premier.p * 100)} %.` : '.'))];
 }

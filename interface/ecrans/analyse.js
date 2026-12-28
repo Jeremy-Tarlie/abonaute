@@ -41,7 +41,7 @@ function analyse() {
     contenu = [total(b, `en ${an - 1}.` + (b.total ? comparer(cette, b.total, ` C'est autant en ${an}.`, (n, sens) => ` C'est ${n} ${sens} en ${an}.`) : '')), barres(b)];
   } else {
     b = bilan(abos, dates.du, dates.au);
-    const bouton = (texte, cle) => h('button', { class: 'date', onclick: () => choisirDates(cle) }, h('span', {}, texte, h('b', {}, dates[cle].toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }))), dessin('calendrier', 20));
+    const bouton = (texte, cle) => h('button', { class: 'date', onclick: () => choisirDates(cle) }, h('span', {}, texte, h('b', {}, dates[cle].toLocaleDateString(LOCALE, { day: 'numeric', month: 'short', year: 'numeric' }))), dessin('calendrier', 20));
     contenu = [h('div', { class: 'deux' }, bouton('Du', 'du'), bouton('Au', 'au')),
       total(b, compter(b.nombre, 'prélèvement') + (b.venir > 0 && b.paye > 0 ? `, dont ${montant(b.venir)} encore à venir` : '')), barres(b)];
   }
@@ -61,7 +61,7 @@ function analyse() {
 
 // Graphique mois par mois, ou année par année sur une longue période. Toucher une barre montre son montant.
 function barres(b) {
-  let L = b.mois.map(m => Object.assign({ nom: nomMois(m.debut, true), court: b.mois.length > 7 ? nomMois(m.debut)[0].toUpperCase() : m.debut.toLocaleDateString('fr-FR', { month: 'short' }) }, m));
+  let L = b.mois.map(m => Object.assign({ nom: nomMois(m.debut, true), court: b.mois.length > 7 ? nomMois(m.debut)[0].toUpperCase() : m.debut.toLocaleDateString(LOCALE, { month: 'short' }) }, m));
   if (L.length < 2 || !b.total) return null;
   const parAnnee = L.length > 13;
   if (parAnnee) {
@@ -113,14 +113,14 @@ function choisirDates(cle) {
     for (let i = 0; i < (vu.getDay() + 6) % 7; i++) jours.push(h('i'));
     for (let n = 1; n <= nombre; n++) {
       const d = new Date(vu.getFullYear(), vu.getMonth(), n), bout = +d === +essai.du || +d === +essai.au;
-      jours.push(h('button', { class: bout ? 'bout' : d > essai.du && d < essai.au ? 'dedans' : '', 'aria-label': d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }), 'aria-pressed': String(bout), onclick: () => {
+      jours.push(h('button', { class: bout ? 'bout' : d > essai.du && d < essai.au ? 'dedans' : '', 'aria-label': d.toLocaleDateString(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' }), 'aria-pressed': String(bout), onclick: () => {
         essai[actif] = d;
         if (essai.du > essai.au) essai[actif === 'du' ? 'au' : 'du'] = d;
         actif = actif === 'du' ? 'au' : 'du';
         montrer();
       } }, String(n)));
     }
-    const bord = (texte, c) => h('button', { class: 'date', 'aria-pressed': String(actif === c), onclick: () => { actif = c; vu = premierDuMois(essai[c]); montrer(); } }, h('span', {}, texte, h('b', {}, essai[c].toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }))));
+    const bord = (texte, c) => h('button', { class: 'date', 'aria-pressed': String(actif === c), onclick: () => { actif = c; vu = premierDuMois(essai[c]); montrer(); } }, h('span', {}, texte, h('b', {}, essai[c].toLocaleDateString(LOCALE, { day: 'numeric', month: 'short', year: 'numeric' }))));
     const bouger = n => () => { vu = plusMois(vu, n); montrer(); };
     corps.replaceChildren(
       h('div', { class: 'deux' }, bord('Du', 'du'), bord('Au', 'au')),
