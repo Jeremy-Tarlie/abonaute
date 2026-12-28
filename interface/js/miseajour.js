@@ -21,22 +21,27 @@ function proposerMiseAJour() {
   const tag = nouvelle;
   nouvelle = '';
   plusTard = tag;
+  let attente;
+  const explication = h('p', { class: 'doux', role: 'status' }, `Abonaute ${tag.replace(/^v/, '')} est disponible. L'appli se ferme pendant l'installation, et tes abonnements sont gardés.`);
   const installer = h('button', { class: 'gros accent', onclick: () => {
     installer.disabled = true;
-    installer.textContent = 'Téléchargement…';
+    installer.textContent = 'Installation…';
+    explication.textContent = "Laisse l'appli ouverte : ça peut prendre une minute ou deux. Elle se fermera toute seule quand ce sera prêt, et tu pourras la rouvrir.";
+    clearTimeout(attente);
+    attente = setTimeout(reessayer, 200000); // Android n'a rien répondu
     Android.installerMiseAJour(tag);
   } }, 'Mettre à jour');
+  const reessayer = () => { clearTimeout(attente); installer.disabled = false; installer.textContent = 'Réessayer'; };
   const popup = dialogue('petite mise-a-jour', 'Nouvelle version',
     h('h2', {}, 'Nouvelle version'),
-    h('p', { class: 'doux' }, `Abonaute ${tag.replace(/^v/, '')} est disponible. L'appli se ferme pendant l'installation, et tes abonnements sont gardés.`),
+    explication,
     h('div', { class: 'bas' }, installer, h('button', { class: 'gros', onclick: () => popup.close() }, 'Plus tard')));
+  popup.arretee = annulee => {
+    reessayer();
+    explication.textContent = annulee ? "L'installation a été annulée. Tes abonnements n'ont pas changé." : "Ça n'a pas marché. Vérifie ta connexion, puis réessaie. Tes abonnements n'ont pas changé.";
+  };
 }
-// Appelée par Android si l'installation est annulée ou échoue
+// Appelée par Android si l'installation est annulée ou échoue : on peut réessayer sans fermer l'appli
 function miseAJourArretee(annulee) {
-  if (!fenetre || !fenetre.classList.contains('mise-a-jour')) return;
-  fenetre.close();
-  if (annulee) return;
-  plusTard = '';
-  cherchee = 0;
-  message('Mise à jour impossible', "Vérifie ta connexion, puis rouvre l'appli pour réessayer. Tes abonnements n'ont pas changé.", 'OK');
+  if (fenetre && fenetre.arretee) fenetre.arretee(annulee);
 }
