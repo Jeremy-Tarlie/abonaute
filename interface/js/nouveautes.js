@@ -4,6 +4,7 @@ const NOUVEAUTES = [
   { version: '1.13', points: [
     "Déplace ton abonaute où tu veux dans ton ciel : il y reste, même après avoir fermé l'appli. Lâché en dehors, il y revient tout seul.",
     'Lance-le : il file dans la direction de ton doigt. Garde le doigt appuyé puis lâche pour le faire décoller.',
+    'Une combinaison plus détaillée : sac à dos, gants, bottes, antenne et tableau de bord.',
     "Plus d'ombre grise sur sa combinaison, ni sur la planète des Paramètres."
   ] },
   { version: '1.12', points: [

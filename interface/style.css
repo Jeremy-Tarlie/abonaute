@@ -655,7 +655,7 @@ dialog p.doux + .champ, dialog p.doux + form { margin-top: 14px; }
 .haut + .doux { margin-top: 10px; }
 .bascule { gap: 14px; }
 .bascule:not(.nue) { padding-top: 8px; padding-bottom: 8px; }
-[data-theme=clair] .dehors [data-p=corps] > rect:nth-of-type(1), [data-theme=clair] .dehors [data-p=tete] > circle { fill: #8f9fe0; }
-[data-theme=clair] .dehors [data-p^=epaule] path, [data-theme=clair] .dehors [data-p^=jambe] path, [data-theme=clair] .dehors [data-p^=z] { stroke: #8f9fe0; }
+[data-theme=clair] .dehors .combi { fill: #a9b6f0; }
+[data-theme=clair] .dehors .membre, [data-theme=clair] .dehors [data-p^=z] { stroke: #a9b6f0; }
 [data-theme=clair] .dehors .parole rect, [data-theme=clair] .dehors .parole path { fill: #101433; }
 [data-theme=clair] .dehors .parole text { fill: #ffffff; }

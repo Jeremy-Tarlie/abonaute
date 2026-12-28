@@ -14,16 +14,21 @@ const TENUE_DESSINS = {
 };
 const place = (x, y, angle = 0) => `translate(${x} ${y}) rotate(${angle})`;
 const segment = (partie, x, y, angle, long, dedans = '') =>
-  `<g data-p="${partie}" transform="${place(x, y, angle)}"><path d="M0 0H${long}" stroke="#ffffff" stroke-width="10" stroke-linecap="round" fill="none"/>${dedans}</g>`;
+  `<g data-p="${partie}" transform="${place(x, y, angle)}"><path class="membre" d="M0 0H${long}" stroke="#ffffff" stroke-width="10" stroke-linecap="round" fill="none"/>${dedans}</g>`;
+// Gants et bottes, au bout des bras et des jambes : un revers corail, puis la couleur
+const BLEU = '#6677e8', CORAIL = '#ff7a59';
+const bout = (x, r) => `<circle cx="${x}" cy="0" r="${r}" fill="${BLEU}"/><path d="M${x - 4.6} -4.400V4.400" stroke="${CORAIL}" stroke-width="2.600" stroke-linecap="round" fill="none"/>`;
+const pli = x => `<path d="M${x} -4.200Q${x + 1.4} 0 ${x} 4.200" stroke="#a9b5f7" stroke-width="1.200" fill="none"/>`;
 // tient : sa main droite tient quelque chose, elle ne doit pas bouger. premier : geste fait en arrivant.
 function abonaute(ou, [gauche, droite] = OUVERT, { tient = false, premier = '', humeur = '', tenue = tenueDe(), fige = false } = {}) {
   const t = TENUE_DESSINS[tenue] || {}, g = x => x ? `<g class="tenue">${x}</g>` : '';
-  const bras = (cote, x, y, angle) => segment('epaule' + cote, x, y, angle, 9, segment('coude' + cote, 9, 0, 0, 9));
+  const bras = (cote, x, y, angle) => segment('epaule' + cote, x, y, angle, 9, pli(6) + segment('coude' + cote, 9, 0, 0, 9, bout(9.6, 5.2)));
   const z = (n, x, y, e) => `<path data-p="z${n}" opacity="0" d="M${x} ${y}h${e}l${-e} ${e}h${e}" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
   return `<g transform="${ou}"><g class="flotte"><g class="${fige ? '' : 'abonaute'}" data-humeur="${humeur}" data-repos="${gauche} ${droite}" data-premier="${premier}"${tient ? ' data-tient=""' : ''}><circle cx="50" cy="52" r="42" fill="#ffffff" opacity="0"/><g data-p="corps">
-    <path data-p="feu" opacity="0" d="M39 84Q50 120 61 84z" fill="#ff9f45"/>${g(t.dos)}${bras('G', 38, 56, gauche)}${bras('D', 62, 54, droite)}${segment('jambeG', 43, 70, 108, 12.6)}${segment('jambeD', 57, 70, 72, 12.6)}
-    <rect x="35" y="48" width="30" height="28" rx="10" fill="#ffffff"/><rect x="42" y="59" width="14" height="9" rx="3" fill="#ff7a59"/>${g(t.cou)}
-    <g data-p="tete"><circle cx="50" cy="35" r="18" fill="#ffffff"/>${g(t.casque)}<rect x="36" y="25" width="28" height="20" rx="10" fill="#16224d"/>
+    <path data-p="feu" opacity="0" d="M39 84Q50 120 61 84z" fill="#ff9f45"/><rect x="29.500" y="46" width="41" height="28" rx="8" fill="${BLEU}"/><path d="M30 55h40M30 65h40" stroke="#4a58c4" stroke-width="1.600"/>${g(t.dos)}${bras('G', 38, 56, gauche)}${bras('D', 62, 54, droite)}${segment('jambeG', 43, 70, 108, 12.6, pli(5) + bout(13, 5.6))}${segment('jambeD', 57, 70, 72, 12.6, pli(5) + bout(13, 5.6))}
+    <rect class="combi" x="35" y="48" width="30" height="28" rx="10" fill="#ffffff"/><path d="M36.200 71h27.600" stroke="${BLEU}" stroke-width="2.600"/><rect x="47.500" y="69" width="5" height="4" rx="1.200" fill="#ffd25e"/>
+    <rect x="40.500" y="56" width="19" height="11" rx="3" fill="${CORAIL}"/><path d="M43 62h2.200l1.400-3 2 5 1.300-2h1.600" stroke="#ffffff" stroke-width="1.300" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="55.800" cy="59.300" r="1.500" fill="#ffd25e"/><circle cx="55.800" cy="63.700" r="1.500" fill="#7ff0ea"/><path d="M41 51.500Q50 56 59 51.500" stroke="${BLEU}" stroke-width="2.400" stroke-linecap="round" fill="none"/>${g(t.cou)}
+    <g data-p="tete">${t.tete ? '' : `<path d="M61 20L65.500 11" stroke="${BLEU}" stroke-width="2" stroke-linecap="round"/><circle cx="66" cy="9.500" r="3" fill="#ffd25e"/>`}<rect x="29.500" y="29" width="7" height="12" rx="3" fill="${CORAIL}"/><rect x="63.500" y="29" width="7" height="12" rx="3" fill="${CORAIL}"/><circle class="combi" cx="50" cy="35" r="18" fill="#ffffff"/>${g(t.casque)}<rect x="36" y="25" width="28" height="20" rx="10" fill="#16224d" stroke="${BLEU}" stroke-width="2"/><path d="M39.500 32Q40.500 28.300 44.500 27.800" stroke="#ffffff" stroke-width="1.700" stroke-linecap="round" fill="none" opacity=".75"/><circle cx="47.600" cy="27.800" r=".9" fill="#ffffff" opacity=".75"/>
       <g data-p="visage"><g data-p="yeux"><g class="cligne"><circle cx="45" cy="35" r="2" fill="#ffffff"/><circle cx="55" cy="35" r="2" fill="#ffffff"/></g></g>
         <path data-p="joie" opacity="0" d="M42.500 35.500q2.500-4 5 0M52.500 35.500q2.500-4 5 0" fill="none" stroke="#ffffff" stroke-width="1.800" stroke-linecap="round"/>
         <path data-p="dodo" opacity="0" d="M42.500 34.500q2.500 3 5 0M52.500 34.500q2.500 3 5 0" fill="none" stroke="#ffffff" stroke-width="1.800" stroke-linecap="round"/>
