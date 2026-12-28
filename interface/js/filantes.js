@@ -5,7 +5,7 @@ function lancerFilantes() {
   if (!ciel || !mouvementPossible()) return;
   const zone = h('div', { class: 'filantes', 'aria-hidden': 'true' });
   ciel.append(zone);
-  const attendre = court => setTimeout(passer, (court ? 6000 : leger ? 45000 : 25000) + Math.random() * (court ? 9000 : 35000));
+  const attendre = court => setTimeout(passer, (court ? 12000 : leger ? 90000 : 60000) + Math.random() * (court ? 18000 : 60000));
   const passer = () => {
     if (!zone.isConnected) return; // on a changé d'écran
     if (!document.hidden && !mouvementsReduits.matches && !document.querySelector('.passage')) sansRisque(() => filer(zone));
@@ -19,7 +19,7 @@ function filer(zone) {
   const x0 = sens > 0 ? -90 : large + 90, x1 = sens > 0 ? large + 130 : -130, y0 = haut * (.02 + Math.random() * .4), y1 = y0 + haut * (.25 + Math.random() * .3);
   const angle = Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI;
   // La zone à toucher couvre aussi la traînée : le doigt arrive toujours un peu après l'étoile
-  const e = h('div', { class: 'filante-ciel' }, h('i', { style: `transform:rotate(${angle}deg)` }), svg(76, 76, etoile(38, 38, 13), '', ''));
+  const e = h('div', { class: 'filante-ciel' }, h('i', { style: `transform:rotate(${angle}deg)` }), svg(76, 76, etoile(38, 38, 8), '', ''));
   zone.append(e);
   const vol = e.animate([{ transform: `translate(${x0}px,${y0}px)` }, { transform: `translate(${x1}px,${y1}px)` }], { duration: 1400 + Math.random() * 400, easing: 'linear', fill: 'both' });
   vol.onfinish = () => e.remove();
@@ -37,7 +37,7 @@ function briser(e) {
   // Les quatre branches se séparent, tournent et retombent
   for (let i = 0; i < 4; i++) {
     const a = (i * 90 - 45) * Math.PI / 180, d = 34 + Math.random() * 22, dx = Math.cos(a) * d, dy = Math.sin(a) * d, tour = (i % 2 ? 1 : -1) * (160 + Math.random() * 200);
-    const morceau = svg(76, 76, `<path class="jaune" transform="translate(38 38) rotate(${i * 90})" d="M0 0L0 -18Q2.7 -2.7 18 0z"/>`, '', '');
+    const morceau = svg(76, 76, `<path class="jaune" transform="translate(38 38) rotate(${i * 90})" d="M0 0L0 -12Q1.8 -1.8 12 0z"/>`, '', '');
     jeter(morceau, [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.25)', opacity: 1, offset: .1 }, { transform: `translate(${dx}px,${dy}px) rotate(${tour * .6}deg) scale(1)`, opacity: 1, offset: .55 }, { transform: `translate(${dx * 1.35}px,${dy + 62}px) rotate(${tour}deg) scale(.3)`, opacity: 0 }], 1050);
   }
   // Onde de choc et poussière d'étoile
