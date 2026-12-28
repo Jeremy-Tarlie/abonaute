@@ -5,17 +5,17 @@ const jours = d => ({ 0: "aujourd'hui", 1: 'demain' })[ecart(d)] || `dans ${ecar
 
 function espace() {
   const n = nombreTrophees(), o = (icone, titre, texte, faire) => h('button', { onclick: faire }, h('span', { class: 'rubrique-icone' }, dessin(icone, 22)), h('b', {}, titre), h('small', {}, texte));
-  const gagnes = TROPHEES.filter(t => reglages.trophees[t[0]]).sort((a, b) => reglages.trophees[a[0]] < reglages.trophees[b[0]] ? 1 : -1), suivant = TROPHEES.find(t => !reglages.trophees[t[0]]);
-  const montres = [...gagnes, ...TROPHEES.filter(t => !reglages.trophees[t[0]])].slice(0, 4);
+  const gagnes = TROPHEES.filter(niveauDe).sort((a, b) => dernierJour(a) < dernierJour(b) ? 1 : -1), autres = TROPHEES.filter(t => !niveauDe(t));
+  const montres = [...gagnes, ...autres].slice(0, 4), suivant = [...autres, ...gagnes].map(t => suiteDe(t, abos)).find(Boolean);
   return [h('div', { class: 'haut' }, h('h1', {}, 'Mon espace')),
     h('section', { class: 'carte-copain' }, svg(358, 190, poussiere(46, 358, 190) + abonaute('translate(104 26) scale(1.5)', SALUE, { premier: 'coucou', humeur: humeur() }), '', ''),
       h('button', { class: 'ligne-copain', onclick: () => ouvrir('copain') }, h('span', {}, reglages.prenom ? h('b', { 'data-brut': '' }, reglages.prenom) : h('b', {}, 'Mon abonaute'), h('small', {}, 'Prénom, tenues et conseils')), dessin('suite', 20))),
     reglages.fetes && carteFete(),
     h('h2', {}, 'Trophées'),
     h('button', { class: 'carte-trophees', onclick: () => ouvrir('trophees') },
-      h('span', { class: 'medailles' }, montres.map(t => h('span', { class: 'medaille' + (reglages.trophees[t[0]] ? ' gagnee' : '') }, dessin(t[3], 24)))),
-      h('span', { class: 'compte-trophees' }, h('span', {}, h('b', {}, `${n} sur ${TROPHEES.length}`), h('small', {}, suivant ? `Le prochain : ${suivant[2]}` : 'Tu les as tous !')), dessin('suite', 20)),
-      h('span', { class: 'jauge', 'aria-hidden': 'true' }, h('span', { style: `width:${n / TROPHEES.length * 100}%` }))),
+      h('span', { class: 'medailles' }, montres.map(t => medaille(t, 24))),
+      h('span', { class: 'compte-trophees' }, h('span', {}, h('b', {}, `${n} sur ${totalTrophees}`), h('small', {}, suivant ? `Le prochain : ${suivant.texte}` : 'Tu les as tous !')), dessin('suite', 20)),
+      h('span', { class: 'jauge', 'aria-hidden': 'true' }, h('span', { style: `width:${n / totalTrophees * 100}%` }))),
     h('h2', {}, 'Partager'),
     h('div', { class: 'outils partages' },
       actifs().length > 0 && o('camera', 'Mon ciel', 'Ton ciel en image', partagerCiel),

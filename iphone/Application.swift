@@ -2,6 +2,7 @@
 import LocalAuthentication
 import UIKit
 import UserNotifications
+import WidgetKit
 import WebKit
 
 /// Texte dans la langue choisie dans l'appli, ou sinon celle de l'iPhone.
@@ -13,12 +14,63 @@ func dit(_ francais: String, _ anglais: String) -> String {
     return langue.hasPrefix("fr") ? francais : anglais
 }
 
-/// Boutons sous les rappels ; l'appli s'ouvre pour noter la réponse.
+/// Boutons sous les rappels. L'appli s'ouvre pour noter une résiliation, pas pour redire un rappel demain.
 func poserBoutons() {
+    let demain = UNNotificationAction(identifier: "demain", title: dit("Me le redire demain", "Remind me tomorrow"), options: [])
     let boutons = ["fini": dit("C'est résilié", "It's cancelled"), "resilier": dit("Je veux le résilier", "I want to cancel")]
-    UNUserNotificationCenter.current().setNotificationCategories(Set(boutons.map { faire, titre in
-        UNNotificationCategory(identifier: faire, actions: [UNNotificationAction(identifier: faire, title: titre, options: [.foreground])], intentIdentifiers: [])
-    }))
+    var categories: Set<UNNotificationCategory> = [UNNotificationCategory(identifier: "+demain", actions: [demain], intentIdentifiers: [])]
+    for (faire, titre) in boutons {
+        let bouton = UNNotificationAction(identifier: faire, title: titre, options: [.foreground])
+        categories.insert(UNNotificationCategory(identifier: faire, actions: [bouton], intentIdentifiers: []))
+        categories.insert(UNNotificationCategory(identifier: faire + "+demain", actions: [bouton, demain], intentIdentifiers: []))
+    }
+    UNUserNotificationCenter.current().setNotificationCategories(categories)
+}
+
+/// Rappels à redire demain : iOS les programme, l'appli en garde une copie car elle reprogramme tout à chaque changement.
+enum Reports {
+    static let jour = 24.0 * 60 * 60 * 1000
+
+    static var liste: [[String: Any]] {
+        get { UserDefaults.standard.array(forKey: "reports") as? [[String: Any]] ?? [] }
+        set { UserDefaults.standard.set(newValue, forKey: "reports") }
+    }
+
+    static var maintenant: Double { Date().timeIntervalSince1970 * 1000 }
+
+    static func ajouter(_ rappel: [String: Any], suite: @escaping () -> Void) {
+        var rappel = rappel
+        rappel["quand"] = maintenant + jour
+        liste = liste.filter { ($0["quand"] as? Double ?? 0) > maintenant } + [rappel]
+        guard let demande = demande(rappel, "demain-\(Int(maintenant))") else { suite(); return }
+        UNUserNotificationCenter.current().add(demande) { _ in suite() }
+    }
+
+    /// Garde ceux dont les abonnements ont encore des rappels.
+    static func trier(selon rappels: [[String: Any]]) -> [[String: Any]] {
+        guard !liste.isEmpty else { return [] }
+        let connus = Set(rappels.flatMap(abonnements))
+        liste = liste.filter { ($0["quand"] as? Double ?? 0) > maintenant && connus.isSuperset(of: abonnements($0)) }
+        return liste
+    }
+
+    private static func abonnements(_ rappel: [String: Any]) -> [String] {
+        rappel["ids"] as? [String] ?? [rappel["id"] as? String ?? ""]
+    }
+
+    static func demande(_ rappel: [String: Any], _ identifiant: String) -> UNNotificationRequest? {
+        guard let quand = rappel["quand"] as? Double, let titre = rappel["titre"] as? String, let texte = rappel["texte"] as? String else { return nil }
+        let contenu = UNMutableNotificationContent()
+        contenu.title = titre
+        contenu.body = texte
+        contenu.sound = .default
+        contenu.userInfo = ["abo": rappel["id"] as? String ?? "", "rappel": rappel]
+        // Le lendemain, le prélèvement sera peut-être passé : inutile de le redire
+        let redire = quand + jour < (rappel["jusqua"] as? Double ?? 0)
+        contenu.categoryIdentifier = (rappel["faire"] as? String ?? "") + (redire ? "+demain" : "")
+        return UNNotificationRequest(identifier: identifiant, content: contenu,
+                                     trigger: UNTimeIntervalNotificationTrigger(timeInterval: max(1, (quand - maintenant) / 1000), repeats: false))
+    }
 }
 
 @main
@@ -45,7 +97,12 @@ final class Application: UIResponder, UIApplicationDelegate, UNUserNotificationC
     /// Rappel touché : montre l'abonnement concerné.
     func userNotificationCenter(_ centre: UNUserNotificationCenter, didReceive reponse: UNNotificationResponse,
                                 withCompletionHandler repondre: @escaping () -> Void) {
-        let abo = reponse.notification.request.content.userInfo["abo"] as? String
+        let infos = reponse.notification.request.content.userInfo
+        if reponse.actionIdentifier == "demain" {
+            if let rappel = infos["rappel"] as? [String: Any] { Reports.ajouter(rappel, suite: repondre) } else { repondre() }
+            return
+        }
+        let abo = infos["abo"] as? String
         let faire = ["fini", "resilier"].contains(reponse.actionIdentifier) ? reponse.actionIdentifier : nil
         DispatchQueue.main.async {
             if let abo = abo { Ecran.unique.ouvrir(abo, faire: faire) }
@@ -190,6 +247,8 @@ final class Ecran: UIViewController, WKNavigationDelegate, WKScriptMessageHandle
             if let memoire = valeurs.last as? [String: String] { UserDefaults.standard.set(memoire, forKey: "memoire") }
         case "planifier":
             if let liste = textes.first { planifier(liste) }
+        case "widget":
+            if let donnees = textes.first { ecrireWidget(donnees) }
         case "demanderNotifications":
             centre.requestAuthorization(options: [.alert, .sound]) { _, _ in
                 DispatchQueue.main.async { self.relirePermission() }
@@ -345,19 +404,20 @@ final class Ecran: UIViewController, WKNavigationDelegate, WKScriptMessageHandle
         guard let rappels = try? JSONSerialization.jsonObject(with: Data(liste.utf8)) as? [[String: Any]] else { return }
         poserBoutons() // la langue a pu changer
         centre.removeAllPendingNotificationRequests()
-        for (i, rappel) in rappels.prefix(Self.rappelsMax).enumerated() { // déjà triés par date
-            guard let quand = rappel["quand"] as? Double, let titre = rappel["titre"] as? String, let texte = rappel["texte"] as? String else { continue }
-            let abo = rappel["id"] as? String ?? ""
-            let contenu = UNMutableNotificationContent()
-            contenu.title = titre
-            contenu.body = texte
-            contenu.sound = .default
-            contenu.userInfo = ["abo": abo]
-            if let faire = rappel["faire"] as? String { contenu.categoryIdentifier = faire }
-            let attente = max(1, quand / 1000 - Date().timeIntervalSince1970)
+        let quand = { (r: [String: Any]) in r["quand"] as? Double ?? 0 }
+        let tous = (rappels + Reports.trier(selon: rappels)).sorted { quand($0) < quand($1) }
+        for (i, rappel) in tous.prefix(Self.rappelsMax).enumerated() {
             // Identifiant propre au rappel : sinon il remplacerait une notification encore affichée
-            centre.add(UNNotificationRequest(identifier: "\(Int(quand))-\(i)-\(abo)", content: contenu,
-                                             trigger: UNTimeIntervalNotificationTrigger(timeInterval: attente, repeats: false)))
+            if let demande = Reports.demande(rappel, "\(Int(quand(rappel)))-\(i)-\(rappel["id"] as? String ?? "")") { centre.add(demande) }
         }
+    }
+
+    // MARK: Widget
+
+    /// Le widget est un programme à part : il lit ce fichier, dans un dossier commun aux deux (voir Widget.swift).
+    private func ecrireWidget(_ donnees: String) {
+        guard let fichier = Partage.fichier, (try? String(contentsOf: fichier, encoding: .utf8)) != donnees else { return }
+        try? donnees.write(to: fichier, atomically: true, encoding: .utf8)
+        WidgetCenter.shared.reloadAllTimelines()
     }
 }

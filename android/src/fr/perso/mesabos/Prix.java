@@ -3,6 +3,8 @@ package fr.perso.mesabos;
 import android.content.Context;
 import android.content.SharedPreferences;
 import java.io.IOException;
+import java.text.NumberFormat;
+import java.util.Currency;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
@@ -19,7 +21,7 @@ final class Prix {
 
     private Prix() { }
 
-    /** Abonnements à comparer : [{ id, nom, cle, prix }]. Liste vide si le réglage est coupé. */
+    /** Abonnements à comparer : [{ id, nom, cle, prix, pays, devise }]. Liste vide si le réglage est coupé. */
     static void suivre(Context c, String json) {
         prefs(c).edit().putString("suivis", json).apply();
     }
@@ -37,22 +39,33 @@ final class Prix {
             String texte = telecharger();
             int debut = texte.indexOf('{'), fin = texte.lastIndexOf('}');
             if (debut < 0 || fin < debut) throw new IOException("Liste de prix illisible");
-            JSONObject liste = new JSONObject(texte.substring(debut, fin + 1)).getJSONObject("prix");
+            JSONObject tout = new JSONObject(texte.substring(debut, fin + 1)), autres = tout.optJSONObject("pays");
             Set<String> dits = new HashSet<>(prefs(c).getStringSet("dits", new HashSet<String>()));
             for (int i = 0; i < suivis.length(); i++) {
                 JSONObject s = suivis.getJSONObject(i);
-                JSONObject formule = liste.optJSONObject(s.getString("cle"));
+                String pays = s.optString("pays", "fr");
+                JSONObject liste = "fr".equals(pays) ? tout.getJSONObject("prix") : autres == null ? null : autres.optJSONObject(pays);
+                JSONObject formule = liste == null ? null : liste.optJSONObject(s.getString("cle"));
                 if (formule == null) continue;
                 double avant = s.getDouble("prix"), apres = formule.optDouble("prix", 0);
                 if (!(apres > 0 && apres < 10000) || Math.abs(apres - avant) < .005) continue;
                 if (!dits.add(s.getString("id") + " " + avant + " " + apres)) continue; // déjà annoncé
                 Rappels.notifierPrix(c, s.getString("nom") + (apres > avant ? Widget.dit(c, " augmente", " is going up") : Widget.dit(c, " baisse", " is going down")),
-                        String.format(Widget.anglais(c) ? Locale.UK : Locale.FRANCE, Widget.dit(c, "Le prix public passe de %.2f € à %.2f €. Touche pour voir.", "The public price goes from €%.2f to €%.2f. Tap to view."), avant, apres), s.getString("id"));
+                        Widget.dit(c, "Le prix public passe de ", "The public price goes from ") + enClair(c, avant, s) + Widget.dit(c, " à ", " to ") + enClair(c, apres, s)
+                                + Widget.dit(c, ". Touche pour voir.", ". Tap to view."), s.getString("id"));
             }
             prefs(c).edit().putStringSet("dits", dits).apply();
         } catch (JSONException e) {
             throw new IOException(e);
         }
+    }
+
+    private static String enClair(Context c, double prix, JSONObject suivi) {
+        NumberFormat f = NumberFormat.getCurrencyInstance(Widget.anglais(c) ? Locale.UK : Locale.FRANCE);
+        try {
+            f.setCurrency(Currency.getInstance(suivi.optString("devise", "EUR")));
+        } catch (IllegalArgumentException e) { /* monnaie inconnue de ce téléphone : l'euro ou la livre d'origine */ }
+        return f.format(prix);
     }
 
     private static SharedPreferences prefs(Context c) {

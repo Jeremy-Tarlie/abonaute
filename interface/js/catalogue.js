@@ -18,39 +18,58 @@ function lirePrixPublics(texte) {
   try {
     const lu = JSON.parse(texte.slice(texte.indexOf('{'), texte.lastIndexOf('}') + 1));
     if (!estDate(lu.date) || !lu.prix || typeof lu.prix !== 'object') return null;
-    const prix = {};
-    for (const [cle, f] of Object.entries(lu.prix)) {
-      if (!/^[a-z0-9]+\/[a-z0-9]+$/.test(cle) || !f || typeof f.nom !== 'string' || !(f.prix > 0 && f.prix < 10000)) continue;
-      if (f.rythme && !RYTHMES.some(r => r[0] === f.rythme)) continue;
-      prix[cle] = { nom: f.nom.slice(0, 40), prix: f.prix, ...(f.rythme && { rythme: f.rythme }), ...(f.annuel > 0 && f.annuel < 10000 && { annuel: f.annuel }) };
-    }
-    return Object.keys(prix).length ? { date: lu.date, prix } : null;
+    const table = brute => {
+      const prix = {};
+      for (const [cle, f] of Object.entries(brute && typeof brute === 'object' ? brute : {})) {
+        if (!/^[a-z0-9]+\/[a-z0-9]+$/.test(cle) || !f || typeof f.nom !== 'string' || !(f.prix > 0 && f.prix < 10000)) continue;
+        if (f.rythme && !RYTHMES.some(r => r[0] === f.rythme)) continue;
+        prix[cle] = { nom: f.nom.slice(0, 40), prix: f.prix, ...(f.rythme && { rythme: f.rythme }), ...(f.annuel > 0 && f.annuel < 10000 && { annuel: f.annuel }) };
+      }
+      return prix;
+    };
+    const prix = table(lu.prix), pays = {};
+    for (const p of Object.keys(PAYS)) if (p !== 'fr' && lu.pays && lu.pays[p]) pays[p] = table(lu.pays[p]);
+    return Object.keys(prix).length ? { date: lu.date, prix, pays } : null;
   } catch (e) { return null; }
 }
 let publics = PRIX;
 const garderPublics = lu => { if (lu && lu.date > publics.date) publics = lu; };
 
-const formules = service => Object.entries(publics.prix).filter(([cle]) => cle.startsWith(service + '/')).map(([cle, f]) => ({ cle, nom: f.nom, prix: f.prix, rythme: f.rythme || 'Par mois' }));
+// Pays dont on montre les prix : celui choisi, sinon celui de la monnaie principale
+function paysPrix() {
+  if (reglages.pays !== 'auto') return reglages.pays;
+  if (reglages.devise === 'EUR') return /-BE$/i.test(navigator.language || '') ? 'be' : 'fr';
+  return Object.keys(PAYS).find(p => PAYS[p][1] === reglages.devise) || 'fr';
+}
+const prixDe = pays => pays === 'fr' ? publics.prix : (publics.pays || {})[pays] || {};
+// Un abonnement suivi garde le pays de son prix ; sans pays, c'est la France
+const paysDe = tarif => tarif.pays || 'fr';
+const deviseTarif = tarif => PAYS[paysDe(tarif)][1];
+const formuleDe = tarif => prixDe(paysDe(tarif))[tarif.cle];
+const suivable = a => a.statut !== 'fini' && a.tarif && deviseDe(a) === deviseTarif(a.tarif);
+
+const formules = service => Object.entries(prixDe(paysPrix())).filter(([cle]) => cle.startsWith(service + '/')).map(([cle, f]) => ({ cle, nom: f.nom, prix: f.prix, rythme: f.rythme || 'Par mois' }));
 function serviceDe(nom) {
   const n = sansAccent(nom);
   return Object.keys(CONNUS).find(s => [CONNUS[s][0], ...CONNUS[s].slice(4)].some(x => sansAccent(x) === n)) || '';
 }
-// abo.tarif : { cle, prix }, la formule suivie et le dernier prix public connu de l'utilisateur.
+// abo.tarif : { cle, prix, pays }, la formule suivie et le dernier prix public connu de l'utilisateur.
 // Un abonnement déjà là n'est suivi que si son prix est exactement celui d'une formule : dans le doute, rien.
 function lierTarifs(abos) {
+  const pays = paysPrix();
   let change = false;
   abos.forEach(a => {
-    if (a.tarif || a.statut === 'fini' || deviseDe(a) !== 'EUR') return;
+    if (a.tarif || a.statut === 'fini' || deviseDe(a) !== PAYS[pays][1]) return;
     const f = formules(serviceDe(a.nom)).filter(x => x.prix === prix(a) && x.rythme === a.rythme);
     if (f.length !== 1) return;
-    a.tarif = { cle: f[0].cle, prix: String(f[0].prix) };
+    a.tarif = { cle: f[0].cle, prix: String(f[0].prix), ...(pays !== 'fr' && { pays }) };
     change = true;
   });
   return change;
 }
 // Abonnements dont le prix public a bougé depuis la dernière réponse de l'utilisateur
-const nouveauxPrix = abos => abos.filter(a => a.statut !== 'fini' && a.tarif && deviseDe(a) === 'EUR').map(abo => {
-  const f = publics.prix[abo.tarif.cle];
+const nouveauxPrix = abos => abos.filter(suivable).map(abo => {
+  const f = formuleDe(abo.tarif);
   return f && (f.rythme || 'Par mois') === abo.rythme && Math.abs(f.prix - Number(abo.tarif.prix)) > .004 ? { abo, nom: f.nom, avant: Number(abo.tarif.prix), apres: f.prix } : null;
 }).filter(Boolean);
 // accepter : le nouveau prix devient celui de l'abonnement, et l'ancien reste compté pour les mois déjà payés
@@ -61,10 +80,10 @@ function repondrePrix({ abo, apres }, accepter) {
     abo.prix = String(apres);
     if (abo.prochainPrix && Number(abo.prochainPrix.prix) === apres) delete abo.prochainPrix;
   }
-  abo.tarif = { cle: abo.tarif.cle, prix: String(apres) };
+  abo.tarif = { ...abo.tarif, prix: String(apres) };
 }
 // Ce que l'appli Android compare quand elle est fermée
-const prixSuivis = abos => !reglages.suivrePrix ? [] : abos.filter(a => a.statut !== 'fini' && a.tarif && deviseDe(a) === 'EUR').map(a => ({ id: a.id, nom: a.nom, cle: a.tarif.cle, prix: Number(a.tarif.prix) }));
+const prixSuivis = abos => !reglages.suivrePrix ? [] : abos.filter(suivable).map(a => ({ id: a.id, nom: a.nom, cle: a.tarif.cle, prix: Number(a.tarif.prix), pays: paysDe(a.tarif), devise: deviseTarif(a.tarif) }));
 
 // --- Usage, économies, partage, trophées ---------------------------------
 
@@ -87,22 +106,40 @@ function dettes(abos) {
   }));
   return Object.values(par).sort((a, b) => b.total - a.total);
 }
+// Un trophée se gagne une fois, ou en trois niveaux : bronze, argent, or.
+// Le premier niveau garde la clé du trophée (« ciel »), les suivants l'ont en plus long (« ciel-argent », « ciel-or »).
+const NIVEAUX = ['bronze', 'argent', 'or'];
+const finis = a => a.filter(x => x.statut === 'fini');
+const enNiveaux = (cle, nom, icone, seuils, compte, texte) => Object.assign([cle, nom, texte(seuils[0]), icone, a => compte(a) >= seuils[0]], { seuils, compte, texte });
 const TROPHEES = [
   ['premiere', 'Première lumière', 'Ajoute un abonnement', 'sparkles', a => a.length > 0],
-  ['ciel', 'Beau ciel', 'Suis 7 abonnements en même temps', 'moon', a => a.filter(x => x.statut !== 'fini').length >= 7],
-  ['adieu', 'Bon débarras', 'Résilie un abonnement', 'scissors', a => a.some(x => x.statut === 'fini')],
-  ['menage', 'Grand ménage', 'Résilie 3 abonnements', 'wrench', a => a.filter(x => x.statut === 'fini').length >= 3],
-  ['cent', 'Cent de gagnés', 'Économise 100 par an', 'coins', a => a.filter(x => x.statut === 'fini').reduce((s, x) => s + parMois(x) * 12, 0) >= 100],
+  enNiveaux('ciel', 'Beau ciel', 'moon', [7, 12, 20], a => a.filter(x => x.statut !== 'fini').length, n => `Suis ${n} abonnements en même temps`),
+  ['adieu', 'Bon débarras', 'Résilie un abonnement', 'scissors', a => finis(a).length > 0],
+  enNiveaux('menage', 'Grand ménage', 'wrench', [3, 6, 10], a => finis(a).length, n => `Résilie ${n} abonnements`),
+  enNiveaux('cent', 'Cent de gagnés', 'coins', [100, 300, 600], a => finis(a).reduce((s, x) => s + parMois(x) * 12, 0), n => `Économise ${n} par an`),
   ['objectif', 'Mission accomplie', "Atteins ton objectif d'économie", 'trophy', a => reglages.objectif > 0 && economies(a) >= reglages.objectif],
   ['defi', 'Défi relevé', 'Réussis le défi du mois', 'zap', a => defiGagne(a)],
-  ['partage', "À plusieurs, c'est mieux", 'Partage un abonnement', 'gift', a => a.some(x => x.partage)],
+  enNiveaux('partage', "À plusieurs, c'est mieux", 'gift', [1, 3, 5], a => a.filter(x => x.partage).length, n => n > 1 ? `Partage ${n} abonnements` : 'Partage un abonnement'),
   ['filante', 'Vœu exaucé', 'Brise une étoile filante', 'rocket', () => reglages.filantes >= 1],
-  ['filantes', "Chasseur d'étoiles", 'Brise 10 étoiles filantes', 'swords', () => reglages.filantes >= 10],
-  ['rare', 'Perle rare', 'Brise une étoile filante de couleur', 'gem', () => reglages.rares >= 1]
+  enNiveaux('filantes', "Chasseur d'étoiles", 'swords', [10, 50, 100], () => reglages.filantes, n => `Brise ${n} étoiles filantes`),
+  enNiveaux('rare', 'Perle rare', 'gem', [1, 5, 15], () => reglages.rares, n => n > 1 ? `Brise ${n} étoiles filantes de couleur` : 'Brise une étoile filante de couleur')
 ];
-// Renvoie les trophées gagnés à l'instant ; ceux déjà obtenus le restent
+const clesDe = t => t.seuils ? NIVEAUX.map((n, i) => i ? `${t[0]}-${n}` : t[0]) : [t[0]];
+const niveauDe = t => clesDe(t).filter(c => reglages.trophees[c]).length;
+const dernierJour = t => clesDe(t).map(c => reglages.trophees[c] || '').sort().pop();
+const metalDe = t => t.seuils && niveauDe(t) ? NIVEAUX[niveauDe(t) - 1] : '';
+// Chaque niveau compte pour un trophée
+const nombreTrophees = () => TROPHEES.reduce((s, t) => s + niveauDe(t), 0);
+const totalTrophees = TROPHEES.reduce((s, t) => s + clesDe(t).length, 0);
+// Ce qu'il reste à faire : { texte, fait, but }, ou null si tout est gagné. fait et but servent à la barre de progression.
+function suiteDe(t, abos) {
+  const n = niveauDe(t);
+  if (n >= clesDe(t).length) return null;
+  return t.seuils ? { texte: t.texte(t.seuils[n]), fait: Math.min(t.seuils[n], Math.floor(t.compte(abos))), but: t.seuils[n] } : { texte: t[2] };
+}
+// Renvoie les trophées gagnés à l'instant, [[clé, nom]] ; ceux déjà obtenus le restent
 function gagnerTrophees(abos) {
-  const neufs = TROPHEES.filter(t => !reglages.trophees[t[0]] && t[4](abos));
+  const neufs = TROPHEES.flatMap(t => clesDe(t).map((cle, i) => [cle, t.seuils ? `${t[1]}, ${NIVEAUX[i]}` : t[1], i, t])).filter(([cle, , i, t]) => !reglages.trophees[cle] && (t.seuils ? t.compte(abos) >= t.seuils[i] : t[4](abos)));
   if (neufs.length) reglages.trophees = { ...reglages.trophees, ...Object.fromEntries(neufs.map(t => [t[0], iso(aujourdhui())])) };
   return neufs;
 }

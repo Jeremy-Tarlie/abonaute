@@ -87,12 +87,12 @@ function ajout(abo) {
   const montrerRythme = () => blocRythme.replaceChildren(groupe(choix, 'rythme', RYTHMES, () => montrerPasse()));
   montrerRythme();
   const montrerFormules = service => {
-    const L = formules(service), boutons = L.map(f => h('button', { class: 'puce', onclick: e => prendre(f, e.currentTarget) }, `${f.nom}, ${enDevise(f.prix, 'EUR')}`));
+    const pays = paysPrix(), L = formules(service), boutons = L.map(f => h('button', { class: 'puce', onclick: e => prendre(f, e.currentTarget) }, `${f.nom}, ${enDevise(f.prix, PAYS[pays][1])}`));
     const prendre = (f, b) => {
-      tarif = { cle: f.cle, prix: String(f.prix) };
+      tarif = { cle: f.cle, prix: String(f.prix), ...(pays !== 'fr' && { pays }) };
       champPrix.value = ecrire(f.prix.toFixed(2));
       choix.rythme = f.rythme;
-      choix.devise = reglages.devise === 'EUR' ? '' : 'EUR';
+      choix.devise = reglages.devise === PAYS[pays][1] ? '' : PAYS[pays][1];
       champDevise.value = choix.devise;
       montrerTaux();
       montrerRythme();
@@ -166,8 +166,8 @@ function ajout(abo) {
       enregistrerReglages();
     }
     // Le suivi tient tant que le service reste le même
-    if (tarif && (serviceDe(nom) !== tarif.cle.split('/')[0] || choix.rythme !== (publics.prix[tarif.cle] || {}).rythme && choix.rythme !== 'Par mois')) tarif = null;
-    if (tarif && publics.prix[tarif.cle] && publics.prix[tarif.cle].prix === Number(texte)) tarif = { cle: tarif.cle, prix: texte };
+    if (tarif && (serviceDe(nom) !== tarif.cle.split('/')[0] || choix.rythme !== (formuleDe(tarif) || {}).rythme && choix.rythme !== 'Par mois')) tarif = null;
+    if (tarif && formuleDe(tarif) && formuleDe(tarif).prix === Number(texte)) tarif = { ...tarif, prix: texte };
     const facultatifs = { payeur: champPayeur.value, tarif, amis, devise: choix.devise, partage: partage(), lien, compte: champCompte.value.trim(), notes: champNotes.value.trim() };
     if (!fini) Object.assign(facultatifs, {
       essai: champEssai.value, engagement: champEngagement.value, jours: champJours.value && Number(champJours.value),

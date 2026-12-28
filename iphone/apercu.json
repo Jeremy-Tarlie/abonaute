@@ -1,0 +1,153 @@
+{
+ "total": "98,09 €",
+ "sous": "par mois, 7 abonnements",
+ "prochains": [
+  {
+   "id": "n",
+   "jour": "2026-12-29",
+   "nom": "Netflix",
+   "prix": "14,99 €",
+   "couleur": "#f85961",
+   "resilier": false,
+   "reste": "encore 21,06 € ce mois-ci"
+  },
+  {
+   "id": "s",
+   "jour": "2026-12-29",
+   "nom": "Spotify",
+   "prix": "6,07 €",
+   "couleur": "#69e895",
+   "resilier": false,
+   "reste": "encore 6,07 € ce mois-ci"
+  },
+  {
+   "id": "z",
+   "jour": "2027-01-09",
+   "nom": "Deezer",
+   "prix": "11,99 €",
+   "couleur": "#ae52ff",
+   "resilier": false,
+   "reste": "encore 96,01 € ce mois-ci"
+  },
+  {
+   "id": "b",
+   "jour": "2027-01-11",
+   "nom": "Basic-Fit",
+   "prix": "24,99 €",
+   "couleur": "#ffa552",
+   "resilier": false,
+   "reste": "encore 84,02 € ce mois-ci"
+  },
+  {
+   "id": "d",
+   "jour": "2027-01-15",
+   "nom": "Disney+",
+   "prix": "10,99 €",
+   "couleur": "#5289ff",
+   "resilier": false,
+   "reste": "encore 59,03 € ce mois-ci"
+  },
+  {
+   "id": "f",
+   "jour": "2027-01-18",
+   "nom": "Free",
+   "prix": "19,99 €",
+   "couleur": "#e8686f",
+   "resilier": false,
+   "reste": "encore 48,04 € ce mois-ci"
+  }
+ ],
+ "langue": "fr",
+ "conseil": "",
+ "ciel": {
+  "nom": "Petite Ourse",
+  "points": [
+   [
+    443,
+    0
+   ],
+   [
+    654,
+    858
+   ],
+   [
+    560,
+    1000
+   ],
+   [
+    346,
+    448
+   ],
+   [
+    460,
+    688
+   ],
+   [
+    374,
+    201
+   ],
+   [
+    352,
+    789
+   ]
+  ],
+  "traits": [
+   [
+    4,
+    6,
+    2,
+    1,
+    4,
+    3,
+    5,
+    0
+   ]
+  ],
+  "etoiles": [
+   {
+    "id": "n",
+    "couleur": "#f85961",
+    "rayon": 6.09735370921695
+   },
+   {
+    "id": "s",
+    "couleur": "#69e895",
+    "rayon": 4.970989599160787
+   },
+   {
+    "id": "z",
+    "couleur": "#ae52ff",
+    "rayon": 5.770126350908926
+   },
+   {
+    "id": "b",
+    "couleur": "#ffa552",
+    "rayon": 7.162499249249182
+   },
+   {
+    "id": "d",
+    "couleur": "#5289ff",
+    "rayon": 5.652093512680125
+   },
+   {
+    "id": "f",
+    "couleur": "#e8686f",
+    "rayon": 6.576814224977305
+   },
+   {
+    "id": "p",
+    "couleur": "#6cbde5",
+    "rayon": 5.115088650624366
+   }
+  ]
+ },
+ "budget": {
+  "part": 0.77,
+  "texte": "Reste 22,93 € sur 100,00 €"
+ },
+ "theme": "sombre",
+ "accents": {
+  "sombre": "#ffd25e",
+  "clair": "#f0b11d"
+ }
+}

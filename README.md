@@ -9,7 +9,7 @@ Vois ce que coûtent tes abonnements chaque mois, et sois prévenu avant chaque 
 - **Rappels** avant un prélèvement, la fin d'un essai gratuit ou d'un engagement
 - **Import d'un relevé bancaire** (CSV ou OFX) pour trouver tes abonnements
 - **Partage, monnaies, budget** et suivi des résiliations
-- **Prix suivis** : l'appli compare tes prix à la liste publique `interface/js/prix.js` et te prévient d'un changement
+- **Prix suivis** : l'appli compare tes prix à la liste publique `interface/js/prix.js` et te prévient d'un changement (France, Belgique, Suisse, Canada, Royaume-Uni, États-Unis)
 - **Pistes pour économiser** : services en double, paiement à l'année, coût de chaque utilisation, défi du mois et partage en famille
 - **En français et en anglais** : un nouveau texte s'ajoute aussi dans `interface/js/anglais.js`
 - **Vie privée** : pas de compte, tes données restent sur ton appareil. Seules la liste des prix et les mises à jour sont téléchargées
@@ -23,7 +23,7 @@ Vois ce que coûtent tes abonnements chaque mois, et sois prévenu avant chaque 
 | **Windows** | `abonaute-windows.exe` dans les [Releases](https://github.com/Jeremy-Tarlie/abonaute/releases). Non signé : Smart App Control peut le bloquer. | Si l'appli est ouverte |
 | **iPhone** iOS 16 ou plus | `abonaute.ipa` dans les [Releases](https://github.com/Jeremy-Tarlie/abonaute/releases). À installer avec [AltStore](https://altstore.io) ou [Sideloadly](https://sideloadly.io). | Oui |
 
-Le widget et la sauvegarde automatique n'existent que sur Android. Pour changer d'appareil : Paramètres, Mes données, « Sauvegarder dans un fichier », puis « Restaurer une sauvegarde ».
+La sauvegarde automatique n'existe que sur Android, le widget sur Android et iPhone (avec AltStore, garde l'extension si on te pose la question). Pour changer d'appareil : Paramètres, Mes données, « Sauvegarder dans un fichier », puis « Restaurer une sauvegarde ».
 
 ## Développer
 
@@ -41,6 +41,8 @@ L'interface est en HTML, CSS et JavaScript, sans dépendance. Chaque plateforme 
 GitHub Actions construit les applis à chaque envoi sur `main`. Le site n'est publié nulle part. Pour publier une version, complète `interface/js/nouveautes.js`, puis envoie un tag comme `v1.4`.
 
 La clé `android/cle.keystore` signe l'APK. Garde-la en lieu sûr et ne la publie pas : sans elle, les mises à jour ne s'installent plus. GitHub la lit dans le secret `CLE_BASE64`.
+
+Les sons (`interface/js/enregistres.js`) viennent de la banque Fluid de Frank Wen, sous licence MIT.
 
 Pour annoncer un changement de prix, modifie `interface/js/prix.js` (le prix et la date) sur `main` : les applis installées le lisent sans nouvelle version.
 

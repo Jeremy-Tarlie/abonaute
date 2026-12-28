@@ -13,6 +13,7 @@
   window.Android = {
     systeme: () => 'iOS',
     planifier: json => { garder(); dire('planifier', json); }, // appelée après chaque enregistrement
+    widget: json => dire('widget', json),
     notificationsPermises: () => pont.permis,
     demanderNotifications: () => dire('demanderNotifications'),
     reglerNotifications: () => dire('reglerNotifications'),

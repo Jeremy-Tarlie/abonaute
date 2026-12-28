@@ -28,7 +28,7 @@ function doublons(abos) {
 // Payer à l'année : prix noté par l'utilisateur (abo.annuel), sinon prix public de la formule suivie
 function annuels(abos) {
   return comptes(abos).filter(a => (EN_MOIS[a.rythme] || 1) < 12).map(abo => {
-    const f = abo.tarif && deviseDe(abo) === 'EUR' && publics.prix[abo.tarif.cle], note = Number(abo.annuel) || 0;
+    const f = abo.tarif && suivable(abo) && formuleDe(abo.tarif), note = Number(abo.annuel) || 0;
     const plein = note || (f && f.prix === prix(abo) && f.annuel) || 0, unAn = plein / (abo.partage || 1) * tauxDe(deviseDe(abo));
     return { abo, unAn, gain: parMois(abo) * 12 - unAn, note: !!note };
   }).filter(x => x.unAn > 0 && x.gain > .5).sort((a, b) => b.gain - a.gain);
@@ -96,8 +96,8 @@ function humeur() {
   return economies(abos) > 0 ? 'content' : '';
 }
 // Tenues : [clé, nom, trophées à avoir]
-const TENUES = [['', 'Combinaison', 0], ['bonnet', 'Bonnet', 1], ['echarpe', 'Écharpe', 2], ['antennes', 'Antennes', 3], ['cape', 'Cape', 5], ['dore', 'Casque doré', 7], ['couronne', 'Couronne', 9]];
-const nombreTrophees = () => TROPHEES.filter(t => reglages.trophees[t[0]]).length;
+const TENUES = [['', 'Combinaison', 0], ['bonnet', 'Bonnet', 1], ['echarpe', 'Écharpe', 2], ['antennes', 'Antennes', 3], ['lunettes', 'Lunettes de star', 4], ['cape', 'Cape', 5], ['toque', 'Toque de chef', 6],
+  ['dore', 'Casque doré', 7], ['cowboy', 'Cow-boy', 8], ['couronne', 'Couronne', 9], ['pirate', 'Pirate', 11], ['detective', 'Détective', 14]];
 // Pendant un évènement, sa tenue est prêtée, et portée d'office si aucune n'est choisie ('simple' : la combinaison, choisie exprès)
 function tenueDe() {
   const e = evenement(), t = reglages.tenue;

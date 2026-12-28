@@ -108,8 +108,9 @@ function parametres() {
           h('p', { class: 'doux' }, "Sans cela, les rappels n'arrivent que quand Abonaute est ouvert. Avec, il reste près de l'horloge quand tu fermes sa fenêtre.")]]),
       rubrique('prix', 'coins', 'Prix des services', () => reglages.suivrePrix ? `Relevés le ${lire(publics.date).toLocaleDateString(LOCALE)}` : 'Non suivis', [
         interrupteur('Suivre les prix sur internet', 'suivrePrix', () => { prixCherches = 0; chercherPrix(); }),
+        liste('Prix de quel pays ?', 'pays', [['auto', 'Selon ta monnaie'], ...Object.entries(PAYS).map(([cle, [nom]]) => [cle, nom])], () => { if (lierTarifs(abos)) enregistrer(); }),
         h('p', { class: 'doux' }, `L'appli télécharge la liste des prix publics (Netflix, Spotify…) et la compare aux tiens sur ton appareil${peut('suivrePrix') ? ', même fermée, pour te prévenir' : " à chaque ouverture"}. Tes abonnements ne sont jamais envoyés.`),
-        h('p', { class: 'doux' }, `${compter(prixSuivis(abos).length, 'abonnement')} suivi${prixSuivis(abos).length > 1 ? 's' : ''}. La liste ne contient que les services les plus connus, en France : elle peut avoir du retard.`)]),
+        h('p', { class: 'doux' }, `${compter(prixSuivis(abos).length, 'abonnement')} suivi${prixSuivis(abos).length > 1 ? 's' : ''}. La liste ne contient que les services les plus connus : elle peut avoir du retard.`)]),
       rubrique('langue', 'languages', 'Langue', () => ({ auto: `Celle de l'appareil`, fr: 'Français', en: 'English' })[reglages.langue], [
         liste("Langue de l'appli", 'langue', [['auto', "Celle de l'appareil"], ['fr', 'Français'], ['en', 'English']], () => location.reload())]),
       rubrique('nouveaux', 'plus', 'Nouveaux abonnements', () => reglages.rythme, [
@@ -132,7 +133,7 @@ function parametres() {
         h('button', { class: 'gros', onclick: sauvegarder }, 'Sauvegarder dans un fichier'),
         h('button', { class: 'gros', onclick: choisirSauvegarde }, 'Restaurer une sauvegarde'),
         h('button', { class: 'gros', onclick: () => message('Réinitialiser ?', "Les paramètres reviendront à leur valeur d'origine. Tes abonnements, ta monnaie et tes taux de change sont gardés.", 'Réinitialiser', () => {
-          reglages = Object.assign({}, REGLAGES, { devise: reglages.devise, taux: reglages.taux, langue: reglages.langue, prenom: reglages.prenom, tenue: reglages.tenue, famille: reglages.famille, defi: reglages.defi, objectif: reglages.objectif, trophees: reglages.trophees, chasses: reglages.chasses, filantes: reglages.filantes, rares: reglages.rares, bilanVu: reglages.bilanVu }); // sans eux, les prix changeraient de sens
+          reglages = Object.assign({}, REGLAGES, { devise: reglages.devise, pays: reglages.pays, taux: reglages.taux, langue: reglages.langue, prenom: reglages.prenom, tenue: reglages.tenue, famille: reglages.famille, defi: reglages.defi, objectif: reglages.objectif, trophees: reglages.trophees, chasses: reglages.chasses, filantes: reglages.filantes, rares: reglages.rares, bilanVu: reglages.bilanVu }); // sans eux, les prix changeraient de sens
           enregistrerReglages();
           afficher();
         }) }, 'Réinitialiser les paramètres'),

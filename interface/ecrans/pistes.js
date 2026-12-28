@@ -96,5 +96,5 @@ function copain() {
     h('div', { class: 'reglages' }, h('label', { class: 'champ' }, 'Son prénom', prenom), bascule),
     h('h2', {}, 'Tenues'), h('div', { class: 'tenues' }, boutons),
     reglages.fetes && h('button', { class: 'lien', onclick: () => ouvrir('fetes') }, 'Tenues des évènements'),
-    h('button', { class: 'lien', onclick: () => ouvrir('trophees') }, `Gagner des trophées (${n} sur ${TROPHEES.length})`)];
+    h('button', { class: 'lien', onclick: () => ouvrir('trophees') }, `Gagner des trophées (${n} sur ${totalTrophees})`)];
 }

@@ -6,10 +6,12 @@ const REGLAGES = {
   theme: 'sombre', accent: 'jaune', demarrage: 'accueil',
   total: 'mois', tri: 'date', finis: true, masquer: false,
   devise: 'EUR', budget: 0, // budget par mois, 0 = aucun
+  budgetVu: '', // 'tenu' ou 'depasse' la dernière fois : l'abonaute réagit quand cela change
   taux: {}, // { 'USD>EUR': 0.92 } : valeur d'une unité dans la monnaie principale
   rythme: 'Par mois', rappelNouveau: true, // pour les nouveaux abonnements
   rappels: true, jours: 2, heure: 9, prixRappel: true,
   suivrePrix: true, // comparer avec les prix publics téléchargés
+  pays: 'auto', // pays des prix publics ; 'auto' : d'après la monnaie principale
   saisons: true, // aurores les nuits d'hiver
   fetes: true, chasses: {}, // évènements (voir evenements.js) ; { 'noel-2026': [onglets où l'objet a été trouvé] }
   compagnon: true, // l'abonaute flotte dans le ciel de l'accueil
@@ -200,7 +202,7 @@ function resumes(abos) {
     envoi.setHours(reglages.heure);
     if (envoi <= new Date() || !mois.n) continue;
     const passe = k ? du(k - 1) : null, combien = n => `${n} prélèvement${n > 1 ? 's' : ''}`;
-    L.push({ id: 'resume', quand: envoi.getTime(), titre: `Ton mois de ${nom(mois.m)}`, texte: !reglages.prixRappel ? `${combien(mois.n)} ce mois-ci.`
+    L.push({ id: 'resume', quand: envoi.getTime(), jusqua: +jour(mois.m, 7), titre: `Ton mois de ${nom(mois.m)}`, texte: !reglages.prixRappel ? `${combien(mois.n)} ce mois-ci.`
       : `${combien(mois.n)} ce mois-ci, pour ${enDevise(mois.total)}.` + (passe && passe.n ? ` En ${nom(passe.m)} : ${enDevise(passe.total)}.` : '') });
   }
   return L;
@@ -208,17 +210,19 @@ function resumes(abos) {
 
 // --- Rappels -------------------------------------------------------------
 
-// Rappels des 13 prochains mois, transmis à Android : [{ id, quand, titre, texte }]
+// Rappels des 13 prochains mois, transmis à Android : [{ id, quand, titre, texte, jusqua }]
+// jusqua : après ce moment, il ne sert plus à rien de le redire (bouton « Me le redire demain »)
 // Les prix y sont entiers, même si l'abonnement est partagé : c'est ce que la banque affichera.
 function rappels(abos) {
   if (!reglages.rappels) return [];
   const liste = [], fin = plusMois(aujourdhui(), 13);
   abos.filter(a => a.statut !== 'fini' && a.rappel !== false).forEach(a => {
     // faire : action proposée sous la notification, 'fini' (c'est résilié) ou 'resilier' (à résilier)
-    const ajouter = (d, titre, texte, faire) => {
+    // seul : simple prélèvement, à regrouper avec ceux du même jour
+    const ajouter = (d, titre, texte, faire, seul) => {
       const envoi = jour(d, -joursDe(a));
       envoi.setHours(reglages.heure);
-      if (envoi > new Date()) liste.push({ id: a.id, quand: envoi.getTime(), titre, texte, ...(faire && { faire }) });
+      if (envoi > new Date()) liste.push({ id: a.id, quand: envoi.getTime(), jusqua: +jour(d, 1), titre, texte, ...(faire && { faire }), ...(seul && { seul: { d, nom: a.nom, version: seul } }) });
     };
     const p = a.prochainPrix, enClair = v => enDevise(prix(v), deviseDe(v));
     let changement = p && reglages.prixRappel;
@@ -232,7 +236,7 @@ function rappels(abos) {
         essaiDit = true;
         return ajouter(d, `Fin de l'essai gratuit : ${a.nom}`, `Premier prélèvement le ${dateLongue(d)}${combien}.`, 'resilier');
       }
-      ajouter(d, a.nom + combien, `Prélèvement prévu le ${dateLongue(d)}.` + (nouveau ? ` Nouveau prix (avant : ${enClair(a)}).` : ''));
+      ajouter(d, a.nom + combien, `Prélèvement prévu le ${dateLongue(d)}.` + (nouveau ? ` Nouveau prix (avant : ${enClair(a)}).` : ''), '', !nouveau && version);
     });
     if (a.essai && !essaiDit && a.statut !== 'resilier' && lire(a.essai) >= aujourdhui()) ajouter(lire(a.essai), `Fin de l'essai gratuit : ${a.nom}`, `Il se termine le ${dateLongue(lire(a.essai))}.`, 'resilier');
     if (a.engagement && lire(a.engagement) >= aujourdhui()) ajouter(lire(a.engagement), `Fin d'engagement : ${a.nom}`, `Tu pourras partir après le ${dateLongue(lire(a.engagement))}, ou renégocier le prix.`);
@@ -242,5 +246,18 @@ function rappels(abos) {
     }
   });
   if (reglages.resume) liste.push(...resumes(abos));
-  return liste.sort((x, y) => x.quand - y.quand);
+  return regrouper(liste).sort((x, y) => x.quand - y.quand);
+}
+// Plusieurs prélèvements le même jour, annoncés au même moment : une seule notification
+function regrouper(liste) {
+  const par = {}, autres = [];
+  liste.forEach(({ seul, ...r }) => { if (seul) (par[r.quand + ' ' + iso(seul.d)] = par[r.quand + ' ' + iso(seul.d)] || []).push({ r, ...seul }); else autres.push(r); });
+  return autres.concat(Object.values(par).map(L => {
+    if (L.length < 2) return L[0].r;
+    const clair = v => enDevise(prix(v), deviseDe(v)), memeMonnaie = L.every(x => deviseDe(x.version) === deviseDe(L[0].version));
+    L.sort((x, y) => prix(y.version) - prix(x.version));
+    return { id: 'groupe', ids: L.map(x => x.r.id), quand: L[0].r.quand, jusqua: L[0].r.jusqua,
+      titre: `${L.length} prélèvements le ${dateLongue(L[0].d)}` + (reglages.prixRappel && memeMonnaie ? ` : ${enDevise(L.reduce((s, x) => s + prix(x.version), 0), deviseDe(L[0].version))}` : ''),
+      texte: L.map(x => x.nom + (reglages.prixRappel ? ` (${clair(x.version)})` : '')).join(', ') };
+  }));
 }

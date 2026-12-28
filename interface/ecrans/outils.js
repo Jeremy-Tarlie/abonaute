@@ -82,12 +82,17 @@ function avancement() {
 }
 
 // --- Trophées ---------------------------------------------------------------
+// Médaille à la couleur du niveau atteint
+const medaille = (t, taille) => h('span', { class: `medaille ${metalDe(t)}${niveauDe(t) ? ' gagnee' : ''}` }, dessin(t[3], taille));
 function trophees() {
   return [enTete('Trophées'),
     h('p', { class: 'sous-total' }, reglages.filantes ? `${compter(reglages.filantes, 'étoile')} filante${reglages.filantes > 1 ? 's' : ''} brisée${reglages.filantes > 1 ? 's' : ''}, dont ${reglages.rares} de couleur` : 'Touche les étoiles filantes de ton ciel pour les briser'),
-    h('div', { class: 'vitrine' }, TROPHEES.map(([cle, nom, texte, icone], i) => {
-      const le = reglages.trophees[cle];
-      return h('div', { class: le ? 'gagne' : '', style: `--i:${i}` }, h('span', { class: 'medaille' }, dessin(icone, 30)), h('b', {}, nom), h('small', {}, le ? `Le ${dateLongue(lire(le))}` : texte));
+    h('div', { class: 'vitrine' }, TROPHEES.map((t, i) => {
+      const n = niveauDe(t), suite = suiteDe(t, abos);
+      return h('div', { style: `--i:${i}` }, medaille(t, 30), h('b', {}, t[1]),
+        t.seuils && h('span', { class: 'niveaux', role: 'img', 'aria-label': `Niveau ${n} sur 3` }, NIVEAUX.map((m, k) => h('i', { class: k < n ? m : '' }))),
+        h('small', {}, suite ? suite.texte : `Le ${dateLongue(lire(dernierJour(t)))}`),
+        suite && suite.but > 1 && [h('span', { class: 'jauge', 'aria-hidden': 'true' }, h('span', { style: `width:${suite.fait / suite.but * 100}%` })), h('small', { class: 'compte' }, `${suite.fait} sur ${suite.but}`)]);
     }))];
 }
 

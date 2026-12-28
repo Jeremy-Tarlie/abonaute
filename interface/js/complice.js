@@ -23,6 +23,16 @@ Object.assign(GESTES, {
   fusee: { duree: 3000, appel: true, // il s'accroupit, décolle, disparaît, et retombe sur ses pieds
     corps: [[.12, 0, 7, 0, 1.12, .82], [.2, 0, 7, 0, 1.12, .82], [.26, 0, -6, 0, .9, 1.14], [.76, 0, 0, 0, .95, 1.06], [.82, 0, 8, 0, 1.16, .8], [.9, 0, -4, 0, .97, 1.04]],
     epauleG: [[.12, 150], [.26, 108], [.6, 108], [.7, 240], [.82, 160]], epauleD: [[.12, 30], [.26, 72], [.6, 72], [.7, -60], [.82, 20]], jambeG: [[.12, 125], [.26, 92], [.6, 92], [.82, 128]], jambeD: [[.12, 55], [.26, 88], [.6, 88], [.82, 52]], oh: [.2, .8], joie: [.84, .97], vol: true },
+  panique: { duree: 3000, appel: true, humeur: 'inquiet', // il court partout, les bras en l'air
+    corps: [[.07, -10, -3, -8], [.14, -20, 1, -4], [.21, -10, -4, 8], [.28, 4, 1, 8], [.35, 18, -4, 8], [.42, 22, 1, 4], [.49, 8, -4, -8], [.56, -8, 1, -8], [.63, -18, -4, -6], [.7, -8, 1, 8], [.77, 4, -3, 6], [.85, 0, 5, 0, 1.07, .9], [.93, 0, 4, 0, 1.05, .93]],
+    epauleG: [[.07, 250], [.14, 222], [.21, 250], [.28, 222], [.35, 250], [.42, 222], [.49, 250], [.56, 222], [.63, 250], [.7, 222], [.77, 240], [.85, 238], [.95, 238]], epauleD: [[.07, -42], [.14, -70], [.21, -42], [.28, -70], [.35, -42], [.42, -70], [.49, -42], [.56, -70], [.63, -42], [.7, -70], [.77, -60], [.85, -58], [.95, -58]],
+    coudeG: [[.77, 0], [.85, 62], [.95, 62]], coudeD: [[.77, 0], [.85, -62], [.95, -62]],
+    jambeG: [[.07, 145], [.14, 70], [.21, 145], [.28, 70], [.35, 145], [.42, 70], [.49, 145], [.56, 70], [.63, 145], [.7, 70], [.77, 125], [.85, 120]], jambeD: [[.07, 105], [.14, 35], [.21, 105], [.28, 35], [.35, 105], [.42, 35], [.49, 105], [.56, 35], [.63, 105], [.7, 35], [.77, 60], [.85, 60]],
+    visage: [[.1, -4, 0], [.3, 4, 0], [.5, 3, 0], [.65, -4, 0], [.8, 0, 0]], oh: [.03, .97] },
+  soulage: { duree: 3200, appel: true, // il s'éponge le front, souffle, puis saute de joie
+    epauleD: [[.1, -62], [.38, -62], [.5, 40], [.62, 30], [.72, -65], [.85, -60]], coudeD: [[.1, -78], [.2, -100], [.3, -72], [.38, -98], [.5, 0]], epauleG: [[.1, 118], [.5, 135], [.62, 150], [.72, 245], [.85, 240]],
+    corps: [[.1, 0, 1, 3], [.38, 0, 1, 3], [.5, 0, 5, 0, 1.05, .93], [.62, 0, 6, 0, 1.08, .9], [.74, 0, -17, 0, .96, 1.06], [.87, 0, 4, 0, 1.06, .92]], tete: [[.1, 8], [.2, 4], [.3, 9], [.38, 5], [.5, -4]], jambeG: [[.62, 122], [.74, 135], [.87, 118]], jambeD: [[.62, 58], [.74, 45], [.87, 62]],
+    dodo: [.08, .5], oh: [.4, .6], joie: [.63, .96], eclat: [50, 0] },
   gigote: { duree: 700, appel: true, jambeG: [[.25, 140], [.5, 85], [.75, 135]], jambeD: [[.25, 95], [.5, 40], [.75, 90]], epauleG: [[.25, 245], [.5, 205], [.75, 245]], epauleD: [[.25, -25], [.5, -65], [.75, -25]], tete: [[.25, 6], [.75, -6]], oh: [0, 1] },
   ricane: { duree: 1700, tient: true, appel: true, tete: [[.12, -10], [.26, 8], [.4, -10], [.54, 8], [.68, -8]], epauleG: [[.15, 105], [.75, 105]], coudeG: [[.15, -95], [.75, -95]], jambeG: [[.15, 135], [.3, 85], [.45, 135], [.6, 85], [.75, 125]], jambeD: [[.15, 100], [.3, 45], [.45, 100], [.6, 45], [.75, 85]], joie: [.04, .92] }
 });
@@ -34,7 +44,8 @@ const REPONSES = {
 const MOTS = {
   surprise: ['Oh !', 'Toc toc ?', 'Bouh !'], cache: ['Coucou !'], regarde: ['Qui est là ?', 'Hmm…'], chatouille: ['Hihi !', 'Ça chatouille !', 'Arrête, hihi !'], danse: ['En rythme !'], pirouette: ['Et hop !'], topeG: ['Tope là !'], topeD: ['Tope là !'],
   coucou: ['Salut !', 'Coucou !'], jongle: ['Regarde ça !'], claquettes: ['Tagada !'], saut: ['Youpi !', 'Hop !'], marche: ['En route !'], reveil: ['Hein ? Quoi ?', 'Je dormais pas !'], tournis: ['Ça tourne…', 'Oh là là…'], fusee: ['3, 2, 1…'],
-  gigote: ['Hé !', 'Repose-moi !', 'Waaah !'], pose: ['Ouf !', 'Encore !'], ricane: ['Hihi !', 'Je vais lâcher !'], pedale: ['Je vole !'], adieu: ['Salut !'], admire: ['Elle est belle !']
+  gigote: ['Hé !', 'Repose-moi !', 'Waaah !'], pose: ['Ouf !', 'Encore !'], ricane: ['Hihi !', 'Je vais lâcher !'], pedale: ['Je vole !'], adieu: ['Salut !'], admire: ['Elle est belle !'],
+  panique: ['Alerte ! Budget dépassé !', 'Au secours, trop de dépenses !', 'On a dépassé le budget !'], soulage: ['Ouf, on tient le budget !', 'Bien joué, le budget est tenu !']
 };
 const auHasard = L => L[Math.floor(Math.random() * L.length)];
 let derniereReponse = '';
@@ -56,6 +67,7 @@ function rendreJoueur(perso) {
     if (perso.geste === 'fusee' && perso.occupe > t) return; // il est parti
     if (touches.length >= 5) { touches = []; return faire('tournis'); }
     if (perso.geste === 'dodo' && perso.finGeste > t) return faire('reveil');
+    if (perso.dataset.humeur === 'inquiet' && derniereReponse !== 'panique' && Math.random() < .35) return faire(derniereReponse = 'panique');
     faire(choisir(p.y < 53 && Math.abs(p.x - 50) < 21 ? 'tete' : p.y > 74 ? 'pieds' : p.x < 35 ? 'mainG' : p.x > 65 ? 'mainD' : 'ventre'));
   };
   const choisir = ou => derniereReponse = auHasard(REPONSES[ou].filter(n => n !== derniereReponse));
@@ -167,7 +179,23 @@ function inviterAbonaute() {
   dessin.after(lui);
   const perso = lui.querySelector('.abonaute');
   surFond(perso, { x: 0, y: 0 });
+  reagirBudget(perso);
   if (reglages.conseils) conseiller(perso);
+}
+// Le budget vient d'être dépassé, ou de nouveau tenu : il réagit une fois, dès qu'on revient à l'accueil
+function reagirBudget(perso) {
+  const etat = !reglages.budget ? '' : humeur() === 'inquiet' ? 'depasse' : 'tenu', avant = reglages.budgetVu;
+  if (etat === avant) return;
+  const geste = etat === 'depasse' ? 'panique' : etat === 'tenu' && avant === 'depasse' ? 'soulage' : '';
+  if (!geste) { reglages.budgetVu = etat; return enregistrerReglages(); }
+  setTimeout(() => {
+    if (!perso.isConnected || fenetre || reglages.budgetVu === etat) return;
+    reglages.budgetVu = etat;
+    enregistrerReglages();
+    sonner(SON_DU_GESTE[geste]);
+    parler(perso, auHasard(MOTS[geste]), 4200);
+    if (!mouvementsReduits.matches && perso.animate) perso.occupe = Date.now() + interrompre(perso, geste) + 2500;
+  }, 1100);
 }
 // Le point du ciel le plus proche, à l'intérieur des bords (repère du ciel, puis repère du personnage)
 const serrerCiel = (x, y, l, h) => ({ x: Math.max(26, Math.min(l - 26, x)), y: Math.max(36, Math.min(h - 32, y)) });

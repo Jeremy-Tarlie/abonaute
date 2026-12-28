@@ -123,6 +123,13 @@ jobs:
           # L'appli doit encore tourner
           xcrun simctl spawn "$APPAREIL" launchctl list | grep fr.perso.mesabos
 
+      # Pour voir le widget sans iPhone. Une panne ici n'empêche pas de publier.
+      - name: Dessiner le widget
+        continue-on-error: true
+        run: |
+          xcrun swiftc -swift-version 5 -parse-as-library -o /tmp/apercu iphone/Partage.swift iphone/Widget.swift iphone/apercu.swift
+          /tmp/apercu iphone/apercu.json ecran-widget.png
+
       - name: Construire l'ipa
         env:
           VERSION_CODE: ${{ github.run_number }}
@@ -134,7 +141,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: ecran-iphone
-          path: ecran-iphone.png
+          path: ecran-*.png
       - uses: actions/upload-artifact@v7
         with:
           name: abonaute-iphone

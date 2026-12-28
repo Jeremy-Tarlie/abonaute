@@ -8,7 +8,7 @@ export function charger(jourMeme = '2026-12-27', garde = {}) {
     constructor(...a) { a.length ? super(...a) : super(maintenant); }
     static now() { return maintenant; }
   }
-  const contexte = vm.createContext({ Date: Date_, URL, localStorage: { getItem: cle => garde[cle] || null, setItem() {} }, matchMedia: () => ({ matches: true }), window: {} });
+  const contexte = vm.createContext({ Date: Date_, URL, localStorage: { getItem: cle => garde[cle] || null, setItem() {} }, matchMedia: () => ({ matches: true }), window: {}, navigator: { language: garde.locale || 'fr-FR' } });
   const code = ['js/langue', 'js/calculs', 'js/icones', 'js/ciel', 'js/abonaute', 'js/prix', 'js/donnees', 'js/catalogue', 'js/conseils', 'js/evenements', 'ecrans/releve'].map(f => readFileSync(new URL(`../interface/${f}.js`, import.meta.url), 'utf8')).join('\n');
   vm.runInContext('const icone = abo => ICONES[abo.icone] ? abo.icone : "autre", estCouleur = c => /^#[0-9a-f]{6}$/.test(c), vue = {}, ouvrir = () => {}, sauvegarderBientot = () => {};\n' + code, contexte);
   // Exécute du code dans l'appli ; le passage en JSON rend les résultats comparables

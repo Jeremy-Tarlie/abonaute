@@ -25,18 +25,18 @@ function demarrerPrix() {
   chercherPrix();
 }
 
-const phrasePrix = x => `${x.abo.nom} (${x.nom}) passe de ${enDevise(x.avant, 'EUR')} à ${enDevise(x.apres, 'EUR')}`;
+const phrasePrix = x => `${x.abo.nom} (${x.nom}) passe de ${enDevise(x.avant, deviseTarif(x.abo.tarif))} à ${enDevise(x.apres, deviseTarif(x.abo.tarif))}`;
 const alertePrix = () => reglages.suivrePrix && nouveauxPrix(abos).slice(0, 2).map(x => h('div', { class: 'alerte info' }, dessin('coins'),
   h('span', {}, phrasePrix(x)), h('button', { onclick: () => montrerPrix(x) }, 'Voir')));
 function montrerPrix(x) {
-  const { abo } = x, paye = prix(abo), change = paye !== x.apres;
+  const { abo } = x, devise = deviseTarif(abo.tarif), paye = prix(abo), change = paye !== x.apres;
   const repondre = accepter => () => { repondrePrix(x, accepter); enregistrer(); popup.close(); afficher(); };
   const popup = dialogue('petite', 'Prix changé', h('h2', {}, x.apres > x.avant ? 'Le prix augmente' : 'Le prix baisse'),
     h('p', { class: 'doux' }, `${phrasePrix(x)} par ${{ 'Par an': 'an' }[abo.rythme] || 'mois'}. `
-      + (change ? `Dans l'appli, tu paies ${enDevise(paye, 'EUR')}. Vérifie sur ton compte ${(CONNUS[x.abo.tarif.cle.split('/')[0]] || [abo.nom])[0]} : tu gardes parfois ton ancien prix quelque temps.` : "C'est déjà le prix que tu as noté.")),
+      + (change ? `Dans l'appli, tu paies ${enDevise(paye, devise)}. Vérifie sur ton compte ${(CONNUS[x.abo.tarif.cle.split('/')[0]] || [abo.nom])[0]} : tu gardes parfois ton ancien prix quelque temps.` : "C'est déjà le prix que tu as noté.")),
     h('div', { class: 'bas' }, change ? [
-      h('button', { class: 'gros accent', onclick: repondre(true) }, `Mettre ${enDevise(x.apres, 'EUR')}`),
-      h('button', { class: 'gros', onclick: repondre(false) }, `Je paie toujours ${enDevise(paye, 'EUR')}`),
+      h('button', { class: 'gros accent', onclick: repondre(true) }, `Mettre ${enDevise(x.apres, devise)}`),
+      h('button', { class: 'gros', onclick: repondre(false) }, `Je paie toujours ${enDevise(paye, devise)}`),
       h('button', { class: 'gros discret', onclick: () => { repondrePrix(x, true); changerStatut(abo, 'resilier'); popup.close(); afficher(); } }, 'Trop cher, je veux le résilier')]
       : h('button', { class: 'gros accent', onclick: repondre(false) }, 'OK')));
 }

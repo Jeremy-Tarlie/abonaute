@@ -13,6 +13,8 @@ const RYTHMES = [['Par semaine', 'Semaine'], ['Toutes les 4 semaines', '4 sem.']
 const estDate = d => typeof d === 'string' && /^(19[5-9]|20\d|21[0-4])\d-\d\d-\d\d$/.test(d) && !isNaN(lire(d)) && iso(lire(d)) === d;
 // Délais de rappel, en jours
 const DELAIS = [[0, 'Le jour même'], [1, 'La veille'], [2, '2 jours avant'], [7, '1 semaine avant'], [14, '2 semaines avant'], [30, '1 mois avant'], [60, '2 mois avant'], [90, '3 mois avant']];
+// Pays dont prix.js donne les prix, et leur monnaie
+const PAYS = { fr: ['France', 'EUR'], be: ['Belgique', 'EUR'], ch: ['Suisse', 'CHF'], ca: ['Canada', 'CAD'], gb: ['Royaume-Uni', 'GBP'], us: ['États-Unis', 'USD'] };
 const DEVISES = [['EUR', 'Euro (€)'], ['CHF', 'Franc suisse (CHF)'], ['CAD', 'Dollar canadien ($)'], ['USD', 'Dollar américain ($)'], ['GBP', 'Livre sterling (£)'], ['MAD', 'Dirham marocain'], ['DZD', 'Dinar algérien'], ['TND', 'Dinar tunisien'], ['XOF', 'Franc CFA (Ouest)'], ['XAF', 'Franc CFA (Centre)']];
 // Pour chaque thème : couleur de l'étoile et des boutons, couleur du texte posé dessus, puis couleur des liens si elle diffère
 const ACCENTS = {
@@ -49,6 +51,7 @@ function lireReglages(r) {
     devise: parmi(...DEVISES.map(d => d[0])), budget: v => Number.isFinite(v) && v >= 0 && v < 1e7,
     rythme: parmi(...RYTHMES.map(x => x[0])), rappelNouveau: ouiNon,
     taux: t => t && typeof t === 'object' && Object.entries(t).every(([cle, n]) => /^[A-Z]{3}>[A-Z]{3}$/.test(cle) && Number.isFinite(n) && n > 0),
+    pays: parmi('auto', ...Object.keys(PAYS)), budgetVu: parmi('', 'tenu', 'depasse'),
     suivrePrix: ouiNon, sons: ouiNon, vibrations: ouiNon, saisons: ouiNon, fetes: ouiNon, chasses: c => c && typeof c === 'object' && !Array.isArray(c) && Object.values(c).every(L => Array.isArray(L) && L.every(x => typeof x === 'string')), compagnon: ouiNon, placeAbonaute: v => v === null || (!!v && Number.isFinite(v.x) && Number.isFinite(v.y)), conseils: ouiNon, resume: ouiNon,
     prenom: v => typeof v === 'string' && v.length <= 15, tenue: v => typeof v === 'string' && /^[a-z]{0,12}$/.test(v), langue: parmi('auto', 'fr', 'en'),
     budgets: t => t && typeof t === 'object' && !Array.isArray(t) && Object.entries(t).every(([g, n]) => Object.keys(GROUPES).includes(g) && Number.isFinite(n) && n > 0 && n < 1e7),
@@ -161,7 +164,7 @@ function verifierAbo(a, i) {
   Object.assign(plus, variantes(a));
   const p = a.prochainPrix;
   if (p && estDate(p.le) && estPrix(String(p.prix))) plus.prochainPrix = { le: p.le, prix: String(p.prix) };
-  if (a.tarif && /^[a-z0-9]+\/[a-z0-9]+$/.test(a.tarif.cle) && estPrix(String(a.tarif.prix))) plus.tarif = { cle: a.tarif.cle, prix: String(a.tarif.prix) };
+  if (a.tarif && /^[a-z0-9]+\/[a-z0-9]+$/.test(a.tarif.cle) && estPrix(String(a.tarif.prix))) plus.tarif = { cle: a.tarif.cle, prix: String(a.tarif.prix), ...(a.tarif.pays !== 'fr' && Object.keys(PAYS).includes(a.tarif.pays) && { pays: a.tarif.pays }) };
   if (estDate(a.utilise)) plus.utilise = a.utilise;
   if (Array.isArray(a.usages)) plus.usages = a.usages.filter(estDate).slice(-400);
   if (estPrix(String(a.annuel || ''))) plus.annuel = String(a.annuel);

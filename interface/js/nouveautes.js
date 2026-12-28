@@ -2,8 +2,13 @@
 
 const NOUVEAUTES = [
   { version: '1.14', points: [
-    "Petits sons et vibrations : quand tu joues avec l'abonaute, brises une étoile filante, gagnes un trophée ou allumes une étoile.",
-    "Ton téléphone est en silencieux ? L'appli se tait aussi. Pour couper les sons ou les vibrations : Paramètres, « Affichage »."
+    "Des sons plus vrais, joués par de vrais instruments : harpe, marimba, boîte à musique… Avec des vibrations, et rien si ton téléphone est en silencieux.",
+    "« Me le redire demain » : un bouton sous tes rappels, sur Android et iPhone.",
+    "Plusieurs prélèvements le même jour ? Une seule notification, avec le total.",
+    "Prix suivis : plus de services, et les prix en Belgique, en Suisse, au Canada, au Royaume-Uni et aux États-Unis.",
+    "Trophées : bronze, argent, or, avec ta progression.",
+    "5 nouvelles tenues pour ton abonaute. Et gare à sa réaction si tu dépasses ton budget !",
+    "iPhone : un widget pour l'écran d'accueil et l'écran verrouillé."
   ] },
   { version: '1.13', points: [
     'Nouvel onglet Espace : ton abonaute, tes trophées et tout ce qui se partage.',

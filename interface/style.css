@@ -519,7 +519,15 @@ nav button[aria-current=page] { color: var(--lien); }
 .vitrine > div { background: var(--bloc); border-radius: 22px; padding: 18px 12px 16px; text-align: center; display: flex; flex-direction: column; align-items: center; }
 .vitrine b { margin: 10px 0 2px; line-height: 21px; }
 .medaille { width: 64px; height: 64px; border-radius: 32px; display: grid; place-items: center; background: var(--fond); color: var(--doux); opacity: .55; }
-.gagne .medaille { background: var(--accent); color: var(--sur-accent); opacity: 1; }
+.medaille.gagnee { background: var(--accent); color: var(--sur-accent); opacity: 1; }
+.medaille.bronze, .niveaux .bronze { background: linear-gradient(140deg, #f0b98a, #b8703c); color: #101433; }
+.medaille.argent, .niveaux .argent { background: linear-gradient(140deg, #f4f6ff, #9fa9c9); color: #101433; }
+.medaille.or, .niveaux .or { background: linear-gradient(140deg, #ffe89a, #eda900); color: #101433; }
+.niveaux { display: flex; gap: 5px; margin: 5px 0 6px; }
+.niveaux i { width: 10px; height: 10px; border-radius: 5px; background: var(--trait); }
+.vitrine .jauge { display: block; width: 100%; margin: auto 0 4px; background: var(--fond); }
+.vitrine .jauge span { background: var(--accent); }
+.vitrine small + .jauge { margin-top: 10px; }
 .usage { margin-top: 20px; padding: 16px; border-radius: 22px; background: var(--bloc); }
 .usage > div:first-child { display: flex; align-items: center; }
 .usage .tuile + span { margin-left: 12px; }
@@ -685,7 +693,6 @@ dialog p.doux + .champ, dialog p.doux + form { margin-top: 14px; }
 .medailles { display: flex; justify-content: space-between; margin-bottom: 14px; }
 .medailles .medaille { width: 56px; height: 56px; }
 .medailles .medaille:not(.gagnee) { opacity: .4; }
-.medailles .gagnee { background: var(--accent); color: var(--sur-accent); opacity: 1; }
 .carte-trophees .jauge { display: block; margin: 12px 0 2px; background: var(--fond); }
 .tenues > div { padding: 8px 4px 12px; border-radius: 20px; background: #161b45; color: #ffffff; text-align: center; }
 .tenues.fetes { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 16px; }
