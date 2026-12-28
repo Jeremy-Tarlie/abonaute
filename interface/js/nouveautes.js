@@ -2,7 +2,7 @@
 
 const NOUVEAUTES = [
   { version: '1.14', points: [
-    "Des sons plus vrais, joués par de vrais instruments : harpe, marimba, boîte à musique… Avec des vibrations, et rien si ton téléphone est en silencieux.",
+    "Des sons de l'espace : la radio de la fusée quand tu joues avec l'abonaute, un chœur pour les grands moments. Avec des vibrations, et rien si ton téléphone est en silencieux.",
     "« Me le redire demain » : un bouton sous tes rappels, sur Android et iPhone.",
     "Plusieurs prélèvements le même jour ? Une seule notification, avec le total.",
     "Prix suivis : plus de services, et les prix en Belgique, en Suisse, au Canada, au Royaume-Uni et aux États-Unis.",

@@ -1,4 +1,4 @@
-// Sons et vibrations. Les sons viennent de vrais instruments (voir enregistres.js), courts et doux.
+// Sons et vibrations. La radio de la fusée répond aux gestes, un chœur aux grands moments (voir enregistres.js).
 // Rien ne sonne tout seul : seulement en réponse à un geste, et jamais si le téléphone est en silencieux.
 
 // Millisecondes de vibration, puis de pause, puis de vibration…

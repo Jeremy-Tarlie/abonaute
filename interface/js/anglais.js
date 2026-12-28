@@ -171,7 +171,7 @@ const ANGLAIS = {
   "Individuel, 1 an": "Individual, 1 year",
   "Familial, 1 an": "Family, 1 year",
   "Mois, toutes zones": "Monthly, all zones",
-  "Des sons plus vrais, joués par de vrais instruments : harpe, marimba, boîte à musique… Avec des vibrations, et rien si ton téléphone est en silencieux.": "More natural sounds, played by real instruments: harp, marimba, music box… With vibration, and nothing when your phone is on silent.",
+  "Des sons de l'espace : la radio de la fusée quand tu joues avec l'abonaute, un chœur pour les grands moments. Avec des vibrations, et rien si ton téléphone est en silencieux.": "Sounds from space: the rocket radio when you play with the astronaut, a choir for the big moments. With vibrations, and nothing if your phone is on silent.",
   "« Me le redire demain » : un bouton sous tes rappels, sur Android et iPhone.": "\"Remind me tomorrow\": a button under your reminders, on Android and iPhone.",
   "Plusieurs prélèvements le même jour ? Une seule notification, avec le total.": "Several payments on the same day? A single notification, with the total.",
   "Prix suivis : plus de services, et les prix en Belgique, en Suisse, au Canada, au Royaume-Uni et aux États-Unis.": "Tracked prices: more services, plus prices in Belgium, Switzerland, Canada, the UK and the US.",
