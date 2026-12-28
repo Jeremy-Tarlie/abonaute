@@ -558,3 +558,24 @@ h2 + .infos { margin-top: 0; }
   .bulle { animation: depuis-bas .35s ease-out; }
   .entree .vitrine > div { animation: depuis-bas .35s ease-out calc(var(--i) * .04s) backwards; }
 }
+
+/* Bilan de l'année et partage */
+.points-annee { flex: 1; display: grid; grid-auto-flow: column; gap: 6px; margin: 0 14px 0 12px; }
+.points-annee i { height: 4px; border-radius: 2px; background: var(--trait); }
+.points-annee .vu { background: var(--accent); }
+.page-annee { min-height: 480px; text-align: center; display: flex; flex-direction: column; justify-content: center; overflow: hidden; cursor: pointer; }
+.page-annee .scene { min-height: 250px; display: flex; flex-direction: column; justify-content: center; }
+.page-annee .un-ciel { margin: 0; }
+.texte-annee { margin-top: 18px; }
+.texte-annee .doux { font-size: 17px; line-height: 25px; }
+.texte-annee .total { margin: 6px 0; overflow-wrap: anywhere; }
+.seul-astre { display: flex; justify-content: center; padding: 30px 0; }
+.colonnes-annee { height: 220px; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; padding: 0 28px; font-size: 13px; color: var(--doux); }
+.colonnes-annee span { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+.colonnes-annee i { width: 100%; max-width: 20px; height: calc(var(--h) * 180px); margin-bottom: 8px; border-radius: 6px 6px 0 0; background: var(--actif); }
+.colonnes-annee .fort { color: var(--lien); font-weight: 600; }
+.colonnes-annee .fort i { background: var(--accent); }
+.apercu-ciel canvas { display: block; width: auto; max-width: 100%; height: 300px; margin: 14px auto 0; border-radius: 16px; }
+@media (prefers-reduced-motion: no-preference) {
+  .colonnes-annee i { transform-origin: bottom; animation: pousser .6s cubic-bezier(.2, .7, .3, 1) calc(.2s + var(--i) * .05s) backwards; }
+}

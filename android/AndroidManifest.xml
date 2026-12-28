@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="fr.perso.mesabos"
     android:versionCode="3"
-    android:versionName="1.9">
+    android:versionName="1.10">
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
@@ -69,6 +69,12 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget" />
         </receiver>
+        <!-- Prête l'image ou la sauvegarde partagée, et rien d'autre -->
+        <provider
+            android:name=".Partage"
+            android:authorities="fr.perso.mesabos.partage"
+            android:exported="false"
+            android:grantUriPermissions="true" />
         <receiver android:name=".MiseAJour" android:exported="false" />
         <service
             android:name=".Recherche"

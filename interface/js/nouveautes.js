@@ -1,6 +1,13 @@
 // Ce qui change à chaque version, de la plus récente à la plus ancienne. À compléter avant de publier un tag.
 
 const NOUVEAUTES = [
+  { version: '1.10', points: [
+    "Ton année en images : ce que tu as payé, ton étoile la plus gourmande et ce que tu as économisé.",
+    'Partage ton ciel en image, avec ou sans le total.',
+    "Verrouille l'appli avec ton empreinte ou ton code : Paramètres, « Mes données ».",
+    "Sous un rappel de résiliation, un bouton « C'est résilié ».",
+    'Changer de téléphone : « Passer sur un autre téléphone », dans « Mes données ».'
+  ] },
   { version: '1.9', points: [
     "Prix suivis sur internet : si Netflix, Spotify… change de prix, l'appli te prévient. Rien de tes abonnements n'est envoyé.",
     'Ajout rapide : touche un service connu, son nom et son logo se remplissent.',

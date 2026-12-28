@@ -12,6 +12,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
+import android.util.Base64;
 import android.util.Log;
 import android.view.View;
 import android.webkit.JavascriptInterface;
@@ -38,6 +39,7 @@ public class MainActivity extends Activity {
     static volatile boolean visible; // l'appli est à l'écran
     private static MainActivity ouverte; // utilisée seulement sur le fil principal
     private WebView web;
+    private Verrou verrou;
     private volatile String aEcrire; // sauvegarde en attente du choix de l'emplacement
     private volatile String lu;      // sauvegarde lue, en attente de app.js
     private volatile String releve;  // relevé bancaire lu, en attente de releve.js
@@ -56,6 +58,7 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Pont(), "Android");
         web.loadUrl("file:///android_asset/index.html");
         setContentView(web);
+        verrou = new Verrou(this);
         ouverte = this;
         MiseAJour.programmer(this);
         // Déjà traité si Android recrée l'appli ou la rouvre depuis les applis récentes
@@ -120,11 +123,13 @@ public class MainActivity extends Activity {
     protected void onStart() {
         super.onStart();
         visible = true;
+        verrou.onStart();
     }
 
     @Override
     protected void onStop() {
         visible = false;
+        verrou.onStop();
         super.onStop();
     }
 
@@ -154,6 +159,11 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int demande, int resultat, Intent retour) {
         super.onActivityResult(demande, resultat, retour);
+        if (demande == Verrou.OUVRIR || demande == Verrou.ACTIVER) {
+            verrou.reponse(demande, resultat == RESULT_OK);
+            if (demande == Verrou.ACTIVER) dansLaPage("verrouChange()");
+            return;
+        }
         if (resultat != RESULT_OK || retour == null || retour.getData() == null) return;
         try {
             if (demande == ECRIRE && aEcrire != null) {
@@ -207,6 +217,10 @@ public class MainActivity extends Activity {
     /** Retour : d'abord dans l'appli, puis quitter depuis l'accueil. */
     @Override
     public void onBackPressed() {
+        if (verrou.ferme()) {
+            finish();
+            return;
+        }
         web.evaluateJavascript("retour()", new ValueCallback<String>() {
             @Override
             public void onReceiveValue(String resultat) {
@@ -320,6 +334,48 @@ public class MainActivity extends Activity {
                     }
                 }
             }.start();
+        }
+
+        @JavascriptInterface
+        public boolean verrouPossible() {
+            return Verrou.possible(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public boolean verrouActif() {
+            return Verrou.actif(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void reglerVerrou(final boolean oui) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    verrou.regler(oui);
+                }
+            });
+        }
+
+        /** Boutons touchés sous les notifications depuis la dernière lecture : [{ id, faire, jour }]. */
+        @JavascriptInterface
+        public String lireActions() {
+            return Rappels.lireActions(getApplicationContext());
+        }
+
+        /** Envoie un fichier avec l'appli choisie ; contenu en base64. */
+        @JavascriptInterface
+        public void partagerFichier(final String nom, final String type, final String contenu) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        startActivity(Partage.envoyer(MainActivity.this, nom, type, Base64.decode(contenu, Base64.DEFAULT)));
+                    } catch (IOException | RuntimeException e) {
+                        Log.e("MesAbos", "Partage impossible", e);
+                        avertir("Le partage a échoué");
+                    }
+                }
+            });
         }
 
         /** Envoie un texte avec l'appli choisie : e-mail, messages… */

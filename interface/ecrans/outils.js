@@ -22,6 +22,8 @@ function outils() {
   const gagnes = TROPHEES.filter(t => reglages.trophees[t[0]]).length;
   return [h('h2', {}, 'Pour aller plus loin'), h('div', { class: 'outils' },
     actifs().length > 0 && o('lightbulb', 'Et si… ?', 'Éteins des étoiles pour voir ton nouveau total', () => ouvrir('simulateur')),
+    bilanDe(anneeRacontee()).total > 0 && o('sparkles', `Ton année ${anneeRacontee()}`, 'Le bilan, en images', () => ouvrir('annee')),
+    actifs().length > 0 && o('camera', 'Partager', 'Ton ciel en image', partagerCiel),
     o('piggy-bank', 'Objectif', reglages.objectif ? `${enDevise(reglages.objectif)} par an` : 'Choisis combien économiser', choisirObjectif),
     o('trophy', 'Trophées', `${gagnes} sur ${TROPHEES.length}`, () => ouvrir('trophees')),
     actifs().length > 0 && o('calendrier', 'Agenda', 'Mets tes prélèvements dans ton calendrier', () => message('Ajouter à ton agenda ?',

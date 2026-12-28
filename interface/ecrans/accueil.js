@@ -68,6 +68,7 @@ function accueil() {
       h('span', {}, `Résilie ${urgent[0].nom}` + (prochaine(urgent[0]) ? ` avant le ${dateLongue(prochaine(urgent[0]))}` : '') + (urgent.length > 1 ? `, et ${urgent.length - 1} autre${urgent.length > 2 ? 's' : ''}` : '')),
       h('button', { onclick: () => ouvrir('detail', urgent[0].id) }, 'Voir')),
     alertePrix(),
+    inviterBilan(),
     liste.length > 0 && !parGroupe && ciel(),
     liste.length > 0 && h('div', { class: 'choix' }, [['Constellation', false], ['Par groupe', true]]
       .map(([texte, oui]) => h('button', { 'aria-pressed': String(parGroupe === oui), onclick: basculer(oui) }, texte))),

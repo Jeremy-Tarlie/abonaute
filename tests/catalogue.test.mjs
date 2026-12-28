@@ -73,3 +73,10 @@ test('sauvegarde : les nouveaux champs reviennent', () => {
   const lu = charger()(`verifierAbo(${JSON.stringify(a)}, 0)`);
   for (const c of ['tarif', 'utilise', 'amis']) assert.deepEqual(lu[c], a[c]);
 });
+
+test('rappels : le bon bouton sous chaque notification', () => {
+  const r = (app, a) => app(`rappels([${JSON.stringify(a)}]).map(x => x.faire || '')`);
+  assert.deepEqual([...new Set(r(charger(), net))], ['']);
+  assert.deepEqual([...new Set(r(charger(), { ...net, statut: 'resilier' }))], ['fini']);
+  assert.equal(r(charger(), { ...net, essai: '2027-01-05' })[0], 'resilier');
+});

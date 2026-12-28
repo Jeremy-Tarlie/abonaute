@@ -13,6 +13,7 @@ const REGLAGES = {
   saisons: true, // neige et aurores dans le ciel
   objectif: 0, // économies visées par an, 0 = aucun
   question: '', // jour de la dernière question « Tu l'utilises encore ? »
+  bilanVu: 0, // dernière année racontée
   filantes: 0, rares: 0, trophees: {}, // étoiles filantes brisées ; { trophée: jour }
   majAuto: true // installer les nouvelles versions sans demander, quand Android le permet
 };
@@ -185,10 +186,11 @@ function rappels(abos) {
   if (!reglages.rappels) return [];
   const liste = [], fin = plusMois(aujourdhui(), 13);
   abos.filter(a => a.statut !== 'fini' && a.rappel !== false).forEach(a => {
-    const ajouter = (d, titre, texte) => {
+    // faire : action proposée sous la notification, 'fini' (c'est résilié) ou 'resilier' (à résilier)
+    const ajouter = (d, titre, texte, faire) => {
       const envoi = jour(d, -joursDe(a));
       envoi.setHours(reglages.heure);
-      if (envoi > new Date()) liste.push({ id: a.id, quand: envoi.getTime(), titre, texte });
+      if (envoi > new Date()) liste.push({ id: a.id, quand: envoi.getTime(), titre, texte, ...(faire && { faire }) });
     };
     const p = a.prochainPrix, enClair = v => enDevise(prix(v), deviseDe(v));
     let changement = p && reglages.prixRappel;
@@ -197,14 +199,14 @@ function rappels(abos) {
       const combien = reglages.prixRappel ? ` : ${enClair(version)}` : '';
       const nouveau = changement && d >= lire(p.le);
       if (nouveau) changement = false;
-      if (a.statut === 'resilier') return ajouter(d, `Résilie ${a.nom} avant le ${dateLongue(d)}`, reglages.prixRappel ? `Sinon, ${enClair(version)} seront prélevés.` : `Prélèvement prévu le ${dateLongue(d)}.`);
+      if (a.statut === 'resilier') return ajouter(d, `Résilie ${a.nom} avant le ${dateLongue(d)}`, reglages.prixRappel ? `Sinon, ${enClair(version)} seront prélevés.` : `Prélèvement prévu le ${dateLongue(d)}.`, 'fini');
       if (a.essai && +d === +lire(a.essai)) {
         essaiDit = true;
-        return ajouter(d, `Fin de l'essai gratuit : ${a.nom}`, `Premier prélèvement le ${dateLongue(d)}${combien}.`);
+        return ajouter(d, `Fin de l'essai gratuit : ${a.nom}`, `Premier prélèvement le ${dateLongue(d)}${combien}.`, 'resilier');
       }
       ajouter(d, a.nom + combien, `Prélèvement prévu le ${dateLongue(d)}.` + (nouveau ? ` Nouveau prix (avant : ${enClair(a)}).` : ''));
     });
-    if (a.essai && !essaiDit && a.statut !== 'resilier' && lire(a.essai) >= aujourdhui()) ajouter(lire(a.essai), `Fin de l'essai gratuit : ${a.nom}`, `Il se termine le ${dateLongue(lire(a.essai))}.`);
+    if (a.essai && !essaiDit && a.statut !== 'resilier' && lire(a.essai) >= aujourdhui()) ajouter(lire(a.essai), `Fin de l'essai gratuit : ${a.nom}`, `Il se termine le ${dateLongue(lire(a.essai))}.`, 'resilier');
     if (a.engagement && lire(a.engagement) >= aujourdhui()) ajouter(lire(a.engagement), `Fin d'engagement : ${a.nom}`, `Tu pourras partir après le ${dateLongue(lire(a.engagement))}, ou renégocier le prix.`);
   });
   return liste.sort((x, y) => x.quand - y.quand);

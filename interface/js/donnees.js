@@ -42,6 +42,7 @@ function lireReglages(r) {
     taux: t => t && typeof t === 'object' && Object.entries(t).every(([cle, n]) => /^[A-Z]{3}>[A-Z]{3}$/.test(cle) && Number.isFinite(n) && n > 0),
     suivrePrix: ouiNon, saisons: ouiNon, objectif: v => Number.isFinite(v) && v >= 0 && v < 1e7, question: v => v === '' || estDate(v),
     filantes: v => Number.isInteger(v) && v >= 0, rares: v => Number.isInteger(v) && v >= 0,
+    bilanVu: v => Number.isInteger(v) && v >= 0,
     trophees: t => t && typeof t === 'object' && !Array.isArray(t) && Object.values(t).every(estDate),
     majAuto: ouiNon, rappels: ouiNon, jours: parmi(...DELAIS.map(d => d[0])), heure: v => Number.isInteger(v) && v >= 0 && v < 24, prixRappel: ouiNon
   };

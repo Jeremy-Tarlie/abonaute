@@ -1,4 +1,5 @@
 // Application iPhone et iPad : affiche l'interface et programme les rappels.
+import LocalAuthentication
 import UIKit
 import UserNotifications
 import WebKit
@@ -6,7 +7,13 @@ import WebKit
 @main
 final class Application: UIResponder, UIApplicationDelegate, UNUserNotificationCenterDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
-        UNUserNotificationCenter.current().delegate = self
+        let centre = UNUserNotificationCenter.current()
+        centre.delegate = self
+        // Boutons sous les rappels ; l'appli s'ouvre pour noter la réponse
+        let boutons = ["fini": "C'est résilié", "resilier": "Je veux le résilier"]
+        centre.setNotificationCategories(Set(boutons.map { faire, titre in
+            UNNotificationCategory(identifier: faire, actions: [UNNotificationAction(identifier: faire, title: titre, options: [.foreground])], intentIdentifiers: [])
+        }))
         return true
     }
 
@@ -26,8 +33,9 @@ final class Application: UIResponder, UIApplicationDelegate, UNUserNotificationC
     func userNotificationCenter(_ centre: UNUserNotificationCenter, didReceive reponse: UNNotificationResponse,
                                 withCompletionHandler repondre: @escaping () -> Void) {
         let abo = reponse.notification.request.content.userInfo["abo"] as? String
+        let faire = ["fini", "resilier"].contains(reponse.actionIdentifier) ? reponse.actionIdentifier : nil
         DispatchQueue.main.async {
-            if let abo = abo { Ecran.unique.ouvrir(abo) }
+            if let abo = abo { Ecran.unique.ouvrir(abo, faire: faire) }
             repondre()
         }
     }
@@ -47,6 +55,11 @@ final class Fenetre: UIResponder, UIWindowSceneDelegate {
     /// L'autorisation a pu changer dans les réglages de l'iPhone.
     func sceneWillEnterForeground(_ scene: UIScene) {
         Ecran.unique.relirePermission()
+        Ecran.unique.revenir()
+    }
+
+    func sceneDidEnterBackground(_ scene: UIScene) {
+        Ecran.unique.quitter()
     }
 }
 
@@ -63,7 +76,11 @@ final class Ecran: UIViewController, WKNavigationDelegate, WKScriptMessageHandle
     private var web: WKWebView?
     private var chargee = false
     private var clair = false
-    private var aOuvrir: String? // abonnement d'un rappel touché avant la fin du chargement
+    private var aOuvrir: (abo: String, faire: String?)? // rappel touché avant la fin du chargement
+    private var rideau: UIView? // cache l'appli verrouillée
+    private var quittee: Date?
+    private var question = false // l'iPhone demande déjà le visage ou le code
+    private var verrouActif: Bool { UserDefaults.standard.bool(forKey: "verrou") }
 
     override var preferredStatusBarStyle: UIStatusBarStyle { clair ? .darkContent : .lightContent }
 
@@ -71,6 +88,7 @@ final class Ecran: UIViewController, WKNavigationDelegate, WKScriptMessageHandle
         super.viewDidLoad()
         view.backgroundColor = Self.nuit
         bas.backgroundColor = Self.barreNuit
+        if verrouActif { baisserRideau(); deverrouiller() }
         lirePermission { permis in self.afficher(permis: permis) }
     }
 
@@ -78,7 +96,8 @@ final class Ecran: UIViewController, WKNavigationDelegate, WKScriptMessageHandle
         guard let source = Bundle.main.url(forResource: "pont", withExtension: "js"),
               let pont = try? String(contentsOf: source, encoding: .utf8) else { fatalError("pont.js manque") }
         let memoire = UserDefaults.standard.dictionary(forKey: "memoire") as? [String: String] ?? [:]
-        let donnees: [String: Any] = ["memoire": memoire, "permis": permis]
+        let donnees: [String: Any] = ["memoire": memoire, "permis": permis, "verrou": verrouActif,
+                                      "verrouPossible": LAContext().canEvaluatePolicy(.deviceOwnerAuthentication, error: nil)]
         let script = "window.depart = \(json(donnees));\n" + pont
 
         let reglages = WKWebViewConfiguration()
@@ -106,6 +125,7 @@ final class Ecran: UIViewController, WKNavigationDelegate, WKScriptMessageHandle
             bas.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             bas.trailingAnchor.constraint(equalTo: view.trailingAnchor)
         ])
+        if let rideau = rideau { view.bringSubviewToFront(rideau) }
         web.loadFileURL(interface.appendingPathComponent("index.html"), allowingReadAccessTo: interface)
     }
 
@@ -121,16 +141,17 @@ final class Ecran: UIViewController, WKNavigationDelegate, WKScriptMessageHandle
         if chargee { web?.evaluateJavaScript(code, completionHandler: nil) }
     }
 
-    func ouvrir(_ abo: String) {
-        guard chargee else { aOuvrir = abo; return }
+    func ouvrir(_ abo: String, faire: String? = nil) {
+        guard chargee else { aOuvrir = (abo, faire); return }
+        if let faire = faire { dansLaPage("pont.actions.push(\(json(["id": abo, "faire": faire]))); actionsLues()") }
         dansLaPage("pont.ouverture = \(json([abo]))[0]; ouvrirDepuisAndroid()")
     }
 
     func webView(_ web: WKWebView, didFinish navigation: WKNavigation!) {
         chargee = true
-        if let abo = aOuvrir {
+        if let rappel = aOuvrir {
             aOuvrir = nil
-            ouvrir(abo)
+            ouvrir(rappel.abo, faire: rappel.faire)
         }
     }
 
@@ -164,11 +185,20 @@ final class Ecran: UIViewController, WKNavigationDelegate, WKScriptMessageHandle
         case "sauvegarder":
             if textes.count == 2 { sauvegarder(textes[0], textes[1]) }
         case "partager":
-            if let texte = textes.first {
-                let partage = UIActivityViewController(activityItems: [texte], applicationActivities: nil)
-                partage.popoverPresentationController?.sourceView = view // obligatoire sur iPad
-                partage.popoverPresentationController?.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.maxY, width: 0, height: 0)
-                present(partage, animated: true)
+            if let texte = textes.first { partager(texte) }
+        case "partagerFichier":
+            guard textes.count == 2, let octets = Data(base64Encoded: textes[1]) else { return }
+            let fichier = FileManager.default.temporaryDirectory.appendingPathComponent((textes[0] as NSString).lastPathComponent)
+            if (try? octets.write(to: fichier, options: .atomic)) != nil { partager(fichier) }
+        case "reglerVerrou":
+            if textes.first == "oui" {
+                reconnaitre { reconnu in
+                    if reconnu { UserDefaults.standard.set(true, forKey: "verrou") }
+                    self.dansLaPage("pont.verrou = \(reconnu); verrouChange()")
+                }
+            } else {
+                UserDefaults.standard.set(false, forKey: "verrou")
+                dansLaPage("pont.verrou = false")
             }
         case "ouvrirLien":
             if let texte = textes.first, let lien = URL(string: texte), ["http", "https"].contains(lien.scheme) { UIApplication.shared.open(lien) }
@@ -182,6 +212,13 @@ final class Ecran: UIViewController, WKNavigationDelegate, WKScriptMessageHandle
         }
     }
 
+    private func partager(_ quoi: Any) {
+        let partage = UIActivityViewController(activityItems: [quoi], applicationActivities: nil)
+        partage.popoverPresentationController?.sourceView = view // obligatoire sur iPad
+        partage.popoverPresentationController?.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.maxY, width: 0, height: 0)
+        present(partage, animated: true)
+    }
+
     private func sauvegarder(_ nom: String, _ contenu: String) {
         let fichier = FileManager.default.temporaryDirectory.appendingPathComponent((nom as NSString).lastPathComponent)
         do {
@@ -192,6 +229,60 @@ final class Ecran: UIViewController, WKNavigationDelegate, WKScriptMessageHandle
             alerte.addAction(UIAlertAction(title: "OK", style: .default))
             present(alerte, animated: true)
         }
+    }
+
+    // MARK: Verrou
+
+    private func reconnaitre(_ suite: @escaping (Bool) -> Void) {
+        LAContext().evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Pour voir tes abonnements") { reconnu, _ in
+            DispatchQueue.main.async { suite(reconnu) }
+        }
+    }
+
+    /// Cache aussi l'image gardée par iOS dans la liste des applis.
+    func quitter() {
+        guard verrouActif else { return }
+        if rideau == nil { quittee = Date() }
+        baisserRideau()
+    }
+
+    func revenir() {
+        guard rideau != nil else { return }
+        // Pas de question pour un aller-retour rapide
+        if let quittee = quittee, Date().timeIntervalSince(quittee) < 60 { leverRideau() } else { deverrouiller() }
+    }
+
+    @objc private func deverrouiller() {
+        guard !question else { return }
+        // Plus aucun code sur l'iPhone : le verrou ne protégerait rien
+        guard LAContext().canEvaluatePolicy(.deviceOwnerAuthentication, error: nil) else { leverRideau(); return }
+        question = true
+        reconnaitre { reconnu in
+            self.question = false
+            if reconnu { self.leverRideau() } else { self.quittee = nil }
+        }
+    }
+
+    private func leverRideau() {
+        rideau?.removeFromSuperview()
+        rideau = nil
+    }
+
+    private func baisserRideau() {
+        guard rideau == nil else { return }
+        let vue = UIView(frame: view.bounds)
+        vue.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        vue.backgroundColor = Self.nuit
+        let bouton = UIButton(type: .system)
+        bouton.setTitle("Déverrouiller Abonaute", for: .normal)
+        bouton.setTitleColor(.white, for: .normal)
+        bouton.titleLabel?.font = .systemFont(ofSize: 20, weight: .semibold)
+        bouton.addTarget(self, action: #selector(deverrouiller), for: .touchUpInside)
+        bouton.translatesAutoresizingMaskIntoConstraints = false
+        vue.addSubview(bouton)
+        NSLayoutConstraint.activate([bouton.centerXAnchor.constraint(equalTo: vue.centerXAnchor), bouton.centerYAnchor.constraint(equalTo: vue.centerYAnchor)])
+        view.addSubview(vue)
+        rideau = vue
     }
 
     // MARK: Rappels
@@ -220,6 +311,7 @@ final class Ecran: UIViewController, WKNavigationDelegate, WKScriptMessageHandle
             contenu.body = texte
             contenu.sound = .default
             contenu.userInfo = ["abo": abo]
+            if let faire = rappel["faire"] as? String { contenu.categoryIdentifier = faire }
             let attente = max(1, quand / 1000 - Date().timeIntervalSince1970)
             // Identifiant propre au rappel : sinon il remplacerait une notification encore affichée
             centre.add(UNNotificationRequest(identifier: "\(Int(quand))-\(i)-\(abo)", content: contenu,

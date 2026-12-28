@@ -78,6 +78,21 @@ const themeChange = () => {
 };
 nuitSysteme.addEventListener('change', themeChange);
 
+// Boutons touchés sous une notification, sans ouvrir l'appli : [{ id, faire, jour }]
+function actionsLues(rafraichir) {
+  if (!peut('lireActions')) return;
+  let change = false;
+  JSON.parse(Android.lireActions() || '[]').forEach(({ id, faire, jour: le }) => {
+    const abo = abos.find(a => a.id === id);
+    if (!abo || abo.statut === 'fini' || !['fini', 'resilier'].includes(faire)) return;
+    changerStatut(abo, faire);
+    if (faire === 'fini' && estDate(le) && le < abo.fin) abo.fin = le;
+    change = true;
+  });
+  if (change) enregistrer();
+  if (change && rafraichir && !fenetre && !['ajout', 'releve', 'lettre'].includes(vue.nom)) afficher();
+}
+
 const ECRANS = {
   accueil: { onglet: true, contenu: accueil },
   calendrier: { onglet: true, contenu: calendrier },
@@ -87,6 +102,7 @@ const ECRANS = {
   constellation: { contenu: ouvrirCiel },
   detail: { contenu: detail },
   simulateur: { contenu: simulateur },
+  annee: { contenu: annee },
   trophees: { contenu: trophees },
   lettre: { contenu: lettre },
   parti: { contenu: parti },
@@ -96,6 +112,7 @@ const ECRANS = {
   guide: { contenu: guide }
 };
 
+actionsLues();
 appliquerPrixPrevus(abos) && enregistrer();
 appliquerTheme();
 if (!guideVu()) vue = { nom: 'guide', id: 0 };
@@ -115,9 +132,10 @@ document.addEventListener('visibilitychange', () => {
     sauvegarderMaintenant();
     return;
   }
+  if (!['ajout', 'releve'].includes(vue.nom)) actionsLues();
   if (!['ajout', 'releve'].includes(vue.nom) && appliquerPrixPrevus(abos)) enregistrer();
   planifier();
   chercherMiseAJour();
   chercherPrix();
-  if (!['ajout', 'liste', 'guide', 'releve', 'lettre', 'simulateur'].includes(vue.nom)) afficher();
+  if (!['ajout', 'liste', 'guide', 'releve', 'lettre', 'simulateur', 'annee'].includes(vue.nom)) afficher();
 });

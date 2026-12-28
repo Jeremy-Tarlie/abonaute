@@ -3,8 +3,8 @@
 (() => {
   const CLES = ['abos', 'reglages', 'guide', 'nouveautes', 'prix'];
   const dire = (...quoi) => webkit.messageHandlers.pont.postMessage(quoi);
-  const { memoire, permis } = window.depart;
-  window.pont = { permis, ouverture: null }; // tenu à jour par Application.swift
+  const { memoire, permis, verrou, verrouPossible } = window.depart;
+  window.pont = { permis, ouverture: null, actions: [], verrou }; // tenu à jour par Application.swift
 
   // iOS peut effacer le stockage d'une page : l'appli en garde une copie, rendue ici
   for (const cle of CLES) if (localStorage.getItem(cle) === null && memoire[cle]) localStorage.setItem(cle, memoire[cle]);
@@ -18,6 +18,11 @@
     reglerNotifications: () => dire('reglerNotifications'),
     lireOuverture: () => { const id = pont.ouverture; pont.ouverture = null; return id; },
     sauvegarder: (nom, contenu) => dire('sauvegarder', nom, contenu),
+    lireActions: () => { const a = pont.actions; pont.actions = []; return JSON.stringify(a); },
+    verrouPossible: () => verrouPossible,
+    verrouActif: () => pont.verrou,
+    reglerVerrou: oui => dire('reglerVerrou', oui ? 'oui' : 'non'),
+    partagerFichier: (nom, type, contenu) => dire('partagerFichier', nom, contenu),
     partager: texte => dire('partager', texte),
     ouvrirLien: lien => dire('ouvrirLien', lien),
     apparence: clair => dire('apparence', clair ? 'clair' : 'sombre')

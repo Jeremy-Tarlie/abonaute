@@ -104,10 +104,14 @@ function parametres() {
           h('p', { class: 'doux', id: 'etat-dossier' }, etatDossier()),
           h('button', { class: 'gros', onclick: () => Android.choisirDossier() }, dossier ? 'Changer de dossier' : 'Activer la sauvegarde automatique'),
           dossier && h('button', { class: 'gros', onclick: () => { Android.oublierDossier(); afficher(); } }, 'Arrêter la sauvegarde automatique')],
+        peut('verrouPossible') && (Android.verrouPossible()
+          ? bascule("Demander l'empreinte ou le code", Android.verrouActif(), Android.reglerVerrou)
+          : h('p', { class: 'doux' }, "Pour verrouiller l'appli, mets d'abord un code ou une empreinte sur ton téléphone.")),
+        abos.length > 0 && h('button', { class: 'gros', onclick: envoyerSauvegarde }, 'Passer sur un autre téléphone'),
         h('button', { class: 'gros', onclick: sauvegarder }, 'Sauvegarder dans un fichier'),
         h('button', { class: 'gros', onclick: choisirSauvegarde }, 'Restaurer une sauvegarde'),
         h('button', { class: 'gros', onclick: () => message('Réinitialiser ?', "Les paramètres reviendront à leur valeur d'origine. Tes abonnements, ta monnaie et tes taux de change sont gardés.", 'Réinitialiser', () => {
-          reglages = Object.assign({}, REGLAGES, { devise: reglages.devise, taux: reglages.taux, objectif: reglages.objectif, trophees: reglages.trophees, filantes: reglages.filantes, rares: reglages.rares }); // sans eux, les prix changeraient de sens
+          reglages = Object.assign({}, REGLAGES, { devise: reglages.devise, taux: reglages.taux, objectif: reglages.objectif, trophees: reglages.trophees, filantes: reglages.filantes, rares: reglages.rares, bilanVu: reglages.bilanVu }); // sans eux, les prix changeraient de sens
           enregistrerReglages();
           afficher();
         }) }, 'Réinitialiser les paramètres'),
@@ -124,6 +128,9 @@ function parametres() {
         h('button', { class: 'gros', onclick: () => ouvrir('guide', 0) }, 'Revoir le guide')]))
   ];
 }
+
+// Appelée par l'appli native si le verrouillage est refusé ou accepté
+const verrouChange = () => { if (vue.nom === 'parametres' && !fenetre) afficher(); };
 
 // Une rubrique repliée : icône, titre et réglage actuel (resume est une fonction : il suit les changements). Celles qu'on ouvre le restent.
 const rubriquesOuvertes = new Set();
