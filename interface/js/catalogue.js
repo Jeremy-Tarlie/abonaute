@@ -80,7 +80,7 @@ const economies = abos => abos.filter(a => a.statut === 'fini' && a.fin && a.fin
 // abo.amis : [{ nom, depuis }] ; chacun doit une part de chaque prélèvement après le jour « depuis »
 const dette = (abo, ami) => prelevements(abo, jour(lire(ami.depuis), 1), aujourdhui()).reduce((s, p) => s + p.prix, 0);
 function dettes(abos) {
-  const par = {};
+  const par = Object.create(null); // sans contenu caché : un ami peut s'appeler « constructor »
   abos.forEach(abo => (abo.amis || []).forEach(ami => {
     const du = dette(abo, ami);
     if (du > .004) (par[ami.nom] = par[ami.nom] || { nom: ami.nom, total: 0, abos: [] }).total += du, par[ami.nom].abos.push(abo);

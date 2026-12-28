@@ -18,7 +18,9 @@ import android.view.View;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
+import android.webkit.WebViewClient;
 import android.widget.Toast;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -54,6 +56,15 @@ public class MainActivity extends Activity {
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true); // pour localStorage
         web.getSettings().setBlockNetworkLoads(true);
+        // La page ne lit que ses propres fichiers (assets/), et ne peut pas en ouvrir une autre
+        web.getSettings().setAllowFileAccess(false);
+        web.getSettings().setAllowContentAccess(false);
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView vue, WebResourceRequest demande) {
+                return !demande.getUrl().toString().startsWith("file:///android_asset/");
+            }
+        });
         web.setWebChromeClient(new WebChromeClient());
         web.addJavascriptInterface(new Pont(), "Android");
         web.loadUrl("file:///android_asset/index.html");
@@ -149,11 +160,11 @@ public class MainActivity extends Activity {
         });
     }
 
-    /** Android peut fermer l'appli pendant le choix du fichier : on garde le contenu. */
+    /** Android peut fermer l'appli pendant le choix du fichier : on garde le contenu, sauf s'il est trop gros (Android fermerait l'appli). */
     @Override
     protected void onSaveInstanceState(Bundle state) {
         super.onSaveInstanceState(state);
-        state.putString("aEcrire", aEcrire);
+        if (aEcrire != null && aEcrire.length() < 100000) state.putString("aEcrire", aEcrire);
     }
 
     @Override
@@ -164,9 +175,13 @@ public class MainActivity extends Activity {
             if (demande == Verrou.ACTIVER) dansLaPage("verrouChange()");
             return;
         }
-        if (resultat != RESULT_OK || retour == null || retour.getData() == null) return;
+        if (resultat != RESULT_OK || retour == null || retour.getData() == null) {
+            if (demande == ECRIRE) aEcrire = null; // enregistrement annulé
+            return;
+        }
         try {
-            if (demande == ECRIRE && aEcrire != null) {
+            if (demande == ECRIRE) {
+                if (aEcrire == null) throw new IOException("Contenu perdu");
                 try (OutputStream sortie = getContentResolver().openOutputStream(retour.getData())) {
                     if (sortie == null) throw new IOException("Fichier inaccessible");
                     sortie.write(aEcrire.getBytes("UTF-8"));

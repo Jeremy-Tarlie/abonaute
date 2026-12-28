@@ -33,7 +33,7 @@ function montrerPrix(x) {
   const repondre = accepter => () => { repondrePrix(x, accepter); enregistrer(); popup.close(); afficher(); };
   const popup = dialogue('petite', 'Prix changé', h('h2', {}, x.apres > x.avant ? 'Le prix augmente' : 'Le prix baisse'),
     h('p', { class: 'doux' }, `${phrasePrix(x)} par ${{ 'Par an': 'an' }[abo.rythme] || 'mois'}. `
-      + (change ? `Dans l'appli, tu paies ${enDevise(paye, 'EUR')}. Vérifie sur ton compte ${CONNUS[x.abo.tarif.cle.split('/')[0]][0]} : tu gardes parfois ton ancien prix quelque temps.` : "C'est déjà le prix que tu as noté.")),
+      + (change ? `Dans l'appli, tu paies ${enDevise(paye, 'EUR')}. Vérifie sur ton compte ${(CONNUS[x.abo.tarif.cle.split('/')[0]] || [abo.nom])[0]} : tu gardes parfois ton ancien prix quelque temps.` : "C'est déjà le prix que tu as noté.")),
     h('div', { class: 'bas' }, change ? [
       h('button', { class: 'gros accent', onclick: repondre(true) }, `Mettre ${enDevise(x.apres, 'EUR')}`),
       h('button', { class: 'gros', onclick: repondre(false) }, `Je paie toujours ${enDevise(paye, 'EUR')}`),

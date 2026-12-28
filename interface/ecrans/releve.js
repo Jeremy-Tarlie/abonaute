@@ -28,7 +28,7 @@ const majuscules = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '
 
 // « PAIEMENT PAR CARTE X1234 SALLE DU PARC 24/12 » → { nom: 'Salle Du Parc', icone: 'autre', connu: false }
 function reconnaitre(libelle) {
-  const brut = majuscules(libelle);
+  const brut = majuscules(String(libelle).slice(0, 300)); // un fichier abîmé peut avoir des libellés sans fin
   const service = SERVICES.find(s => s[0].test(brut));
   if (service) return { nom: service[1], icone: service[2], connu: true };
   let s = brut.replace(/\b\d{1,2}[/.-]\d{1,2}([/.-]\d{2,4})?\b/g, ' ').replace(/\b\d{1,2}[H:]\d{2}\b/g, ' ');
@@ -69,6 +69,7 @@ function decouperCsv(texte, sep, guillemets) {
 
 // '-1 234,56 €', '1,234.56', '(13.49)' ou '13,49-' → nombre ; sinon null
 function lireMontant(cellule) {
+  if (cellule.length > 40) return null;
   let s = cellule.replace(/[\s'’€$£]/g, '').replace(/^(EUR|USD|GBP|CHF|CAD)|(EUR|USD|GBP|CHF|CAD)$/i, '').replace(/[−–]/g, '-');
   const negatif = /^-|-$|^\(.*\)$/.test(s);
   s = s.replace(/^[-+(]+|[-+)]+$/g, '');
@@ -91,7 +92,7 @@ function morceauxDate(cellule) {
 function versDate(m, moisDabord) {
   const mois = m.mois || (moisDabord ? m.a : m.b), j = m.jour || (moisDabord ? m.b : m.a);
   const d = new Date(m.an, mois - 1, j);
-  return d.getMonth() === mois - 1 && d.getDate() === j ? d : null;
+  return d.getMonth() === mois - 1 && d.getDate() === j && estDate(iso(d)) ? d : null;
 }
 
 // Choisit le séparateur qui donne le plus de lignes avec une date et un montant, puis cherche les colonnes
@@ -107,7 +108,7 @@ function lireTableau(texte) {
   const premiere = meilleur.lignes.findIndex(estDonnee);
   const lignes = meilleur.lignes.slice(premiere).filter(estDonnee);
   const titre = meilleur.lignes.slice(0, premiere).reverse().find(l => l.filter(Boolean).length > 2 && !l.some(c => morceauxDate(c) || lireMontant(c) !== null));
-  const largeur = Math.max(...lignes.map(l => l.length));
+  const largeur = lignes.reduce((n, l) => Math.max(n, l.length), 0);
   const colonnes = Array.from({ length: largeur }, (_, i) => {
     const pleines = lignes.map(l => l[i] || '').filter(Boolean);
     const part = test => pleines.length ? pleines.filter(test).length / pleines.length : 0;
@@ -221,7 +222,7 @@ function suite(paiements, qui) {
 // Abonnements encore actifs à la fin du relevé
 function detecter(depenses) {
   if (!depenses.length) return [];
-  const fin = Math.max(...depenses.map(o => +o.d));
+  const fin = depenses.reduce((n, o) => Math.max(n, +o.d), 0);
   const parNom = new Map();
   [...depenses].sort((a, b) => a.d - b.d).forEach(o => {
     const qui = reconnaitre(o.libelle), cle = qui.nom.toLowerCase().split(' ').slice(0, 2).join(' ');

@@ -22,7 +22,9 @@ const SVG = {
   calendrier: '<rect x="3.500" y="5" width="17" height="15.500" rx="3"/><path d="M3.500 10h17M8 2.800v4M16 2.800v4"/>',
   analyse: '<path d="M5 20v-8M12 20V4M19 20v-5"/>'
 };
-const icone = abo => ICONES[abo.icone] ? abo.icone : 'autre';
+// Seulement nos propres noms : « constructor » existe dans tout objet JavaScript et ferait planter l'affichage
+const possede = (objet, cle) => Object.prototype.hasOwnProperty.call(objet, cle);
+const icone = abo => possede(ICONES, abo.icone) ? abo.icone : 'autre';
 const estCouleur = c => /^#[0-9a-f]{6}$/.test(c);
 const couleur = abo => estCouleur(abo.couleur) ? abo.couleur : ICONES[icone(abo)][1];
 // Éclaircit les couleurs trop sombres pour le ciel

@@ -129,6 +129,8 @@ function ajout(abo) {
     if (!estPrix(texte)) { erreur.textContent = 'Écris un prix, par exemple 8,99.'; champPrix.focus(); return; }
     if (!nom) { erreur.textContent = "Écris le nom de l'abonnement."; champNom.focus(); return; }
     const jourMeme = iso(aujourdhui()), date = champDate.value || dateParDefaut, depuis = champDepuis.value;
+    const fausse = [champDate, champDepuis, champFin, champFuturLe, champEssai, champEngagement].find(c => (c.value && !estDate(c.value)) || (c.validity && c.validity.badInput));
+    if (fausse) return refuser("Cette date n'est pas possible : vérifie l'année.", fausse);
     if (depuis > jourMeme) { erreur.textContent = '« Abonné depuis » ne peut pas être dans le futur.'; champDepuis.focus(); return; }
     if (fini && champFin.value > jourMeme) { erreur.textContent = 'La date de résiliation ne peut pas être dans le futur.'; champFin.focus(); return; }
     if (champPartage.value && !(Number(champPartage.value) >= 1 && Number(champPartage.value) <= 20)) return refuser('Le partage va de 1 à 20 personnes.', champPartage);

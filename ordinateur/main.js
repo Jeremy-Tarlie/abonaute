@@ -34,6 +34,7 @@ function demarrer() {
   session.defaultSession.setPermissionRequestHandler((_, __, repondre) => repondre(false));
 
   try { rappels = JSON.parse(fs.readFileSync(fichierRappels(), 'utf8')); } catch (e) { /* premier lancement */ }
+  if (!Array.isArray(rappels)) rappels = []; // fichier abîmé
   traiter();
   setInterval(traiter, 30000); // et non une longue minuterie, que la mise en veille décalerait
 
@@ -52,7 +53,7 @@ function demarrer() {
     if (/^https?:/.test(url)) shell.openExternal(url);
     return { action: 'deny' };
   });
-  fenetre.webContents.on('will-navigate', e => e.preventDefault());
+  fenetre.webContents.on('will-navigate', e => { if (e.url !== fenetre.webContents.getURL()) e.preventDefault(); }); // recharger la page reste permis (changement de langue)
   fenetre.loadFile(PAGE);
   montrerIcone();
 }

@@ -30,3 +30,23 @@ test("tenue d'évènement : prêtée pendant, gardée si tout est trouvé", () =
 test('chaque évènement a son dessin et sa tenue', () => {
   assert.equal(charger()('EVENEMENTS.every(e => MOTIFS[e.cle](0) && TENUE_DESSINS[e.cle])'), true);
 });
+
+test('fichier abîmé ou piégé : refusé ou rendu inoffensif', () => {
+  const app = charger(), abo = { nom: 'Test', prix: '10', rythme: 'Par mois', date: '2026-01-05' };
+  const lit = plus => app(`verifierAbo(${JSON.stringify({ ...abo, ...plus })}, 0)`);
+  for (const date of ['0026-01-05', '9999-01-05', '2026-02-31', '2026-13-01']) { assert.equal(app(`estDate('${date}')`), false, date); }
+  assert.throws(() => lit({ date: '2026-13-01' }));
+  assert.equal(lit({ date: '0026-01-05' }).date, '', 'ancienne sauvegarde : récupérée, sans sa date');
+  assert.throws(() => lit({ prix: '9'.repeat(400) }));
+  assert.equal(lit({ lien: 'javascript:alert(1)' }).lien, undefined);
+  for (const nom of ['constructor', '__proto__']) assert.equal(app(`dettes([{ ...${JSON.stringify(abo)}, id: 'x', debut: '2026-01-05', partage: 2, amis: [{ nom: '${nom}', depuis: '2026-01-05' }] }]).length`), 1);
+});
+
+test('prochain prélèvement : même résultat en partant du début', () => {
+  const app = charger();
+  for (const rythme of app('RYTHMES.map(r => r[0])')) for (const date of ['2020-01-31', '2026-12-27', '2026-12-28', '2027-06-15', '1999-02-28']) for (const plus of [{}, { essai: '2027-03-30' }, { pauses: [{ du: '2026-12-01', au: '2027-05-02' }] }]) {
+    const abo = JSON.stringify({ prix: '5', rythme, date, ...plus });
+    const naif = app(`(() => { const a = ${abo}, m = a.essai ? lire(a.essai) : aujourdhui(); let k = 0; while (echeance(a, k) < m || suspendu(a, echeance(a, k))) k++; return iso(echeance(a, k)); })()`);
+    assert.equal(app(`iso(prochaine(${abo}))`), naif, abo);
+  }
+});

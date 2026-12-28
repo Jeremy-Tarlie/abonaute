@@ -9,7 +9,8 @@ const rappelsPossibles = peut('planifier');
 const CLE = 'abos';
 const RYTHMES = [['Par semaine', 'Semaine'], ['Toutes les 4 semaines', '4 sem.'], ['Par mois', 'Mois'], ['Tous les 3 mois', '3 mois'], ['Tous les 6 mois', '6 mois'], ['Par an', 'Année'], ['Tous les 2 ans', '2 ans']];
 // Déclarée avant la lecture des réglages, plus bas : elle sert dès le démarrage
-const estDate = d => typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d) && !isNaN(lire(d));
+// Une vraie date, entre 1950 et 2149 : une année mal tapée (« 0026 ») ferait calculer des siècles de prélèvements
+const estDate = d => typeof d === 'string' && /^(19[5-9]|20\d|21[0-4])\d-\d\d-\d\d$/.test(d) && !isNaN(lire(d)) && iso(lire(d)) === d;
 // Délais de rappel, en jours
 const DELAIS = [[0, 'Le jour même'], [1, 'La veille'], [2, '2 jours avant'], [7, '1 semaine avant'], [14, '2 semaines avant'], [30, '1 mois avant'], [60, '2 mois avant'], [90, '3 mois avant']];
 const DEVISES = [['EUR', 'Euro (€)'], ['CHF', 'Franc suisse (CHF)'], ['CAD', 'Dollar canadien ($)'], ['USD', 'Dollar américain ($)'], ['GBP', 'Livre sterling (£)'], ['MAD', 'Dirham marocain'], ['DZD', 'Dinar algérien'], ['TND', 'Dinar tunisien'], ['XOF', 'Franc CFA (Ouest)'], ['XAF', 'Franc CFA (Centre)']];
@@ -28,6 +29,11 @@ const ACCENTS = {
 
 let abos = [];
 try { abos = JSON.parse(localStorage.getItem(CLE)) || []; } catch (e) {}
+// Données abîmées : on garde ce qui est lisible plutôt que de ne plus s'ouvrir
+abos = Array.isArray(abos) ? abos.filter(a => a && typeof a === 'object' && typeof a.nom === 'string') : [];
+// Date impossible acceptée par les anciennes versions (« 0026-01-05 ») : elle est à redonner, le reste est gardé
+const dateFausse = d => typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d) && !isNaN(lire(d)) && !estDate(d);
+abos.forEach(a => ['date', 'depuis', 'debut', 'fin', 'essai', 'engagement'].forEach(cle => { if (dateFausse(a[cle])) a[cle] = ''; }));
 try { reglages = lireReglages(JSON.parse(localStorage.getItem('reglages'))); } catch (e) {}
 choisirLangue(reglages.langue);
 
@@ -45,7 +51,7 @@ function lireReglages(r) {
     taux: t => t && typeof t === 'object' && Object.entries(t).every(([cle, n]) => /^[A-Z]{3}>[A-Z]{3}$/.test(cle) && Number.isFinite(n) && n > 0),
     suivrePrix: ouiNon, saisons: ouiNon, fetes: ouiNon, chasses: c => c && typeof c === 'object' && !Array.isArray(c) && Object.values(c).every(L => Array.isArray(L) && L.every(x => typeof x === 'string')), compagnon: ouiNon, placeAbonaute: v => v === null || (!!v && Number.isFinite(v.x) && Number.isFinite(v.y)), conseils: ouiNon, resume: ouiNon,
     prenom: v => typeof v === 'string' && v.length <= 15, tenue: v => typeof v === 'string' && /^[a-z]{0,12}$/.test(v), langue: parmi('auto', 'fr', 'en'),
-    budgets: t => t && typeof t === 'object' && !Array.isArray(t) && Object.entries(t).every(([g, n]) => GROUPES[g] && Number.isFinite(n) && n > 0 && n < 1e7),
+    budgets: t => t && typeof t === 'object' && !Array.isArray(t) && Object.entries(t).every(([g, n]) => Object.keys(GROUPES).includes(g) && Number.isFinite(n) && n > 0 && n < 1e7),
     famille: t => Array.isArray(t) && t.length <= 9 && t.every(n => typeof n === 'string' && n.trim() && n.length <= 30),
     defi: t => t && typeof t === 'object' && !Array.isArray(t) && (!t.mois || (/^\d{4}-\d\d$/.test(t.mois) && typeof t.id === 'string' && ['', 'accepte', 'passe'].includes(t.etat))),
     voulus: t => Array.isArray(t) && t.length <= 50 && t.every(c => typeof c === 'string' && /^[a-z]+\d+$/.test(c)), objectif: v => Number.isFinite(v) && v >= 0 && v < 1e7, question: v => v === '' || estDate(v),
@@ -137,11 +143,11 @@ function lireLien(texte) {
     return /^https?:$/.test(lien.protocol) && lien.hostname.includes('.') ? lien.href : '';
   } catch (e) { return ''; }
 }
-const estPrix = s => /^\d+(\.\d{1,2})?$/.test(s);
+const estPrix = s => /^\d{1,10}(\.\d{1,2})?$/.test(s);
 
 // Vérifie un abonnement venu d'un fichier ; refuse le fichier s'il est abîmé
 function verifierAbo(a, i) {
-  const date = a.date || '';
+  const date = dateFausse(a.date) ? '' : a.date || '';
   const estRythme = r => RYTHMES.some(x => x[0] === r);
   const estPartage = n => Number.isInteger(n) && n > 1 && n <= 20;
   const estDevise = d => DEVISES.some(x => x[0] === d);

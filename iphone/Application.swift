@@ -201,6 +201,7 @@ final class Ecran: UIViewController, WKNavigationDelegate, WKScriptMessageHandle
             if let texte = textes.first { partager(texte) }
         case "partagerFichier":
             guard textes.count == 2, let octets = Data(base64Encoded: textes[1]) else { return }
+            viderTemporaire()
             let fichier = FileManager.default.temporaryDirectory.appendingPathComponent((textes[0] as NSString).lastPathComponent)
             if (try? octets.write(to: fichier, options: .atomic)) != nil { partager(fichier) }
         case "reglerVerrou":
@@ -232,7 +233,15 @@ final class Ecran: UIViewController, WKNavigationDelegate, WKScriptMessageHandle
         present(partage, animated: true)
     }
 
+    /// Une sauvegarde déjà envoyée ne doit pas rester dans les fichiers temporaires.
+    private func viderTemporaire() {
+        let dossier = FileManager.default.temporaryDirectory
+        for fichier in (try? FileManager.default.contentsOfDirectory(at: dossier, includingPropertiesForKeys: nil)) ?? []
+        where ["json", "png", "ics"].contains(fichier.pathExtension) { try? FileManager.default.removeItem(at: fichier) }
+    }
+
     private func sauvegarder(_ nom: String, _ contenu: String) {
+        viderTemporaire()
         let fichier = FileManager.default.temporaryDirectory.appendingPathComponent((nom as NSString).lastPathComponent)
         do {
             try contenu.write(to: fichier, atomically: true, encoding: .utf8)
@@ -286,6 +295,8 @@ final class Ecran: UIViewController, WKNavigationDelegate, WKScriptMessageHandle
         let vue = UIView(frame: view.bounds)
         vue.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         vue.backgroundColor = Self.nuit
+        vue.accessibilityViewIsModal = true // VoiceOver ne lit pas la page cachée
+        view.endEditing(true)
         let bouton = UIButton(type: .system)
         bouton.setTitle(dit("Déverrouiller Abonaute", "Unlock Abonaute"), for: .normal)
         bouton.setTitleColor(.white, for: .normal)

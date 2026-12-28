@@ -114,11 +114,19 @@ final class Verrou {
         r.addView(bouton, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         ecran.addContentView(r, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         rideau = r;
+        montrerPage(false);
     }
 
     private void lever() {
         if (rideau == null) return;
         ((ViewGroup) rideau.getParent()).removeView(rideau);
         rideau = null;
+        montrerPage(true);
+    }
+
+    /** Un lecteur d'écran ou un clavier branché pourrait sinon atteindre la page derrière le rideau. */
+    private void montrerPage(boolean oui) {
+        View page = ((ViewGroup) ecran.findViewById(android.R.id.content)).getChildAt(0);
+        if (page != null && page != rideau) page.setVisibility(oui ? View.VISIBLE : View.INVISIBLE);
     }
 }

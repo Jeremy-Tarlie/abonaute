@@ -87,7 +87,9 @@ const enPause = abo => (abo.pauses || []).find(p => lire(p.du) <= aujourdhui() &
 function prochaine(abo) {
   if (!abo.date) return null;
   const min = abo.essai && lire(abo.essai) > aujourdhui() ? lire(abo.essai) : aujourdhui();
-  let k = 0;
+  // On part juste avant, sans repasser par toutes les échéances depuis le début
+  const depart = lire(abo.date), pas = EN_JOURS[abo.rythme];
+  let k = Math.max(0, (pas ? Math.floor((min - depart) / 864e5 / pas) : Math.floor(((min.getFullYear() - depart.getFullYear()) * 12 + min.getMonth() - depart.getMonth()) / (EN_MOIS[abo.rythme] || 1))) - 1) || 0;
   while (echeance(abo, k) < min || suspendu(abo, echeance(abo, k))) k++;
   return echeance(abo, k);
 }
