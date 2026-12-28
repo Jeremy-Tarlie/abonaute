@@ -28,7 +28,7 @@ const ETAPES = [
     visuel: () => h('div', { class: 'cieux exemples' }, petitCiel(1), petitCiel(5), petitCiel(20)) },
   { titre: 'Touche le + pour ajouter', texte: "Le bouton rond est en haut à droite de l'accueil. C'est lui qui ajoute un abonnement.",
     visuel: () => h('div', { class: 'faux-ecran' }, h('b', {}, 'Abonaute'), h('p', { class: 'total' }, enDevise(0)), h('p', { class: 'sous-total' }, 'par mois, 0 abonnement'),
-      svg(350, 330, '<circle class="jaune" cx="302" cy="48" r="26"/><path class="signe" d="M302 40V56M294 48H310"/><circle class="fleche" cx="302" cy="48" r="38"/><path class="fleche" d="M226 214Q290 184 302 100M288 114L302 97L315 113"/>' + abonaute('translate(92 160) scale(1.7)', 'M38 56L25 62M62 54L78 41'))) },
+      svg(350, 330, '<circle class="jaune" cx="302" cy="48" r="26"/><path class="signe" d="M302 40V56M294 48H310"/><circle class="fleche" cx="302" cy="48" r="38"/><path class="fleche" d="M226 214Q290 184 302 100M288 114L302 97L315 113"/>' + abonaute('translate(92 160) scale(1.7)', SALUE, { premier: 'saut' }))) },
   { titre: 'Remplis la fiche', texte: "Le prix, le rythme et le nom suffisent. Le jour est déjà réglé sur aujourd'hui : change-le si tu es prélevé un autre jour.",
     visuel: () => h('div', { class: 'etapes' },
       etape(1, case_('Prix', enDevise(24.99))),
@@ -44,14 +44,14 @@ const ETAPES = [
     visuel: () => h('ul', { class: 'infos onglets' }, [['maison', 'Accueil', 'Ton ciel et ton total par mois'], ['calendrier', 'Calendrier', 'Les jours où tu es prélevé'], ['analyse', 'Analyse', "Ce que tu as payé, par mois ou par année"], ['reglages', 'Paramètres', rappelsPossibles ? 'Thème, rappels, sauvegarde' : 'Thème, monnaie, sauvegarde']]
       .map(([d, a, b]) => h('li', {}, h('i', {}, dessin(d, 25)), h('span', {}, h('b', {}, a), h('small', {}, b))))) },
   { titre: 'Sois prévenu à temps', texte: () => `Abonaute te prévient ${avant()}${/avant$/.test(avant()) ? '' : ' de'} chaque prélèvement. Ton appareil peut te demander ton accord. Tu pourras tout changer dans Paramètres.`,
-    visuel: () => [svg(350, 210, poussiere(24, 350, 210, [[90, 0, 260, 210]]) + abonaute('translate(75 0) scale(2)', SALUE)),
+    visuel: () => [svg(350, 210, poussiere(24, 350, 210, [[90, 0, 260, 210]]) + abonaute('translate(75 0) scale(2)', SALUE, { premier: 'dodo' })),
       h('div', { class: 'notification' }, h('small', {}, `Abonaute, à ${reglages.heure} h`), h('b', {}, `Basic-Fit : ${enDevise(24.99)}`), 'Prélèvement prévu le 8 janvier.')] }
 ].slice(0, rappelsPossibles ? undefined : -1); // la dernière étape active les rappels
 
 function guide() {
   const k = vue.id, n = ETAPES.length;
   if (k === 0) return [
-    h('div', { class: 'scene' }, svg(390, 390, poussiere(70, 390, 390) + '<path class="trait" stroke-width="2.5" d="M60 150L130 92L214 120L300 70"/>' + astreSvg(60, 150, 7, '#5fd0dc') + astreSvg(130, 92, 9, '#f07ab0') + astreSvg(214, 120, 7, '#ff9f45') + etoile(300, 70, 26) + abonaute('translate(65 128) scale(2.6)', 'M38 56L24 50M62 54L77 40'))),
+    h('div', { class: 'scene' }, svg(390, 390, poussiere(70, 390, 390) + '<path class="trait" stroke-width="2.5" d="M60 150L130 92L214 120L300 70"/>' + astreSvg(60, 150, 7, '#5fd0dc') + astreSvg(130, 92, 9, '#f07ab0') + astreSvg(214, 120, 7, '#ff9f45') + etoile(300, 70, 26) + abonaute('translate(65 128) scale(2.6)', OUVERT, { premier: 'coucou' }))),
     h('div', { class: 'vide' }, h('h1', {}, 'Bienvenue dans Abonaute'),
       h('p', {}, 'Vois tout ce que tu paies chaque mois' + (rappelsPossibles ? ', et sois prévenu avant chaque prélèvement.' : ', et quand tu seras prélevé.')),
       h('p', { class: 'petit' }, 'Tes abonnements restent sur cet appareil.')),
@@ -59,7 +59,7 @@ function guide() {
       h('button', { class: 'gros accent', onclick: () => ouvrir('guide', 1) }, `Découvrir en ${n} étapes`),
       h('button', { class: 'gros discret neutre', onclick: () => finirGuide() }, 'Passer le guide'))];
   if (k > n) return [
-    h('div', { class: 'scene' }, svg(390, 400, poussiere(70, 390, 400) + '<path class="filante" d="M236 252Q290 216 300 152"/>' + etoile(302, 94, 44) + abonaute('rotate(-8 130 270) translate(30 130) scale(2.5)'))),
+    h('div', { class: 'scene' }, svg(390, 400, poussiere(70, 390, 400) + '<path class="filante" d="M221 224Q282 204 300 152"/>' + etoile(302, 94, 44) + abonaute('rotate(-8 130 270) translate(30 130) scale(2.5)', OUVERT, { tient: true }))),
     h('div', { class: 'vide' }, h('h1', {}, abos.length ? 'Ton ciel est prêt' : "À toi d'allumer le ciel"),
       h('p', {}, abos.length ? 'Tes abonnements sont déjà là, chacun avec son étoile.' : "Ajoute ton premier abonnement : il allumera l'Étoile polaire."),
       h('p', { class: 'petit' }, 'Pour relire ce guide : Paramètres, puis Aide.')),

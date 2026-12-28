@@ -34,6 +34,7 @@ function afficher(mouvement) {
   $('onglets').hidden = !e.onglet;
   $('onglets').replaceChildren(...[['accueil', 'Accueil', 'maison'], ['calendrier', 'Calendrier', 'calendrier'], ['analyse', 'Analyse', 'analyse'], ['parametres', 'Paramètres', 'reglages']]
     .map(([nom, texte, d]) => h('button', { 'aria-current': onglet === nom && 'page', onclick: () => ouvrir(nom) }, dessin(d), texte)));
+  animerAbonautes($('ecran'));
   proposerMiseAJour();
 }
 // Appelée par le bouton Retour d'Android. Renvoie false quand il faut quitter.

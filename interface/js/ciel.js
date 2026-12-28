@@ -1,4 +1,4 @@
-// Constellations, étoiles et petit abonaute. Tout est dessiné en SVG.
+// Constellations et étoiles. Tout est dessiné en SVG.
 // Positions et tracés réels : d3-celestial (licence BSD, copyright Olaf Frohn), voir LICENCES.txt.
 // nombre d'étoiles: [nom, positions sur 1000 (de la plus brillante à la moins brillante), traits]
 const CONSTELLATIONS = {
@@ -140,6 +140,3 @@ function pointilles(n, l, h, mx, my) {
   const f = figure(n, l, h, mx, my);
   return `<g opacity=".75">${f.traits.map(t => `<path class="trait" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round" d="M${t.map(i => f.points[i].map(chiffre).join(' ')).join('L')}"/>`).join('')}${f.points.map(([x, y]) => cercle(x, y, 4, 'class="creuse"')).join('')}</g>`;
 }
-
-const SALUE = 'M38 56L25 62M62 54L77 42';
-const abonaute = (place, bras = 'M38 56L24 50M62 54L77 42') => `<g transform="${place}"><g class="flotte"><path d="${bras}M43 70L39 82M57 70L61 82" stroke="#ffffff" stroke-width="10" stroke-linecap="round" fill="none"/><rect x="35" y="48" width="30" height="28" rx="10" fill="#ffffff"/><path d="M56 48h1a8 8 0 0 1 8 10v8a10 10 0 0 1-10 10h-4c5-6 6-18 5-28z" fill="#d3deee"/><rect x="42" y="59" width="14" height="9" rx="3" fill="#ff7a59"/><circle cx="50" cy="35" r="18" fill="#ffffff"/><rect x="36" y="25" width="28" height="20" rx="10" fill="#16224d"/><circle cx="45" cy="35" r="2" fill="#ffffff"/><circle cx="55" cy="35" r="2" fill="#ffffff"/><path d="M47 39q3 3 6 0" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/></g></g>`;

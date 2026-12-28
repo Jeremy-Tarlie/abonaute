@@ -285,7 +285,7 @@ nav button[aria-current=page] { color: var(--lien); }
 /* 48 px pour le doigt, mais le texte est centré sur la barre (5 px) */
 .progression button { min-width: 76px; height: 48px; margin-bottom: -21.5px; color: var(--doux); font-size: 15px; font-weight: 600; }
 .guide .visuel { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 14px 0; }
-.guide .visuel > svg { max-height: 48vh; }
+.guide .visuel > svg { max-height: 48vh; overflow: visible; }
 .guide h1 { font-size: 26px; line-height: 32px; }
 .explication { margin-top: 10px; line-height: 1.5; color: var(--doux); }
 .guide > .tiers { margin-top: 22px; }
@@ -365,6 +365,7 @@ nav button[aria-current=page] { color: var(--lien); }
   @keyframes tracer { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
   @keyframes scintiller { 50% { transform: scale(1.16) rotate(8deg); } }
   @keyframes flotter { 50% { transform: translateY(-3px); } }
+  @keyframes cligner { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
   @keyframes filer { from { stroke-dashoffset: 15; } to { stroke-dashoffset: 0; } }
   @keyframes remplir { from { transform: scaleX(0); } }
   @keyframes pousser { from { transform: scaleY(0); } }
@@ -391,6 +392,7 @@ nav button[aria-current=page] { color: var(--lien); }
   .entree .plein-jour .jaune { animation: allumer .4s ease-out calc(.1s + var(--i) * .02s) backwards; }
   .entree .fiche .astre { animation: allumer .45s ease-out backwards; }
   .flotte { animation: flotter 4s ease-in-out infinite; }
+  .cligne { transform-box: fill-box; transform-origin: center; animation: cligner 3.7s linear infinite; }
   .filante { animation: filer .8s linear infinite; }
 
   /* Jauges et graphiques */

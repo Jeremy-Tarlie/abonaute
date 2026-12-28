@@ -99,7 +99,7 @@ function detail(abo) {
 function parti(abo) {
   const reste = actifs();
   return [
-    h('div', { class: 'scene' }, svg(390, 400, poussiere(60, 390, 400) + '<path class="filante" d="M212 238Q268 212 300 136"/>' + etoile(306, 88, 40) + abonaute('rotate(-8 130 276) translate(24 142) scale(2.4)'))),
+    h('div', { class: 'scene' }, svg(390, 400, poussiere(60, 390, 400) + '<path class="filante" d="M212 238Q268 212 300 136"/>' + etoile(306, 88, 40) + abonaute('rotate(-8 130 276) translate(24 142) scale(2.4)', OUVERT, { tient: true, premier: 'adieu' }))),
     h('div', { class: 'vide' }, h('h1', {}, `${abo.nom} a filé`),
       h('p', {}, 'Tu gardes ', h('b', { class: 'gain' }, montant(parMois(abo) * 12)), ' par an.'),
       h('p', {}, reste.length ? `Avec ${compter(reste.length, 'abonnement')}, ton ciel devient : ${nomsCiel(reste.length)}, pour ${montant(somme(reste))} par mois.` : "Tu n'as plus aucun abonnement en cours.")),

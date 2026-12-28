@@ -1,0 +1,142 @@
+// Le petit abonaute : un dessin articulé (épaules, coudes, jambes, tête, visage) et ses gestes, tirés au hasard.
+
+// Bras au repos : angles des épaules gauche et droite, en degrés (0 : vers la droite, 90 : vers le bas)
+const OUVERT = [203, -39];
+const SALUE = [155, -39];
+const place = (x, y, angle = 0) => `translate(${x} ${y}) rotate(${angle})`;
+const segment = (partie, x, y, angle, long, dedans = '') =>
+  `<g data-p="${partie}" transform="${place(x, y, angle)}"><path d="M0 0H${long}" stroke="#ffffff" stroke-width="10" stroke-linecap="round" fill="none"/>${dedans}</g>`;
+// tient : sa main droite tient quelque chose, elle ne doit pas bouger. premier : geste fait en arrivant.
+function abonaute(ou, [gauche, droite] = OUVERT, { tient = false, premier = '' } = {}) {
+  const bras = (cote, x, y, angle) => segment('epaule' + cote, x, y, angle, 9, segment('coude' + cote, 9, 0, 0, 9));
+  const z = (n, x, y, e) => `<path data-p="z${n}" opacity="0" d="M${x} ${y}h${e}l${-e} ${e}h${e}" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+  return `<g transform="${ou}"><g class="flotte"><g class="abonaute" data-repos="${gauche} ${droite}" data-premier="${premier}"${tient ? ' data-tient=""' : ''}><g data-p="corps">
+    ${bras('G', 38, 56, gauche)}${bras('D', 62, 54, droite)}${segment('jambeG', 43, 70, 108, 12.6)}${segment('jambeD', 57, 70, 72, 12.6)}
+    <rect x="35" y="48" width="30" height="28" rx="10" fill="#ffffff"/><path d="M56 48h1a8 8 0 0 1 8 10v8a10 10 0 0 1-10 10h-4c5-6 6-18 5-28z" fill="#d3deee"/><rect x="42" y="59" width="14" height="9" rx="3" fill="#ff7a59"/>
+    <g data-p="tete"><circle cx="50" cy="35" r="18" fill="#ffffff"/><rect x="36" y="25" width="28" height="20" rx="10" fill="#16224d"/>
+      <g data-p="visage"><g data-p="yeux"><g class="cligne"><circle cx="45" cy="35" r="2" fill="#ffffff"/><circle cx="55" cy="35" r="2" fill="#ffffff"/></g></g>
+        <path data-p="joie" opacity="0" d="M42.500 35.500q2.500-4 5 0M52.500 35.500q2.500-4 5 0" fill="none" stroke="#ffffff" stroke-width="1.800" stroke-linecap="round"/>
+        <path data-p="dodo" opacity="0" d="M42.500 34.500q2.500 3 5 0M52.500 34.500q2.500 3 5 0" fill="none" stroke="#ffffff" stroke-width="1.800" stroke-linecap="round"/>
+        <path data-p="sourire" d="M47 39q3 3 6 0" fill="none" stroke="#ffffff" stroke-width="1.800" stroke-linecap="round"/><ellipse data-p="oh" opacity="0" cx="50" cy="40" rx="2" ry="2.500" fill="#ffffff"/></g></g></g>
+    ${[1, 2, 3].map(n => `<g data-p="balle${n}" opacity="0">${etoile(0, 0, 7)}</g>`).join('')}${z(1, 68, 22, 5)}${z(2, 75, 12, 7)}${z(3, 85, -1, 9)}</g></g></g>`;
+}
+
+// Un geste : sa durée en ms, puis pour chaque partie ses étapes [moment de 0 à 1, valeurs…].
+// Il part du repos et y revient. corps : x, y, angle, largeur, hauteur ; visage : x, y ; articulations : angle.
+// Un visage (joie, dodo, oh) se donne par [début, fin].
+const GESTES = {
+  coucou: { duree: 2600,
+    epauleD: [[.15, -22], [.85, -22]], coudeD: [[.15, -5], [.27, -62], [.39, -5], [.51, -62], [.63, -5], [.75, -62], [.85, -20]],
+    epauleG: [[.2, 128], [.8, 128]], tete: [[.2, 9], [.5, 4], [.8, 9]], corps: [[.2, 0, 0, -4], [.8, 0, 0, -4]], joie: [.18, .86] },
+  saut: { duree: 2300,
+    corps: [[.16, 0, 5, 0, 1.08, .88], [.36, 0, -17, 0, .96, 1.06], [.52, 0, 4, 0, 1.08, .9], [.6, 0, 3, 0, 1.06, .92], [.78, 0, -13, 0, .97, 1.05], [.92, 0, 3, 0, 1.05, .94]],
+    epauleG: [[.16, 125], [.36, 245], [.56, 130], [.78, 245], [.92, 150]], epauleD: [[.16, 55], [.36, -65], [.56, 50], [.78, -65], [.92, 20]],
+    jambeG: [[.16, 125], [.36, 132], [.56, 122], [.78, 95], [.92, 118]], jambeD: [[.16, 55], [.36, 48], [.56, 58], [.78, 85], [.92, 62]], joie: [.26, .92] },
+  danse: { duree: 3600,
+    corps: [[.1, -5, 0, -9], [.25, 5, -3, 9], [.4, -5, 0, -9], [.55, 5, -3, 9], [.7, -5, 0, -9], [.85, 5, -3, 9]],
+    tete: [[.1, 10], [.25, -10], [.4, 10], [.55, -10], [.7, 10], [.85, -10]],
+    epauleG: [[.1, 240], [.25, 140], [.4, 240], [.55, 140], [.7, 240], [.85, 140]], coudeG: [[.1, 45], [.25, 50], [.4, 45], [.55, 50], [.7, 45], [.85, 50]],
+    epauleD: [[.1, 40], [.25, -60], [.4, 40], [.55, -60], [.7, 40], [.85, -60]], coudeD: [[.1, -50], [.25, -45], [.4, -50], [.55, -45], [.7, -50], [.85, -45]],
+    jambeG: [[.1, 100], [.25, 142], [.4, 100], [.55, 142], [.7, 100], [.85, 142]], jambeD: [[.1, 38], [.25, 80], [.4, 38], [.55, 80], [.7, 38], [.85, 80]], joie: [.05, .92] },
+  pirouette: { duree: 2600, // tour complet : 360° au retour vaut le repos
+    corps: [[.18, 0, 4, -14, 1.04, .94], [.75, 0, -6, 372], [.88, 0, 0, 355]], finCorps: 360,
+    epauleG: [[.18, 150], [.4, 215], [.7, 215]], epauleD: [[.18, 30], [.4, -35], [.7, -35]], coudeG: [[.4, -70], [.65, -70]], coudeD: [[.4, 70], [.65, 70]],
+    jambeG: [[.4, 85], [.65, 85], [.85, 125]], jambeD: [[.4, 95], [.65, 95], [.85, 55]], oh: [.2, .72], joie: [.76, .96] },
+  regarde: { duree: 3800, // la main au casque, il scrute à gauche puis à droite
+    epauleD: [[.12, -8], [.88, -8]], coudeD: [[.12, -92], [.88, -92]], epauleG: [[.12, 130], [.88, 130]], coudeG: [[.12, -70], [.88, -70]],
+    visage: [[.18, -4, 0], [.4, -4, 1], [.55, 4, 0], [.8, 4, -2]], tete: [[.18, -9], [.4, -9], [.55, 9], [.8, 9]], corps: [[.18, -4, 0, -6], [.4, -4, 0, -6], [.55, 4, 0, 6], [.8, 4, 0, 6]] },
+  marche: { duree: 4000,
+    corps: [[.12, -8, -2, -3], [.24, -14, 0, 3], [.36, -8, -2, 3], [.5, 0, 0, -3], [.62, 8, -2, 3], [.74, 14, 0, -3], [.87, 7, -2, -3]],
+    visage: [[.1, -4, 0], [.24, -4, 0], [.34, 4, 0], [.72, 4, 0], [.82, -4, 0]],
+    jambeG: [[.12, 140], [.24, 65], [.36, 135], [.5, 60], [.62, 130], [.74, 65], [.87, 135]], jambeD: [[.12, 60], [.24, 125], [.36, 50], [.5, 120], [.62, 45], [.74, 120], [.87, 55]],
+    epauleG: [[.12, 110], [.24, 165], [.36, 110], [.5, 165], [.62, 110], [.74, 165], [.87, 120]], epauleD: [[.12, 15], [.24, 70], [.36, 15], [.5, 70], [.62, 15], [.74, 70], [.87, 20]] },
+  nage: { duree: 4200, // en apesanteur : les bras tournent, les pieds battent
+    corps: [[.15, -4, 0, 32], [.4, 8, -9, 40], [.65, -2, -3, 34], [.85, 4, -5, 30]], tete: [[.15, -20], [.85, -20]],
+    epauleG: [[.15, 270], [.3, 180], [.45, 90], [.5, 270], [.65, 180], [.8, 90]], epauleD: [[.15, 90], [.3, 0], [.45, -90], [.5, 90], [.65, 0], [.8, -90]],
+    jambeG: [[.15, 85], [.25, 120], [.35, 85], [.45, 120], [.55, 85], [.65, 120], [.75, 85], [.85, 120]], jambeD: [[.15, 95], [.25, 60], [.35, 95], [.45, 60], [.55, 95], [.65, 60], [.75, 95], [.85, 60]], joie: [.15, .85] },
+  jongle: { duree: 4200,
+    epauleG: [[.1, 165], [.9, 165]], epauleD: [[.1, 15], [.9, 15]],
+    coudeG: [[.1, 40], [.2, 70], [.3, 40], [.4, 70], [.5, 40], [.6, 70], [.7, 40], [.8, 70], [.9, 40]], coudeD: [[.1, -70], [.2, -40], [.3, -70], [.4, -40], [.5, -70], [.6, -40], [.7, -70], [.8, -40], [.9, -70]],
+    visage: [[.15, -3, -3], [.3, 3, -3], [.45, -3, -3], [.6, 3, -3], [.75, -3, -3], [.88, 0, -3]], jongle: true, oh: [.12, .5], joie: [.52, .95] },
+  dodo: { duree: 5200, // il s'endort, puis se réveille en sursaut
+    tete: [[.15, 8], [.3, 20], [.5, 16], [.68, 22], [.74, -6], [.82, 0]], corps: [[.3, 0, 4, 5], [.68, 0, 5, 6], [.74, 0, -9, -3, .97, 1.06], [.84, 0, 1, 0, 1.03, .97]],
+    epauleG: [[.3, 112], [.68, 112], [.74, 235], [.86, 200]], epauleD: [[.3, 68], [.68, 68], [.74, -55], [.86, -20]], jambeG: [[.7, 108], [.74, 135]], jambeD: [[.7, 72], [.74, 45]],
+    dodo: [.16, .7], oh: [.72, .88], ronfle: true },
+  // Pour les scènes où il tient l'étoile : la main droite et le corps restent en place
+  pedale: { duree: 3000, tient: true,
+    jambeG: [[.12, 145], [.25, 75], [.38, 145], [.51, 75], [.64, 145], [.77, 75], [.9, 135]], jambeD: [[.12, 105], [.25, 40], [.38, 105], [.51, 40], [.64, 105], [.77, 40], [.9, 60]],
+    epauleG: [[.25, 165], [.5, 215], [.75, 165]], visage: [[.15, 3, -3], [.85, 3, -3]], tete: [[.2, 8], [.8, 8]], joie: [.15, .9] },
+  adieu: { duree: 2800, tient: true,
+    epauleG: [[.15, 202], [.85, 202]], coudeG: [[.15, 5], [.27, 62], [.39, 5], [.51, 62], [.63, 5], [.75, 62], [.85, 20]], tete: [[.2, -9], [.8, -9]],
+    jambeG: [[.3, 120], [.6, 100]], jambeD: [[.3, 82], [.6, 62]], joie: [.15, .87] },
+  admire: { duree: 3200, tient: true,
+    visage: [[.15, 3.5, -3], [.8, 3.5, -3]], tete: [[.15, 12], [.8, 12]], epauleG: [[.2, 135], [.8, 135]], coudeG: [[.2, -75], [.8, -75]], jambeG: [[.3, 125], [.7, 118]], jambeD: [[.3, 85], [.7, 78]], oh: [.15, .55], joie: [.57, .88] }
+};
+
+const mouvementsReduits = matchMedia('(prefers-reduced-motion: reduce)');
+
+// Lance un geste et renvoie sa durée
+function faireGeste(perso, nom) {
+  const g = GESTES[nom], [gauche, droite] = perso.dataset.repos.split(' ').map(Number);
+  const partie = p => perso.querySelector(`[data-p=${p}]`);
+  const jouer = (p, images) => partie(p).animate(images, { duration: g.duree, easing: 'linear' });
+  const suivre = (p, repos, ecrire, fin = repos) => g[p] && jouer(p, [[0, ...repos], ...g[p].map(e => [e[0], ...repos.map((r, i) => e[i + 1] === undefined ? r : e[i + 1])]), [1, ...fin]]
+    .map(([offset, ...v]) => ({ offset, transform: ecrire(...v), easing: 'ease-in-out' })));
+  const articulation = (p, x, y, repos) => suivre(p, [repos], a => `translate(${x}px, ${y}px) rotate(${a}deg)`);
+  suivre('corps', [0, 0, 0, 1, 1], (x, y, a, l, h) => `translate(${50 + x}px, ${60 + y}px) rotate(${a}deg) scale(${l}, ${h}) translate(-50px, -60px)`, [0, 0, g.finCorps || 0, 1, 1]);
+  suivre('tete', [0], a => `translate(50px, 50px) rotate(${a}deg) translate(-50px, -50px)`);
+  suivre('visage', [0, 0], (x, y) => `translate(${x}px, ${y}px)`);
+  articulation('epauleG', 38, 56, gauche);
+  articulation('epauleD', 62, 54, droite);
+  articulation('coudeG', 9, 0, 0);
+  articulation('coudeD', 9, 0, 0);
+  articulation('jambeG', 43, 70, 108);
+  articulation('jambeD', 57, 70, 72);
+
+  // Montre ou cache une partie d'un coup, entre deux moments
+  const montrer = (p, periodes, dedans, dehors) => periodes.length && jouer(p, [{ offset: 0, opacity: dehors }, ...periodes.flatMap(([a, b]) => [
+    { offset: a, opacity: dehors }, { offset: a, opacity: dedans }, { offset: b, opacity: dedans }, { offset: b, opacity: dehors }]), { offset: 1, opacity: dehors }]);
+  for (const p of ['joie', 'dodo', 'oh']) if (g[p]) montrer(p, [g[p]], 1, 0);
+  montrer('yeux', [g.joie, g.dodo].filter(Boolean).sort((a, b) => a[0] - b[0]), 0, 1);
+  if (g.oh) montrer('sourire', [g.oh], 0, 1);
+
+  if (g.jongle) for (let n = 0; n < 3; n++) {
+    // Chaque étoile passe d'une main à l'autre en cloche, puis revient un peu plus bas
+    const images = [];
+    for (let i = 0; i <= 60; i++) {
+      const t = i / 60, tour = (t * 5 + n / 3) % 1, aller = tour < .5, u = aller ? tour * 2 : tour * 2 - 1;
+      const x = aller ? 24 + 52 * u : 76 - 52 * u, y = 44 - (aller ? 220 : 140) * u * (1 - u);
+      images.push({ offset: t, transform: `translate(${x}px, ${y}px)`, opacity: t < .1 || t > .92 ? 0 : 1 });
+    }
+    jouer('balle' + (n + 1), images);
+  }
+  if (g.ronfle) for (let n = 0; n < 3; n++) {
+    const debut = .24 + n * .1;
+    jouer('z' + (n + 1), [{ offset: 0, opacity: 0, transform: 'translate(-6px, 8px)' }, { offset: debut, opacity: 0, transform: 'translate(-6px, 8px)' }, { offset: debut + .08, opacity: 1, transform: 'translate(0, 0)' },
+      { offset: .69, opacity: 1, transform: 'translate(2px, -3px)' }, { offset: .72, opacity: 0, transform: 'translate(8px, -12px)' }, { offset: 1, opacity: 0, transform: 'none' }]);
+  }
+  return g.duree;
+}
+
+// Enchaîne les gestes au hasard tant que le personnage est à l'écran : tous passent avant qu'un geste ne revienne
+let dernierGeste = '';
+function animerAbonautes(ecran) {
+  for (const perso of ecran.querySelectorAll('.abonaute')) {
+    if (!perso.animate) continue; // très vieil appareil : il reste immobile
+    const tient = 'tient' in perso.dataset;
+    const possibles = Object.keys(GESTES).filter(nom => !!GESTES[nom].tient === tient);
+    let sac = [], premier = perso.dataset.premier;
+    const suivant = () => {
+      if (!perso.isConnected) return;
+      if (document.hidden || mouvementsReduits.matches) { setTimeout(suivant, 1000); return; }
+      if (!sac.length) sac = possibles.map(nom => [Math.random(), nom]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+      if (sac.length > 1 && sac[0] === dernierGeste) sac.push(sac.shift());
+      const nom = premier || sac[0];
+      sac = sac.filter(n => n !== nom);
+      premier = '';
+      dernierGeste = nom;
+      setTimeout(suivant, faireGeste(perso, nom) + 500 + Math.random() * 700);
+    };
+    setTimeout(suivant, 500);
+  }
+}
