@@ -171,8 +171,9 @@ form { display: flex; flex-direction: column; flex: 1; gap: 12px; padding-top: 1
 .jauge { height: 6px; margin: 0 4px 8px 60px; border-radius: 3px; background: var(--bloc); }
 .jauge span { display: block; height: 100%; border-radius: 4px; min-width: 4px; }
 
-nav { position: fixed; z-index: 2; left: 0; right: 0; bottom: 0; background: var(--barre); display: flex; justify-content: center; padding: 8px 16px 12px; }
-nav button { flex: 1; max-width: 180px; min-height: 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--doux); font-size: 13px; font-weight: 600; }
+nav { position: fixed; z-index: 2; left: 0; right: 0; bottom: 0; background: var(--barre); display: flex; justify-content: center; padding: 8px 4px 12px; }
+nav button { flex: 1; min-width: 0; position: relative; max-width: 180px; min-height: 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--doux); font-size: 12px; font-weight: 600; }
+@media (max-width: 350px) { nav button { font-size: 11px; } }
 nav button[aria-current=page] { color: var(--lien); }
 
 /* Trait avec une petite étoile, entre le calendrier et la liste */
@@ -648,7 +649,7 @@ h2 + .infos { margin-top: 0; }
 @keyframes nuit-trait { from { stroke: #8290e6; } }
 
 /* Respirations : jamais deux blocs collés */
-.usage + .choix, .alerte + .choix, .budget + .choix, .sous-total + .choix, .un-ciel + .choix { margin-top: 16px; }
+.usage + .choix, .alerte + .choix, .budget + .choix, .sous-total + .choix, .un-ciel + .choix, .planque + .choix { margin-top: 16px; }
 .alerte + .un-ciel, .usage + .un-ciel, .alerte + .cieux, .usage + .cieux { margin-top: 16px; }
 dialog p.doux + .champ, dialog p.doux + form { margin-top: 14px; }
 .copain-scene + .sous-total { margin-top: 12px; }
@@ -659,3 +660,63 @@ dialog p.doux + .champ, dialog p.doux + form { margin-top: 14px; }
 [data-theme=clair] .dehors .membre, [data-theme=clair] .dehors [data-p^=z] { stroke: #a9b6f0; }
 [data-theme=clair] .dehors .parole rect, [data-theme=clair] .dehors .parole path { fill: #101433; }
 [data-theme=clair] .dehors .parole text { fill: #ffffff; }
+
+/* Onglet Espace */
+.a-voir::after { content: ""; position: absolute; top: 4px; left: 50%; width: 9px; height: 9px; margin-left: 9px; border-radius: 50%; background: #ff6b81; box-shadow: 0 0 0 2px var(--barre); }
+.carte-copain { margin-top: 12px; border-radius: 24px; overflow: hidden; background: var(--bloc); }
+.carte-copain > svg { display: block; width: 100%; height: auto; background: linear-gradient(#0b0e27, #2f3c94); }
+.carte-copain .ligne-copain { margin: 0; border-radius: 0; background: none; }
+.carte-fete, .carte-trophees { display: block; width: 100%; margin-top: 12px; padding: 14px 16px; border-radius: 22px; background: var(--bloc); text-align: left; }
+.carte-trophees { margin-top: 8px; padding-top: 16px; }
+.carte-fete.en-cours { background: linear-gradient(120deg, #3b2a86, #1f3f8f); color: #ffffff; }
+.titre-fete, .compte-trophees { display: flex; align-items: center; }
+.titre-fete > span, .compte-trophees > span { flex: 1; min-width: 0; margin-left: 12px; }
+.compte-trophees > span { margin-left: 0; }
+.titre-fete b, .titre-fete small, .compte-trophees b, .compte-trophees small, .texte-fete { display: block; }
+.titre-fete b, .compte-trophees b { font-size: 17px; line-height: 23px; }
+.titre-fete small, .compte-trophees small { font-size: 14px; line-height: 19px; font-weight: 400; color: var(--doux); }
+.titre-fete > svg, .compte-trophees > svg { flex: none; }
+.en-cours small, .en-cours .doux { color: #cdd5ff; }
+.texte-fete { margin-top: 10px; font-size: 15px; line-height: 21px; }
+.chasse { display: flex; justify-content: space-between; max-width: 330px; margin-top: 12px; }
+.chasse > span { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .1); }
+.chasse > span:not(.trouve) svg { opacity: .28; filter: grayscale(1); }
+.chasse .trouve { background: rgba(255, 255, 255, .22); }
+.medailles { display: flex; justify-content: space-between; margin-bottom: 14px; }
+.medailles .medaille { width: 56px; height: 56px; }
+.medailles .medaille:not(.gagnee) { opacity: .4; }
+.medailles .gagnee { background: var(--accent); color: var(--sur-accent); opacity: 1; }
+.carte-trophees .jauge { display: block; margin: 12px 0 2px; background: var(--fond); }
+.tenues > div { padding: 8px 4px 12px; border-radius: 20px; background: #161b45; color: #ffffff; text-align: center; }
+.tenues.fetes { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 16px; }
+.tenues.fetes svg { max-width: 130px; margin: auto; display: block; overflow: visible; }
+.tenues.fetes b { margin-top: 6px; }
+.tenues .en-cours { box-shadow: 0 0 0 3px var(--accent); }
+.tenues .gain-fete { margin-top: 4px; color: #ffd25e; }
+
+/* Évènements : guirlande, traversées, objets cachés */
+.fete { position: absolute; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; pointer-events: none; }
+.guirlande { position: absolute; top: 0; left: 0; width: 100%; height: auto; }
+.passant { position: absolute; top: 0; left: 0; width: 100px; height: 60px; }
+.etincelle { position: absolute; top: 0; left: 0; width: 6px; height: 6px; border-radius: 50%; pointer-events: none; }
+.en-fete { padding-top: 34px; }
+.en-fete .compagnon { top: 34px; }
+.planque { position: relative; height: 0; }
+.rubriques .planque { margin-bottom: -10px; }
+.objet-cache { position: absolute; z-index: 1; bottom: -7px; width: 48px; height: 48px; margin-left: -24px; display: grid; place-items: center; touch-action: manipulation; }
+.objet-cache svg { overflow: visible; }
+@media (prefers-reduced-motion: no-preference) {
+  .pendu { animation: pendre 2.6s ease-in-out infinite alternate; }
+  .ampoule { animation: briller 1.6s ease-in-out infinite alternate; }
+  .aile { animation: battre .28s ease-in-out infinite alternate; }
+  .objet-cache:not(:disabled) svg { animation: remuer 5s ease-in-out infinite; transform-origin: 50% 90%; }
+}
+.ancien .pendu, .ancien .ampoule, .leger .pendu, .leger .ampoule { animation: none; }
+@keyframes pendre { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+@keyframes briller { from { opacity: .45; } to { opacity: 1; } }
+@keyframes battre { from { transform: scaleY(1); } to { transform: scaleY(.45); } }
+@keyframes remuer { 0%, 78%, 100% { transform: none; } 82%, 90% { transform: rotate(-9deg); } 86%, 94% { transform: rotate(9deg); } }
+.titre-fete > .motif { width: 44px; height: 44px; }
+.chasse .motif { width: 34px; height: 34px; }
+.objet-cache .motif { width: 40px; height: 40px; }
+.carte-trophees .jauge span { background: var(--accent); }

@@ -98,7 +98,13 @@ function humeur() {
 // Tenues : [clé, nom, trophées à avoir]
 const TENUES = [['', 'Combinaison', 0], ['bonnet', 'Bonnet', 1], ['echarpe', 'Écharpe', 2], ['antennes', 'Antennes', 3], ['cape', 'Cape', 5], ['dore', 'Casque doré', 7], ['couronne', 'Couronne', 9]];
 const nombreTrophees = () => TROPHEES.filter(t => reglages.trophees[t[0]]).length;
-const tenueDe = () => (TENUES.find(t => t[0] === reglages.tenue && t[2] <= nombreTrophees()) || [''])[0];
+// Pendant un évènement, sa tenue est prêtée, et portée d'office si aucune n'est choisie ('simple' : la combinaison, choisie exprès)
+function tenueDe() {
+  const e = evenement(), t = reglages.tenue;
+  if (!t) return e ? e.cle : '';
+  if (EVENEMENTS.some(x => x.cle === t)) return (e && e.cle === t) || chasseFinie(t) ? t : '';
+  return (TENUES.find(x => x[0] === t && x[2] <= nombreTrophees()) || [''])[0];
+}
 
 // Ce qu'il a à dire, du plus pressé au moins pressé. Des phrases courtes : elles tiennent dans sa bulle.
 function conseils(abos) {

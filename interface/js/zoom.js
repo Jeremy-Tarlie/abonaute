@@ -104,7 +104,7 @@ function plonger(abo, p) {
 function animerPlongee(abo, p) {
   const principale = estPrincipale(abo), c = principale ? 'var(--accent)' : vive(abo);
   const cadre = p.dessin.getBoundingClientRect(), copie = copierCiel(p, cadre, 'nuit-jour'), ciel = h('div', { class: 'couche' }, copie), { avant, voile } = copierEcran();
-  avant.querySelector('.un-ciel svg').style.visibility = 'hidden';
+  avant.querySelector('.un-ciel > svg').style.visibility = 'hidden';
 
   ouvrir('detail', abo.id);
   $('ecran').classList.remove('entree', 'avant');
@@ -167,7 +167,7 @@ function remonter(abo, revenir) {
   if (but.bottom < 0) return false; // la fiche a défilé : son étoile n'est plus visible
   const { avant, voile } = copierEcran(), coeur = vrai.cloneNode(true);
   revenir();
-  const dessin = $('ecran').querySelector('.un-ciel svg');
+  const dessin = $('ecran').querySelector('.un-ciel > svg');
   sansRisque(() => animerRemontee(abo, dessin.place(i), but, avant, voile, coeur), () => { dessin.style.visibility = ''; });
   mesurerFluidite();
   return true;

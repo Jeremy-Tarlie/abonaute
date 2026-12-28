@@ -2,6 +2,8 @@
 
 const NOUVEAUTES = [
   { version: '1.13', points: [
+    'Nouvel onglet Espace : ton abonaute, tes trophées et tout ce qui se partage.',
+    'Des évènements toute l\'année : Nouvel An, Pâques, Halloween, Noël… avec un décor, et 5 objets cachés à trouver pour gagner une tenue.',
     "Déplace ton abonaute où tu veux dans ton ciel : il y reste, même après avoir fermé l'appli. Lâché en dehors, il y revient tout seul.",
     'Lance-le : il file dans la direction de ton doigt. Garde le doigt appuyé puis lâche pour le faire décoller.',
     'Une combinaison plus détaillée : sac à dos, gants, bottes, antenne et tableau de bord.',

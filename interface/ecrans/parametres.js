@@ -68,15 +68,15 @@ function parametres() {
   return [
     h('div', { class: 'haut' }, h('h1', {}, 'Paramètres')),
     paysage,
-    h('button', { class: 'ligne-copain', onclick: () => ouvrir('copain') }, h('span', {}, reglages.prenom ? h('b', { 'data-brut': '' }, reglages.prenom) : h('b', {}, 'Mon abonaute'), h('small', {}, 'Prénom, tenues et conseils')), dessin('suite', 20)),
     h('div', { class: 'choix ambiance', role: 'group', 'aria-label': 'Thème' }, themes),
     h('div', { class: 'couleurs', role: 'group', 'aria-label': "Couleur de l'étoile et des boutons" }, pastilles),
     h('div', { class: 'rubriques' },
       rubrique('accueil', 'maison', 'Affichage', () => (reglages.total === 'an' ? 'Total par an' : 'Total par mois') + (reglages.masquer ? ', montants masqués' : ''), [
-        liste("À l'ouverture, afficher", 'demarrage', [['accueil', 'Accueil'], ['calendrier', 'Calendrier'], ['analyse', 'Analyse']]),
+        liste("À l'ouverture, afficher", 'demarrage', [['accueil', 'Accueil'], ['calendrier', 'Calendrier'], ['analyse', 'Analyse'], ['espace', 'Espace']]),
         choix('Total affiché en grand', 'total', [['mois', 'Par mois'], ['an', 'Par an']]),
         choix('Trier la liste par', 'tri', [['date', 'Date'], ['prix', 'Prix'], ['nom', 'Nom']]),
         interrupteur("Aurores les nuits d'hiver", 'saisons'),
+        interrupteur('Évènements : décor et objets cachés', 'fetes'),
         interrupteur("L'abonaute dans le ciel de l'accueil", 'compagnon'),
         interrupteur('Afficher les étoiles éteintes', 'finis'),
         interrupteur('Masquer les montants', 'masquer')]),
@@ -129,7 +129,7 @@ function parametres() {
         h('button', { class: 'gros', onclick: sauvegarder }, 'Sauvegarder dans un fichier'),
         h('button', { class: 'gros', onclick: choisirSauvegarde }, 'Restaurer une sauvegarde'),
         h('button', { class: 'gros', onclick: () => message('Réinitialiser ?', "Les paramètres reviendront à leur valeur d'origine. Tes abonnements, ta monnaie et tes taux de change sont gardés.", 'Réinitialiser', () => {
-          reglages = Object.assign({}, REGLAGES, { devise: reglages.devise, taux: reglages.taux, langue: reglages.langue, prenom: reglages.prenom, tenue: reglages.tenue, famille: reglages.famille, defi: reglages.defi, objectif: reglages.objectif, trophees: reglages.trophees, filantes: reglages.filantes, rares: reglages.rares, bilanVu: reglages.bilanVu }); // sans eux, les prix changeraient de sens
+          reglages = Object.assign({}, REGLAGES, { devise: reglages.devise, taux: reglages.taux, langue: reglages.langue, prenom: reglages.prenom, tenue: reglages.tenue, famille: reglages.famille, defi: reglages.defi, objectif: reglages.objectif, trophees: reglages.trophees, chasses: reglages.chasses, filantes: reglages.filantes, rares: reglages.rares, bilanVu: reglages.bilanVu }); // sans eux, les prix changeraient de sens
           enregistrerReglages();
           afficher();
         }) }, 'Réinitialiser les paramètres'),

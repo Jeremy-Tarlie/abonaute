@@ -19,16 +19,10 @@ function feterTrophees() {
 // Boutons en bas de l'analyse
 function outils() {
   const o = (icone, titre, texte, faire) => h('button', { onclick: faire }, h('span', { class: 'rubrique-icone' }, dessin(icone, 22)), h('b', {}, titre), h('small', {}, texte));
-  const gagnes = TROPHEES.filter(t => reglages.trophees[t[0]]).length;
   return [h('h2', {}, 'Pour aller plus loin'), h('div', { class: 'outils' },
     actifs().length > 0 && o('lightbulb', 'Et si… ?', 'Éteins des étoiles pour voir ton nouveau total', () => ouvrir('simulateur')),
-    bilanDe(anneeRacontee()).total > 0 && o('sparkles', `Ton année ${anneeRacontee()}`, 'Le bilan, en images', () => ouvrir('annee')),
-    actifs().length > 0 && o('camera', 'Partager', 'Ton ciel en image', partagerCiel),
     o('piggy-bank', 'Objectif', reglages.objectif ? `${enDevise(reglages.objectif)} par an` : 'Choisis combien économiser', choisirObjectif),
     actifs().length > 0 && o('coins', 'Économiser', 'Doublons, paiement à l\'année, défi du mois', () => ouvrir('pistes')),
-    actifs().length > 0 && o('users', 'Famille', 'Qui paie quoi à la maison', () => ouvrir('famille')),
-    o('rocket', 'Mon abonaute', 'Prénom et tenues', () => ouvrir('copain')),
-    o('trophy', 'Trophées', `${gagnes} sur ${TROPHEES.length}`, () => ouvrir('trophees')),
     actifs().length > 0 && o('calendrier', 'Agenda', 'Mets tes prélèvements dans ton calendrier', () => message('Ajouter à ton agenda ?',
       "L'appli crée un fichier avec les prélèvements des 12 prochains mois. Ouvre-le ensuite pour les ajouter à ton agenda. Si un abonnement change, il faudra le refaire.", 'Créer le fichier',
       () => enregistrerFichier('abonaute-agenda.ics', agenda(abos), 'text/calendar'))))];

@@ -33,19 +33,22 @@ function afficher(mouvement) {
   $('onglets').className = mouvement === 'fondu' ? 'change' : '';
   $('ecran').replaceChildren(...e.contenu(abos.find(a => a.id === vue.id)).flat(Infinity).filter(Boolean));
   $('onglets').hidden = !e.onglet;
-  $('onglets').replaceChildren(...[['accueil', 'Accueil', 'maison'], ['calendrier', 'Calendrier', 'calendrier'], ['analyse', 'Analyse', 'analyse'], ['parametres', 'Paramètres', 'reglages']]
+  $('onglets').replaceChildren(...[['accueil', 'Accueil', 'maison'], ['calendrier', 'Calendrier', 'calendrier'], ['analyse', 'Analyse', 'analyse'], ['espace', 'Espace', 'espace'], ['parametres', 'Paramètres', 'reglages']]
     .map(([nom, texte, d]) => h('button', { 'aria-current': onglet === nom && 'page', onclick: () => ouvrir(nom) }, dessin(d), texte)));
   sansRisque(inviterAbonaute);
   animerAbonautes($('ecran'));
   sansRisque(lancerFilantes);
   sansRisque(habillerCiel);
+  sansRisque(decorer);
+  sansRisque(cacher);
+  sansRisque(marquerOnglet);
   if (mouvement) {
     mesurerFluidite();
     if (grandMouvement() && vue.nom === 'calendrier') sansRisque(() => pluie(mouvement));
     if (grandMouvement() && vue.nom === 'analyse') sansRisque(courir);
   }
   proposerMiseAJour();
-  if (['accueil', 'parti'].includes(vue.nom)) feterTrophees();
+  if (['accueil', 'parti', 'espace'].includes(vue.nom)) feterTrophees();
 }
 // Appelée par le bouton Retour d'Android. Renvoie false quand il faut quitter.
 function retour() {
@@ -99,7 +102,9 @@ const ECRANS = {
   accueil: { onglet: true, contenu: accueil },
   calendrier: { onglet: true, contenu: calendrier },
   analyse: { onglet: true, contenu: analyse },
+  espace: { onglet: true, contenu: espace },
   parametres: { onglet: true, contenu: parametres },
+  fetes: { contenu: fetes },
   liste: { contenu: liste },
   constellation: { contenu: ouvrirCiel },
   detail: { contenu: detail },

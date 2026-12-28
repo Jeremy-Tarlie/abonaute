@@ -38,12 +38,12 @@ function lireReglages(r) {
   const parmi = (...valeurs) => v => valeurs.includes(v);
   const ouiNon = parmi(true, false);
   const valides = {
-    theme: parmi('sombre', 'clair', 'auto'), accent: parmi(...Object.keys(ACCENTS)), demarrage: parmi('accueil', 'calendrier', 'analyse'),
+    theme: parmi('sombre', 'clair', 'auto'), accent: parmi(...Object.keys(ACCENTS)), demarrage: parmi('accueil', 'calendrier', 'analyse', 'espace'),
     total: parmi('mois', 'an'), tri: parmi('date', 'prix', 'nom'), finis: ouiNon, masquer: ouiNon,
     devise: parmi(...DEVISES.map(d => d[0])), budget: v => Number.isFinite(v) && v >= 0 && v < 1e7,
     rythme: parmi(...RYTHMES.map(x => x[0])), rappelNouveau: ouiNon,
     taux: t => t && typeof t === 'object' && Object.entries(t).every(([cle, n]) => /^[A-Z]{3}>[A-Z]{3}$/.test(cle) && Number.isFinite(n) && n > 0),
-    suivrePrix: ouiNon, saisons: ouiNon, compagnon: ouiNon, placeAbonaute: v => v === null || (!!v && Number.isFinite(v.x) && Number.isFinite(v.y)), conseils: ouiNon, resume: ouiNon,
+    suivrePrix: ouiNon, saisons: ouiNon, fetes: ouiNon, chasses: c => c && typeof c === 'object' && !Array.isArray(c) && Object.values(c).every(L => Array.isArray(L) && L.every(x => typeof x === 'string')), compagnon: ouiNon, placeAbonaute: v => v === null || (!!v && Number.isFinite(v.x) && Number.isFinite(v.y)), conseils: ouiNon, resume: ouiNon,
     prenom: v => typeof v === 'string' && v.length <= 15, tenue: v => typeof v === 'string' && /^[a-z]{0,12}$/.test(v), langue: parmi('auto', 'fr', 'en'),
     budgets: t => t && typeof t === 'object' && !Array.isArray(t) && Object.entries(t).every(([g, n]) => GROUPES[g] && Number.isFinite(n) && n > 0 && n < 1e7),
     famille: t => Array.isArray(t) && t.length <= 9 && t.every(n => typeof n === 'string' && n.trim() && n.length <= 30),

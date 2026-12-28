@@ -189,13 +189,16 @@ function retenirPlace(perso, ou) {
 let rangConseil = 0;
 function conseiller(perso) {
   let reste = 4;
+  const e = evenement();
+  let salut = e && e.salut;
   const parlerPlusTard = attente => setTimeout(() => {
     if (!perso.isConnected || !reste) return;
-    const L = conseils(abos), libre = !(perso.occupe > Date.now()) && !document.hidden && !fenetre && !document.querySelector('.passage');
+    const L = salut ? [salut] : conseils(abos), libre = !(perso.occupe > Date.now()) && !document.hidden && !fenetre && !document.querySelector('.passage');
     if (!L.length) return;
     if (libre) {
       reste--;
-      parler(perso, L[rangConseil++ % L.length], 5000);
+      parler(perso, salut || L[rangConseil++ % L.length], 5000);
+      salut = '';
       if (!mouvementsReduits.matches && perso.animate) perso.occupe = Date.now() + interrompre(perso, humeur() === 'inquiet' ? 'soucieux' : 'coucou') + 1500;
     }
     parlerPlusTard(libre ? 16000 : 4000);

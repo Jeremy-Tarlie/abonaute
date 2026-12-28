@@ -11,6 +11,7 @@ const REGLAGES = {
   rappels: true, jours: 2, heure: 9, prixRappel: true,
   suivrePrix: true, // comparer avec les prix publics téléchargés
   saisons: true, // aurores les nuits d'hiver
+  fetes: true, chasses: {}, // évènements (voir evenements.js) ; { 'noel-2026': [onglets où l'objet a été trouvé] }
   compagnon: true, // l'abonaute flotte dans le ciel de l'accueil
   placeAbonaute: null, // { x, y } : là où on l'a posé, par rapport au ciel
   prenom: '', tenue: '', conseils: true, // l'abonaute : son prénom, sa tenue, et s'il donne des conseils

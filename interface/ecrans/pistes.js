@@ -81,18 +81,20 @@ function copain() {
   const h_ = humeur();
   sous.textContent = h_ === 'inquiet' ? 'Il est inquiet : ton budget est dépassé' : h_ === 'content' ? (reglages.budget ? 'Il est content : tu tiens ton budget' : 'Il est content de tes économies') : reglages.budget ? 'Il surveille ton budget' : 'Donne-lui un budget à surveiller dans les Paramètres';
   const prenom = h('input', { autocomplete: 'off', maxlength: 15, placeholder: 'Ex. : Léo', value: reglages.prenom || null, oninput: () => { reglages.prenom = prenom.value.trim(); enregistrerReglages(); } });
-  const boutons = TENUES.map(([cle, nom, faut]) => {
+  const e = evenement(), fetesTenues = EVENEMENTS.filter(x => chasseFinie(x.cle) || (e && e.cle === x.cle)).map(x => [x.cle, x.tenue, 0, chasseFinie(x.cle) ? 'Gagnée' : `Prêtée : ${x.nom}`]);
+  const boutons = [...TENUES, ...fetesTenues].map(([cle, nom, faut, mot]) => {
     const libre = n >= faut, b = h('button', { 'aria-pressed': String(tenueDe() === cle), disabled: !libre && '', onclick: () => {
-      reglages.tenue = cle;
+      reglages.tenue = cle || (e ? 'simple' : '');
       enregistrerReglages();
       boutons.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
       montrer();
-    } }, svg(100, 100, abonaute('translate(8 14) scale(.84)', SALUE, { tenue: cle, fige: true }), '', ''), h('b', {}, nom), h('small', {}, libre ? (faut ? 'Débloquée' : 'Au départ') : `Encore ${pluriel(faut - n, 'trophée')}`));
+    } }, svg(100, 100, abonaute('translate(8 14) scale(.84)', SALUE, { tenue: cle, fige: true }), '', ''), h('b', {}, nom), h('small', {}, mot || (libre ? (faut ? 'Débloquée' : 'Au départ') : `Encore ${pluriel(faut - n, 'trophée')}`)));
     return b;
   });
   const bascule = h('button', { class: 'bascule', role: 'switch', 'aria-checked': String(reglages.conseils), onclick: () => { reglages.conseils = !reglages.conseils; bascule.setAttribute('aria-checked', String(reglages.conseils)); enregistrerReglages(); } }, "Donner des conseils sur l'accueil", h('i'));
   return [enTete('Mon abonaute'), scene, sous,
     h('div', { class: 'reglages' }, h('label', { class: 'champ' }, 'Son prénom', prenom), bascule),
     h('h2', {}, 'Tenues'), h('div', { class: 'tenues' }, boutons),
+    reglages.fetes && h('button', { class: 'lien', onclick: () => ouvrir('fetes') }, 'Tenues des évènements'),
     h('button', { class: 'lien', onclick: () => ouvrir('trophees') }, `Gagner des trophées (${n} sur ${TROPHEES.length})`)];
 }
