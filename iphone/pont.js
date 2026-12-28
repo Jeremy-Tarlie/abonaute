@@ -25,6 +25,7 @@
     partagerFichier: (nom, type, contenu) => dire('partagerFichier', nom, contenu),
     partager: texte => dire('partager', texte),
     ouvrirLien: lien => dire('ouvrirLien', lien),
+    vibrer: motif => dire('vibrer', motif),
     apparence: clair => dire('apparence', clair ? 'clair' : 'sombre')
   };
 })();

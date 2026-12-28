@@ -1,6 +1,10 @@
 // Ce qui change à chaque version, de la plus récente à la plus ancienne. À compléter avant de publier un tag.
 
 const NOUVEAUTES = [
+  { version: '1.14', points: [
+    "Petits sons et vibrations : quand tu joues avec l'abonaute, brises une étoile filante, gagnes un trophée ou allumes une étoile.",
+    "Ton téléphone est en silencieux ? L'appli se tait aussi. Pour couper les sons ou les vibrations : Paramètres, « Affichage »."
+  ] },
   { version: '1.13', points: [
     'Nouvel onglet Espace : ton abonaute, tes trophées et tout ce qui se partage.',
     'Des évènements toute l\'année : Nouvel An, Pâques, Halloween, Noël… avec un décor, et 5 objets cachés à trouver pour gagner une tenue.',

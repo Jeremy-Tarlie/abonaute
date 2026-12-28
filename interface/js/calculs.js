@@ -15,6 +15,7 @@ const REGLAGES = {
   compagnon: true, // l'abonaute flotte dans le ciel de l'accueil
   placeAbonaute: null, // { x, y } : là où on l'a posé, par rapport au ciel
   prenom: '', tenue: '', conseils: true, // l'abonaute : son prénom, sa tenue, et s'il donne des conseils
+  sons: true, vibrations: true, // en réponse à un geste seulement (voir sons.js)
   langue: 'auto', // 'fr', 'en' ou celle de l'appareil
   budgets: {}, // { groupe: maximum par mois }
   famille: [], // prénoms de ceux qui paient aussi

@@ -6,6 +6,7 @@ function parametres() {
       etat = !etat;
       b.setAttribute('aria-checked', String(etat));
       changer(etat);
+      sansRisque(() => vibrer('cran'));
     } }, texte, h('i'));
     return b;
   };
@@ -75,6 +76,8 @@ function parametres() {
         liste("À l'ouverture, afficher", 'demarrage', [['accueil', 'Accueil'], ['calendrier', 'Calendrier'], ['analyse', 'Analyse'], ['espace', 'Espace']]),
         choix('Total affiché en grand', 'total', [['mois', 'Par mois'], ['an', 'Par an']]),
         choix('Trier la liste par', 'tri', [['date', 'Date'], ['prix', 'Prix'], ['nom', 'Nom']]),
+        interrupteur('Petits sons', 'sons', () => { if (reglages.sons) sonner('etoile'); }),
+        vibrationsPossibles() && interrupteur('Vibrations', 'vibrations'),
         interrupteur("Aurores les nuits d'hiver", 'saisons'),
         interrupteur('Évènements : décor et objets cachés', 'fetes'),
         interrupteur("L'abonaute dans le ciel de l'accueil", 'compagnon'),

@@ -44,6 +44,7 @@ function rendreJoueur(perso) {
   let prise = null, touches = [];
   const local = (e, m) => { const p = dessinEntier.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(m); };
   const faire = (nom, mot = nom) => {
+    sonner(mot === 'pose' ? 'pose' : SON_DU_GESTE[nom] || 'toucher');
     if (MOTS[mot]) parler(perso, reglages.prenom && ['coucou', 'surprise'].includes(mot) && Math.random() < .5 ? T("Moi, c'est {} !").replace('{}', reglages.prenom) : auHasard(MOTS[mot]));
     if (mouvementsReduits.matches) return;
     perso.occupe = Date.now() + interrompre(perso, nom) + 700;
@@ -136,7 +137,7 @@ function rendreJoueur(perso) {
       poser(x, y);
       const vol = perso.vol = perso.animate(pas, { duration: lance ? 900 : 700, easing: 'linear' });
       if (compagnon) setTimeout(() => { if (perso.vol === vol) surFond(perso, ou); }, 250); // déjà rentré dans le ciel
-      if (lance) perso.occupe = Date.now() + 5000; else faire('nage', 'pose');
+      if (lance) { sonner('lance'); perso.occupe = Date.now() + 5000; } else faire('nage', 'pose');
       vol.onfinish = () => { if (perso.vol !== vol) return; perso.vol = null; if (lance && perso.isConnected && !prise) faire('tournis'); };
     } else {
       poser(x, y);

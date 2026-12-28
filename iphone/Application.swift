@@ -115,6 +115,7 @@ final class Ecran: UIViewController, WKNavigationDelegate, WKScriptMessageHandle
 
         let reglages = WKWebViewConfiguration()
         reglages.userContentController.add(self, name: "pont")
+        reglages.mediaTypesRequiringUserActionForPlayback = [] // les sons répondent dès le premier toucher (voir sons.js)
         reglages.userContentController.addUserScript(WKUserScript(source: script, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         let web = WKWebView(frame: .zero, configuration: reglages)
         web.navigationDelegate = self
@@ -216,6 +217,8 @@ final class Ecran: UIViewController, WKNavigationDelegate, WKScriptMessageHandle
             }
         case "ouvrirLien":
             if let texte = textes.first, let lien = URL(string: texte), ["http", "https"].contains(lien.scheme) { UIApplication.shared.open(lien) }
+        case "vibrer":
+            if let motif = textes.first { vibrer(motif) }
         case "apparence":
             clair = textes.first == "clair"
             view.backgroundColor = clair ? Self.jour : Self.nuit
@@ -223,6 +226,20 @@ final class Ecran: UIViewController, WKNavigationDelegate, WKScriptMessageHandle
             setNeedsStatusBarAppearanceUpdate()
         default:
             break
+        }
+    }
+
+    /// motif : vibration, pause, vibration… en millisecondes. L'iPhone ne règle pas la durée d'un choc, mais sa force.
+    private func vibrer(_ motif: String) {
+        var attente = 0
+        for (rang, duree) in motif.split(separator: ",").prefix(10).compactMap({ Int($0) }).enumerated() {
+            if rang % 2 == 0 && duree > 0 {
+                let style: UIImpactFeedbackGenerator.FeedbackStyle = duree < 20 ? .light : duree < 45 ? .medium : .heavy
+                DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(attente)) {
+                    UIImpactFeedbackGenerator(style: style).impactOccurred()
+                }
+            }
+            attente += min(max(duree, 0), 1000)
         }
     }
 

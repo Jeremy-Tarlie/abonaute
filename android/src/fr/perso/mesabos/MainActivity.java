@@ -6,11 +6,14 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Color;
+import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
 import android.provider.Settings;
 import android.util.Base64;
 import android.util.Log;
@@ -59,6 +62,7 @@ public class MainActivity extends Activity {
         // La page ne lit que ses propres fichiers (assets/), et ne peut pas en ouvrir une autre
         web.getSettings().setAllowFileAccess(false);
         web.getSettings().setAllowContentAccess(false);
+        web.getSettings().setMediaPlaybackRequiresUserGesture(false); // les sons répondent dès le premier toucher (voir sons.js)
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView vue, WebResourceRequest demande) {
@@ -331,6 +335,25 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public boolean modeNuit() {
             return (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        }
+
+        /** Vrai si le téléphone est en silencieux ou en vibreur : les petits sons se taisent. */
+        @JavascriptInterface
+        public boolean silencieux() {
+            return getSystemService(AudioManager.class).getRingerMode() != AudioManager.RINGER_MODE_NORMAL;
+        }
+
+        /** motif : vibration, pause, vibration… en millisecondes, séparées par des virgules. */
+        @JavascriptInterface
+        @SuppressWarnings("deprecation")
+        public void vibrer(String motif) {
+            Vibrator vibreur = getSystemService(Vibrator.class);
+            if (vibreur == null || !vibreur.hasVibrator() || !motif.matches("\\d{1,3}(,\\d{1,3}){0,9}")) return;
+            String[] morceaux = motif.split(",");
+            long[] durees = new long[morceaux.length + 1]; // Android commence par une pause
+            for (int i = 0; i < morceaux.length; i++) durees[i + 1] = Long.parseLong(morceaux[i]);
+            if (Build.VERSION.SDK_INT >= 26) vibreur.vibrate(VibrationEffect.createWaveform(durees, -1));
+            else vibreur.vibrate(durees, -1);
         }
 
         @JavascriptInterface

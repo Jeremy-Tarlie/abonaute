@@ -95,7 +95,7 @@ function detail(abo) {
     !fini && h('p', { class: 'note' }, resilier && d ? `Résilie-le avant le ${dateLongue(d)} pour ne pas payer la prochaine fois.` : pause ? `Repris le ${dateLongue(lire(pause.au))}. D'ici là, il n'est pas compté.` : `Sans lui, tu paierais ${montant(Math.max(0, somme(actifs()) - parMois(abo)))} par mois.`),
     h('div', { class: 'bas' },
       fini ? h('button', { class: 'gros accent', onclick: statut('') }, 'Rallumer cette étoile')
-        : resilier ? [h('button', { class: 'gros accent', onclick: () => { changerStatut(abo, 'fini'); remplacer('parti', abo.id); } }, "C'est résilié"), h('button', { class: 'gros', onclick: statut('') }, 'Je le garde')]
+        : resilier ? [h('button', { class: 'gros accent', onclick: () => { changerStatut(abo, 'fini'); sonner('eteint'); remplacer('parti', abo.id); } }, "C'est résilié"), h('button', { class: 'gros', onclick: statut('') }, 'Je le garde')]
           : [h('button', { class: 'gros accent', onclick: statut('resilier') }, 'Je veux le résilier'),
             h('button', { class: 'gros', onclick: () => pause ? reprendre(abo) : mettreEnPause(abo) }, pause ? 'Reprendre maintenant' : 'Mettre en pause')],
       supprimer)
