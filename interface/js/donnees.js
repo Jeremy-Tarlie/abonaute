@@ -8,6 +8,8 @@ const rappelsPossibles = peut('planifier');
 
 const CLE = 'abos';
 const RYTHMES = [['Par semaine', 'Semaine'], ['Toutes les 4 semaines', '4 sem.'], ['Par mois', 'Mois'], ['Tous les 3 mois', '3 mois'], ['Tous les 6 mois', '6 mois'], ['Par an', 'Année'], ['Tous les 2 ans', '2 ans']];
+// Déclarée avant la lecture des réglages, plus bas : elle sert dès le démarrage
+const estDate = d => typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d) && !isNaN(lire(d));
 // Délais de rappel, en jours
 const DELAIS = [[0, 'Le jour même'], [1, 'La veille'], [2, '2 jours avant'], [7, '1 semaine avant'], [14, '2 semaines avant'], [30, '1 mois avant'], [60, '2 mois avant'], [90, '3 mois avant']];
 const DEVISES = [['EUR', 'Euro (€)'], ['CHF', 'Franc suisse (CHF)'], ['CAD', 'Dollar canadien ($)'], ['USD', 'Dollar américain ($)'], ['GBP', 'Livre sterling (£)'], ['MAD', 'Dirham marocain'], ['DZD', 'Dinar algérien'], ['TND', 'Dinar tunisien'], ['XOF', 'Franc CFA (Ouest)'], ['XAF', 'Franc CFA (Centre)']];
@@ -40,7 +42,7 @@ function lireReglages(r) {
     devise: parmi(...DEVISES.map(d => d[0])), budget: v => Number.isFinite(v) && v >= 0 && v < 1e7,
     rythme: parmi(...RYTHMES.map(x => x[0])), rappelNouveau: ouiNon,
     taux: t => t && typeof t === 'object' && Object.entries(t).every(([cle, n]) => /^[A-Z]{3}>[A-Z]{3}$/.test(cle) && Number.isFinite(n) && n > 0),
-    suivrePrix: ouiNon, saisons: ouiNon, objectif: v => Number.isFinite(v) && v >= 0 && v < 1e7, question: v => v === '' || estDate(v),
+    suivrePrix: ouiNon, saisons: ouiNon, compagnon: ouiNon, objectif: v => Number.isFinite(v) && v >= 0 && v < 1e7, question: v => v === '' || estDate(v),
     filantes: v => Number.isInteger(v) && v >= 0, rares: v => Number.isInteger(v) && v >= 0,
     bilanVu: v => Number.isInteger(v) && v >= 0,
     trophees: t => t && typeof t === 'object' && !Array.isArray(t) && Object.values(t).every(estDate),
@@ -111,7 +113,6 @@ function changerTaux(devise, valeur) {
 const lireTaux = s => { const n = Number(s.replace(/\s/g, '').replace(',', '.')); return n > 0 && Number.isFinite(n) ? n : 0; };
 const ecrire = n => String(n).replace('.', ',');
 const lirePrix = s => s.replace(/[\s€$£]/g, '').replace(',', '.');
-const estDate = d => typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d) && !isNaN(lire(d));
 // Adresse web complète, ou '' si ce n'en est pas une
 function lireLien(texte) {
   const t = String(texte || '').trim();

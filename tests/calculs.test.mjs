@@ -100,3 +100,11 @@ test('sauvegarde : tout est gardé, le reste est refusé', () => {
   assert.throws(() => app(`verifierAbo(${JSON.stringify({ ...base, rythme: 'Jamais' })}, 0)`));
   assert.equal(app("lireLien('netflix.com/cancel')"), 'https://netflix.com/cancel');
 });
+
+test('les réglages enregistrés sont tous relus au démarrage', () => {
+  const choisis = { version: 3, theme: 'clair', accent: 'rose', demarrage: 'analyse', total: 'an', tri: 'nom', finis: false, masquer: true, devise: 'CHF', budget: 80, taux: { 'USD>EUR': .9 }, rythme: 'Par an', rappelNouveau: false,
+    rappels: false, jours: 7, heure: 18, prixRappel: false, suivrePrix: false, saisons: false, compagnon: false, objectif: 120, question: '2026-12-01', bilanVu: 2026, filantes: 4, rares: 1, trophees: { premiere: '2026-12-01' }, majAuto: false };
+  const app = charger('2026-12-27', { reglages: JSON.stringify(choisis) });
+  assert.deepEqual(app('reglages'), choisis);
+  assert.deepEqual(app('Object.keys(REGLAGES).sort()'), Object.keys(choisis).sort()); // un nouveau réglage doit être ajouté ici
+});

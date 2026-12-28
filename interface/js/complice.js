@@ -113,6 +113,15 @@ function rendreJoueur(perso) {
   perso.addEventListener('contextmenu', e => e.preventDefault());
 }
 
+// Il flotte aussi en petit dans le ciel de l'accueil, dans un dessin posé par-dessus la constellation
+function inviterAbonaute() {
+  const ciel = vue.nom === 'accueil' && reglages.compagnon && $('ecran').querySelector('.un-ciel'), dessin = ciel && ciel.querySelector('svg');
+  const place = dessin && dessin.libre && dessin.libre();
+  if (!place) return;
+  const { width, height } = dessin.viewBox.baseVal;
+  dessin.after(svg(width, height, abonaute(`translate(${place.x - 50 * place.e} ${place.y - 52 * place.e}) scale(${place.e})`, SALUE, { premier: 'coucou' }), '', 'compagnon'));
+}
+
 // Appui long : il part comme une fusée et retombe
 function decoller(perso, faire) {
   faire('fusee');

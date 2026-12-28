@@ -11,6 +11,7 @@ const REGLAGES = {
   rappels: true, jours: 2, heure: 9, prixRappel: true,
   suivrePrix: true, // comparer avec les prix publics téléchargés
   saisons: true, // aurores les nuits d'hiver
+  compagnon: true, // l'abonaute flotte dans le ciel de l'accueil
   objectif: 0, // économies visées par an, 0 = aucun
   question: '', // jour de la dernière question « Tu l'utilises encore ? »
   bilanVu: 0, // dernière année racontée

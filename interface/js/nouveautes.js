@@ -2,7 +2,9 @@
 
 const NOUVEAUTES = [
   { version: '1.11', points: [
+    "Corrigé : la version 1.10 oubliait tes réglages à chaque ouverture (thème, budget, rappels, monnaie). Vérifie-les une fois dans Paramètres.",
     "Joue avec l'abonaute : touche sa tête, son ventre, ses mains ou ses pieds, il répond à chaque fois différemment.",
+    "Il flotte maintenant dans ton ciel, à l'accueil. Tu peux l'enlever dans Paramètres, « Affichage ».",
     "Attrape-le et lance-le, ou garde le doigt appuyé pour le faire décoller. Et n'insiste pas trop, il a vite le tournis !",
     'Plus de neige sur le ciel.'
   ] },

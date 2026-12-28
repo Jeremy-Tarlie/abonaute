@@ -64,6 +64,7 @@ function parametres() {
         choix('Total affiché en grand', 'total', [['mois', 'Par mois'], ['an', 'Par an']]),
         choix('Trier la liste par', 'tri', [['date', 'Date'], ['prix', 'Prix'], ['nom', 'Nom']]),
         interrupteur("Aurores les nuits d'hiver", 'saisons'),
+        interrupteur("L'abonaute dans le ciel de l'accueil", 'compagnon'),
         interrupteur('Afficher les étoiles éteintes', 'finis'),
         interrupteur('Masquer les montants', 'masquer')]),
       rubrique('argent', 'piggy-bank', 'Argent et budget', () => reglages.budget ? `Maximum ${enDevise(reglages.budget)} par mois` : 'Pas de maximum', [

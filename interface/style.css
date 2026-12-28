@@ -581,3 +581,13 @@ h2 + .infos { margin-top: 0; }
 .abonaute { cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 .parole rect, .parole path { fill: #ffffff; }
 .parole text { font-family: Inter, sans-serif; font-weight: 700; fill: #101433; }
+/* Dans le ciel de l'accueil : posé sur la constellation, seul le personnage se touche */
+.compagnon { position: absolute; top: 0; left: 0; width: 100%; height: auto; pointer-events: none; }
+.compagnon .abonaute { pointer-events: auto; }
+/* Sur le ciel clair, sa combinaison blanche ne se verrait pas */
+[data-theme=clair] .compagnon [data-p=corps] > rect:nth-of-type(1), [data-theme=clair] .compagnon [data-p=tete] > circle { fill: #8f9fe0; }
+[data-theme=clair] .compagnon [data-p=corps] > path { fill: #6f80c9; }
+[data-theme=clair] .compagnon [data-p=corps] > [data-p=feu] { fill: #ff9f45; }
+[data-theme=clair] .compagnon [data-p^=epaule] path, [data-theme=clair] .compagnon [data-p^=jambe] path, [data-theme=clair] .compagnon [data-p^=z] { stroke: #8f9fe0; }
+[data-theme=clair] .compagnon .parole rect, [data-theme=clair] .compagnon .parole path { fill: #101433; }
+[data-theme=clair] .compagnon .parole text { fill: #ffffff; }
