@@ -55,7 +55,7 @@ function ouvrirLien(lien) {
 
 function detail(abo) {
   const d = prochaine(abo);
-  const statut = s => () => { changerStatut(abo, s); afficher(); };
+  const statut = s => () => { changerStatut(abo, s); afficher('surplace'); };
   const info = (nom, valeur, cls) => h('li', {}, h('span', { class: 'doux' }, nom), h('b', { class: cls }, valeur));
   let sur = false;
   const supprimer = h('button', { class: 'gros discret', onclick: () => {

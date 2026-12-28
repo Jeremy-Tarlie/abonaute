@@ -92,9 +92,9 @@ function constellation(etoiles, o = {}) {
   const l = o.l || 390, h = o.h || 280, z = o.z || 1;
   const f = figure(etoiles.length, l, h, o.mx || 44, o.my || 30), P = f.points;
   const rayon = i => Math.min(10, 3 + Math.sqrt(Math.max(0, etoiles[i].taille)) * .8) * z;
-  let s = f.traits.map(t => `<path class="trait" stroke-width="${2 * z}" d="M${t.map(i => P[i].map(chiffre).join(' ')).join('L')}"/>`).join('');
+  let s = f.traits.map(t => `<path class="trait trace" pathLength="1" stroke-width="${2 * z}" d="M${t.map(i => P[i].map(chiffre).join(' ')).join('L')}"/>`).join('');
   P.forEach(([x, y], i) => {
-    if (i || o.sansJaune) s += cercle(x, y, rayon(i) + 4 * z, `fill="${etoiles[i].couleur}" opacity=".35"`) + cercle(x, y, rayon(i), 'class="etoile"');
+    if (i || o.sansJaune) s += `<g class="allume" style="--i:${i}">${cercle(x, y, rayon(i) + 4 * z, `fill="${etoiles[i].couleur}" opacity=".35"`)}${cercle(x, y, rayon(i), 'class="etoile"')}</g>`;
   });
   if (!o.sansJaune) s += etoile(P[0][0], P[0][1], 23 * z);
 
@@ -142,4 +142,4 @@ function pointilles(n, l, h, mx, my) {
 }
 
 const SALUE = 'M38 56L25 62M62 54L77 42';
-const abonaute = (place, bras = 'M38 56L24 50M62 54L77 42') => `<g transform="${place}"><path d="${bras}M43 70L39 82M57 70L61 82" stroke="#ffffff" stroke-width="10" stroke-linecap="round" fill="none"/><rect x="35" y="48" width="30" height="28" rx="10" fill="#ffffff"/><path d="M56 48h1a8 8 0 0 1 8 10v8a10 10 0 0 1-10 10h-4c5-6 6-18 5-28z" fill="#d3deee"/><rect x="42" y="59" width="14" height="9" rx="3" fill="#ff7a59"/><circle cx="50" cy="35" r="18" fill="#ffffff"/><rect x="36" y="25" width="28" height="20" rx="10" fill="#16224d"/><circle cx="45" cy="35" r="2" fill="#ffffff"/><circle cx="55" cy="35" r="2" fill="#ffffff"/><path d="M47 39q3 3 6 0" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/></g>`;
+const abonaute = (place, bras = 'M38 56L24 50M62 54L77 42') => `<g transform="${place}"><g class="flotte"><path d="${bras}M43 70L39 82M57 70L61 82" stroke="#ffffff" stroke-width="10" stroke-linecap="round" fill="none"/><rect x="35" y="48" width="30" height="28" rx="10" fill="#ffffff"/><path d="M56 48h1a8 8 0 0 1 8 10v8a10 10 0 0 1-10 10h-4c5-6 6-18 5-28z" fill="#d3deee"/><rect x="42" y="59" width="14" height="9" rx="3" fill="#ff7a59"/><circle cx="50" cy="35" r="18" fill="#ffffff"/><rect x="36" y="25" width="28" height="20" rx="10" fill="#16224d"/><circle cx="45" cy="35" r="2" fill="#ffffff"/><circle cx="55" cy="35" r="2" fill="#ffffff"/><path d="M47 39q3 3 6 0" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/></g></g>`;

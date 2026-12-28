@@ -10,17 +10,26 @@ function ouvrir(nom, id) {
     onglet = nom;
     pile = [];
   } else pile.push(Object.assign({}, vue, { y: window.scrollY }));
-  remplacer(nom, id);
+  remplacer(nom, id, ECRANS[nom].onglet ? 'fondu' : 'avant');
 }
 // Change d'écran sans garder l'actuel dans la pile
-function remplacer(nom, id) {
+function remplacer(nom, id, mouvement = 'fondu') {
   vue = { nom, id };
-  afficher();
+  afficher(mouvement);
   window.scrollTo(0, 0);
 }
-function afficher() {
+// mouvement : 'avant', 'arriere', 'fondu' ou 'surplace' (seuls les dessins bougent). Sans lui, rien ne bouge : c'est un simple rafraîchissement.
+let finMouvement;
+function afficher(mouvement) {
   const e = ECRANS[vue.nom];
   $('ecran').className = e.onglet ? '' : 'plein ' + vue.nom;
+  clearTimeout(finMouvement);
+  if (mouvement) {
+    $('ecran').classList.add('entree', mouvement);
+    // Ensuite, ce qui est redessiné dans l'écran (recherche, graphique…) ne doit plus bouger
+    finMouvement = setTimeout(() => $('ecran').classList.remove('entree', mouvement), 1800);
+  }
+  $('onglets').className = mouvement === 'fondu' ? 'change' : '';
   $('ecran').replaceChildren(...e.contenu(abos.find(a => a.id === vue.id)).flat(Infinity).filter(Boolean));
   $('onglets').hidden = !e.onglet;
   $('onglets').replaceChildren(...[['accueil', 'Accueil', 'maison'], ['calendrier', 'Calendrier', 'calendrier'], ['analyse', 'Analyse', 'analyse'], ['parametres', 'Paramètres', 'reglages']]
@@ -32,7 +41,7 @@ function retour() {
   if (fenetre) { fenetre.close(); return true; }
   if (pile.length) {
     vue = pile.pop();
-    afficher();
+    afficher('arriere');
     window.scrollTo(0, vue.y);
   } else if (vue.nom !== 'accueil' && ECRANS[vue.nom].onglet) ouvrir('accueil');
   else return false;
@@ -76,7 +85,7 @@ const ECRANS = {
 appliquerPrixPrevus(abos) && enregistrer();
 appliquerTheme();
 if (!guideVu()) vue = { nom: 'guide', id: 0 };
-afficher();
+afficher('fondu');
 planifier();
 annoncerNouveautes();
 if (peut('majAuto')) Android.majAuto(reglages.majAuto);

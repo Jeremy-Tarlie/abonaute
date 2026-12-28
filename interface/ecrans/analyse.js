@@ -13,7 +13,7 @@ function analyse() {
   const moisEntier = d => bilan(abos, d, new Date(d.getFullYear(), d.getMonth() + 1, 0));
   const filtre = h('div', { class: 'choix filtre', role: 'group', 'aria-label': 'Période' },
     [['mois', 'Ce mois'], ['annee', 'Cette année'], ['derniere', 'Année dernière'], ['dates', 'Dates']]
-      .map(([cle, texte]) => h('button', { 'aria-pressed': String(periode === cle), onclick: () => { periode = cle; afficher(); } }, texte)));
+      .map(([cle, texte]) => h('button', { 'aria-pressed': String(periode === cle), onclick: () => { periode = cle; afficher('surplace'); } }, texte)));
   const total = (b, texte) => [h('p', { class: 'total' }, montant(b.total)), h('p', { class: 'sous-total' }, texte)];
   // Compare deux totaux ; rien à dire si l'autre période est vide
   const comparer = (a, b, egal, phrase) => !b ? '' : Math.abs(a - b) < .005 ? egal : phrase(montant(Math.abs(a - b)), a > b ? 'de plus' : 'de moins');
@@ -83,7 +83,7 @@ function barres(b) {
     const dessinBarres = svg(l, 176, `<path class="axe" d="M0 ${bas}H${l}"/>` + L.map((m, i) => {
       const x = i * pas + (pas - large) / 2, hp = y(m.paye), hv = Math.max(0, y(m.venir) - (m.paye ? 2 : 0));
       const milieu = Math.min(l - 36, Math.max(36, x + large / 2));
-      return `<g class="${i === choisi ? 'choisie' : ''}">${m.venir ? (m.paye ? `<rect class="paye" x="${chiffre(x)}" y="${chiffre(bas - hp)}" width="${chiffre(large)}" height="${chiffre(hp)}"/>` : '') + barre(x, bas - y(tot(m)), hv, 'class="venir"') : barre(x, bas - hp, hp, 'class="paye"')}${i === choisi ? `<text class="nom" x="${chiffre(milieu)}" y="${chiffre(bas - y(tot(m)) - 10)}" text-anchor="middle">${echapper(montant(tot(m)))}</text>` : ''}<text class="doux" x="${chiffre(x + large / 2)}" y="168" text-anchor="middle">${echapper(m.court)}</text></g>`;
+      return `<g class="${i === choisi ? 'choisie' : ''}" style="--i:${i}">${m.venir ? (m.paye ? `<rect class="paye" x="${chiffre(x)}" y="${chiffre(bas - hp)}" width="${chiffre(large)}" height="${chiffre(hp)}"/>` : '') + barre(x, bas - y(tot(m)), hv, 'class="venir"') : barre(x, bas - hp, hp, 'class="paye"')}${i === choisi ? `<text class="nom" x="${chiffre(milieu)}" y="${chiffre(bas - y(tot(m)) - 10)}" text-anchor="middle">${echapper(montant(tot(m)))}</text>` : ''}<text class="doux" x="${chiffre(x + large / 2)}" y="168" text-anchor="middle">${echapper(m.court)}</text></g>`;
     }).join(''), L.map(m => `${m.nom} : ${montant(tot(m))}`).join(', '), 'ciel barres');
     dessinBarres.onclick = e => {
       const cadre = dessinBarres.getBoundingClientRect();
@@ -129,5 +129,5 @@ function choisirDates(cle) {
     h('div', { class: 'puces' }, raccourci('30 jours', jour(auj, -29)), raccourci('3 mois', jour(plusMois(auj, -3), 1)), raccourci('6 mois', jour(plusMois(auj, -6), 1)), raccourci('Tout', premierJour())),
     h('div', { class: 'deux tiers' },
       h('button', { class: 'gros', onclick: () => popup.close() }, 'Annuler'),
-      h('button', { class: 'gros accent', onclick: () => { dates = essai; popup.close(); afficher(); } }, 'Voir cette période')));
+      h('button', { class: 'gros accent', onclick: () => { dates = essai; popup.close(); afficher('surplace'); } }, 'Voir cette période')));
 }

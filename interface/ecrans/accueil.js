@@ -54,7 +54,7 @@ function accueil() {
   const parAn = reglages.total === 'an';
   const reste = reglages.budget - total;
   const semaine = liste.filter(a => prochaine(a) && ecart(prochaine(a)) <= 7);
-  const basculer = oui => () => { parGroupe = oui; afficher(); };
+  const basculer = oui => () => { parGroupe = oui; afficher('surplace'); };
   return [haut,
     h('p', { class: 'total' }, montant(parAn ? total * 12 : total)),
     h('p', { class: 'sous-total' }, `${parAn ? 'par an' : 'par mois'}, ${compter(liste.length, 'abonnement')}`),
@@ -116,7 +116,7 @@ function ouvrirCiel() {
   const m = morceaux();
   if (!m.length) return [h('div', { class: 'haut' }, rond('retour', 'Retour', retour), h('h1', {}, 'Ciel vide'))];
   const k = Math.min(vue.id, m.length - 1), c = m[k];
-  const aller = pas => { if (m[k + pas]) remplacer('constellation', k + pas); };
+  const aller = pas => { if (m[k + pas]) remplacer('constellation', k + pas, pas > 0 ? 'avant' : 'arriere'); };
   let x0 = null, y0 = 0;
   return [
     h('div', { class: 'haut' }, rond('retour', 'Retour', retour), h('h1', {}, c.nom)),

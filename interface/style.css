@@ -352,3 +352,56 @@ nav button[aria-current=page] { color: var(--lien); }
 .popup.petite { max-height: calc(100% - 32px); overflow-y: auto; }
 .reglages .alerte { margin-top: 0; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* Animations. « entree » est posée par afficher() à chaque changement d'écran, puis retirée au bout de 1,8 s : tout doit finir avant. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes depuis-droite { from { opacity: 0; transform: translateX(28px); } }
+  @keyframes depuis-gauche { from { opacity: 0; transform: translateX(-28px); } }
+  @keyframes depuis-bas { from { opacity: 0; transform: translateY(12px); } }
+  @keyframes monter { from { opacity: 0; transform: translateY(60px); } }
+  @keyframes grandir { from { opacity: 0; transform: scale(.94); } }
+  @keyframes voir { from { opacity: 0; } }
+  @keyframes allumer { from { opacity: 0; transform: scale(0); } 65% { opacity: 1; transform: scale(1.25); } }
+  @keyframes tracer { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
+  @keyframes scintiller { 50% { transform: scale(1.16) rotate(8deg); } }
+  @keyframes flotter { 50% { transform: translateY(-3px); } }
+  @keyframes filer { from { stroke-dashoffset: 15; } to { stroke-dashoffset: 0; } }
+  @keyframes remplir { from { transform: scaleX(0); } }
+  @keyframes pousser { from { transform: scaleY(0); } }
+  @keyframes sauter { 40% { transform: translateY(-4px) scale(1.12); } }
+
+  /* Écrans : l'en-tête reste en place, le reste arrive en léger décalé */
+  .entree { overflow-x: clip; }
+  .entree > :not(.haut):not(.mois) { animation: .32s cubic-bezier(.2, .7, .3, 1) backwards; }
+  .entree.avant > :not(.haut):not(.mois) { animation-name: depuis-droite; }
+  .entree.arriere > :not(.haut):not(.mois) { animation-name: depuis-gauche; }
+  .entree.fondu > :not(.haut):not(.mois) { animation-name: depuis-bas; }
+  .entree > :nth-child(3) { animation-delay: .04s !important; }
+  .entree > :nth-child(4) { animation-delay: .08s !important; }
+  .entree > :nth-child(n+5) { animation-delay: .12s !important; }
+  .change [aria-current=page] svg { animation: sauter .35s ease-out; }
+
+  /* Ciel */
+  .allume, .ciel .jaune, .jour .jaune { transform-box: fill-box; transform-origin: center; }
+  .entree .trace { animation: tracer .9s ease-in-out backwards; }
+  .entree .allume { animation: allumer .4s ease-out calc(.15s + var(--i) * .035s) backwards; }
+  .entree .ciel:not(.barres) text { animation: voir .4s .5s backwards; }
+  .un-ciel .jaune, .scene .jaune { animation: scintiller 2.4s ease-in-out 4; }
+  .entree .un-ciel .jaune, .entree .cieux .jaune { animation: allumer .5s ease-out .1s backwards; }
+  .entree .plein-jour .jaune { animation: allumer .4s ease-out calc(.1s + var(--i) * .02s) backwards; }
+  .entree .fiche .astre { animation: allumer .45s ease-out backwards; }
+  .flotte { animation: flotter 4s ease-in-out infinite; }
+  .filante { animation: filer .8s linear infinite; }
+
+  /* Jauges et graphiques */
+  .entree .jauge span, .entree .payer .barre { transform-origin: left; animation: remplir .6s cubic-bezier(.2, .7, .3, 1) .1s backwards; }
+  .entree .barres .paye, .entree .barres .venir { transform-box: fill-box; transform-origin: bottom; animation: pousser .5s cubic-bezier(.2, .7, .3, 1) calc(var(--i) * .03s) backwards; }
+
+  /* Fenêtres et boutons */
+  .popup[open] { animation: grandir .2s ease-out; }
+  .popup.feuille[open] { animation: monter .28s cubic-bezier(.2, .7, .3, 1); }
+  .popup[open]::backdrop { animation: voir .2s; }
+  .options[open] > div { animation: depuis-bas .25s ease-out; }
+  .gros, .rond, .puce, .choix button, .groupes button { transition: transform .12s; }
+  .gros:active, .rond:active, .puce:active, .choix button:active, .groupes button:active { transform: scale(.96); }
+}

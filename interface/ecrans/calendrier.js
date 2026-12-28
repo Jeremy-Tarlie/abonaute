@@ -6,14 +6,14 @@ function calendrier() {
   const debut = plusMois(premierDuMois(aujourdhui()), moisVu);
   const fin = new Date(debut.getFullYear(), debut.getMonth() + 1, 0);
   const prevus = abos.flatMap(abo => prelevements(abo, debut, fin)).sort((x, y) => x.d - y.d);
-  const bouger = n => () => { moisVu += n; afficher(); };
+  const bouger = n => () => { moisVu += n; afficher(n > 0 ? 'avant' : 'arriere'); };
   const cases = [...'LMMJVSD'].map(l => h('b', { 'aria-hidden': 'true' }, l));
   for (let i = 0; i < (debut.getDay() + 6) % 7; i++) cases.push(h('div'));
   for (let n = 1; n <= fin.getDate(); n++) {
     const d = new Date(debut.getFullYear(), debut.getMonth(), n);
     const du = prevus.filter(p => +p.d === +d);
     const taille = Math.min(16, 9 + Math.sqrt(du.reduce((s, p) => s + p.prix, 0)) * .8);
-    cases.push(h('div', { class: 'jour' + (ecart(d) === 0 ? ' auj' : '') + (du.length ? ' plein-jour' : '') },
+    cases.push(h('div', { class: 'jour' + (ecart(d) === 0 ? ' auj' : '') + (du.length ? ' plein-jour' : ''), style: `--i:${n}` },
       svg(34, 34, du.length ? etoile(17, 17, taille) : cercle(17, 17, 3, 'class="creux"'), '', 'point'),
       h('span', {}, String(n))));
   }

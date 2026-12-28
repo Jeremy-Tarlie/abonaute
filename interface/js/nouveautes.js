@@ -1,6 +1,11 @@
 // Ce qui change à chaque version, de la plus récente à la plus ancienne. À compléter avant de publier un tag.
 
 const NOUVEAUTES = [
+  { version: '1.5', points: [
+    'Ton ciel prend vie : les constellations se tracent et les étoiles s\'allument une à une.',
+    'Les écrans glissent, les graphiques grandissent et le petit abonaute flotte.',
+    "Si ton appareil est réglé pour réduire les animations, rien ne bouge."
+  ] },
   { version: '1.4', points: [
     'Abonaute existe aussi sur Windows et sur iPhone.',
     "Pour y retrouver tes abonnements : « Sauvegarder dans un fichier » ici, puis « Restaurer une sauvegarde » là-bas."
