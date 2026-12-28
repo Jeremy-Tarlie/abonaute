@@ -541,7 +541,7 @@ h2 + .infos { margin-top: 0; }
 .un-ciel.essai { min-height: 210px; }
 .trace-prix { fill: none; stroke: var(--lien); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
 .point-prix { fill: var(--lien); }
-.bulle { position: fixed; z-index: 30; left: 16px; right: 16px; bottom: 104px; margin: auto; max-width: 420px; padding: 14px 18px; border-radius: 20px; background: var(--accent); color: var(--sur-accent); font-weight: 600; display: flex; align-items: center; pointer-events: none; }
+.bulle { position: fixed; z-index: 30; left: 0; right: 0; bottom: 104px; margin: auto; width: -moz-fit-content; width: fit-content; max-width: calc(100% - 32px); padding: 14px 22px; border-radius: 20px; background: var(--accent); color: var(--sur-accent); font-weight: 600; display: flex; align-items: center; pointer-events: none; }
 .bulle svg { flex: none; margin-right: 12px; }
 .filante-ciel.rare .jaune { fill: var(--rare); }
 
