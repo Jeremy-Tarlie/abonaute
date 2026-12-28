@@ -1,6 +1,9 @@
 // Ce qui change à chaque version, de la plus récente à la plus ancienne. À compléter avant de publier un tag.
 
 const NOUVEAUTES = [
+  { version: '1.9', points: [
+    'Les étoiles filantes filent droit, plus vite, et se font plus rares : ouvre l\'œil !'
+  ] },
   { version: '1.8', points: [
     'Des étoiles filantes traversent ton ciel : touche-les vite, elles se brisent en mille morceaux !',
     "Retour depuis un abonnement : l'étoile reprend sa place dans ta constellation."

@@ -5,7 +5,7 @@ function lancerFilantes() {
   if (!ciel || !mouvementPossible()) return;
   const zone = h('div', { class: 'filantes', 'aria-hidden': 'true' });
   ciel.append(zone);
-  const attendre = court => setTimeout(passer, (leger ? 12000 : court ? 2000 : 3500) + Math.random() * (court ? 1000 : 5000));
+  const attendre = court => setTimeout(passer, (court ? 6000 : leger ? 45000 : 25000) + Math.random() * (court ? 9000 : 35000));
   const passer = () => {
     if (!zone.isConnected) return; // on a changé d'écran
     if (!document.hidden && !mouvementsReduits.matches && !document.querySelector('.passage')) sansRisque(() => filer(zone));
@@ -18,10 +18,10 @@ function filer(zone) {
   const large = zone.clientWidth, haut = zone.clientHeight, sens = Math.random() < .5 ? 1 : -1;
   const x0 = sens > 0 ? -90 : large + 90, x1 = sens > 0 ? large + 130 : -130, y0 = haut * (.02 + Math.random() * .4), y1 = y0 + haut * (.25 + Math.random() * .3);
   const angle = Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI;
-  // La zone à toucher est bien plus grande que l'étoile : le doigt arrive toujours un peu après elle
+  // La zone à toucher couvre aussi la traînée : le doigt arrive toujours un peu après l'étoile
   const e = h('div', { class: 'filante-ciel' }, h('i', { style: `transform:rotate(${angle}deg)` }), svg(76, 76, etoile(38, 38, 13), '', ''));
   zone.append(e);
-  const vol = e.animate([{ transform: `translate(${x0}px,${y0}px)` }, { transform: `translate(${x1}px,${y1}px)` }], { duration: 3600 + Math.random() * 900, easing: 'linear', fill: 'both' });
+  const vol = e.animate([{ transform: `translate(${x0}px,${y0}px)` }, { transform: `translate(${x1}px,${y1}px)` }], { duration: 1400 + Math.random() * 400, easing: 'linear', fill: 'both' });
   vol.onfinish = () => e.remove();
   e.onpointerdown = () => {
     e.onpointerdown = null;
