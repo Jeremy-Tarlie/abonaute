@@ -70,8 +70,7 @@ function detail(abo) {
   return [
     h('div', { class: 'haut' }, rond('retour', 'Retour', retour), h('i'), rond('crayon', 'Modifier', () => ouvrir('ajout', abo.id))),
     h('div', { class: 'fiche' + (fini ? ' eteinte' : '') },
-      svg(390, 170, poussiere(30, 390, 170, [[110, 0, 280, 170]]) + '<path class="trait" stroke-width="2.5" d="M24 130L195 85L366 34"/>' + cercle(24, 130, 6, 'class="etoile"') + cercle(366, 34, 6, 'class="etoile"')),
-      tuile(abo, true), h('h1', {}, abo.nom), h('p', { class: 'montant' }, montantDe(abo)), h('p', { class: 'doux' }, abo.rythme.toLowerCase() + (abo.partage ? `, ta part sur ${montant(prix(abo), deviseDe(abo))} à ${abo.partage}` : ''))),
+      decorFiche(abo), h('h1', {}, abo.nom), h('p', { class: 'montant' }, montantDe(abo)), h('p', { class: 'doux' }, abo.rythme.toLowerCase() + (abo.partage ? `, ta part sur ${montant(prix(abo), deviseDe(abo))} à ${abo.partage}` : ''))),
     h('ul', { class: 'infos' },
       !fini && info('Prochain prélèvement', d ? quand(d) : 'À compléter'),
       !fini && abo.essai && lire(abo.essai) >= aujourdhui() && info("Fin de l'essai gratuit", quand(lire(abo.essai))),

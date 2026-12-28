@@ -23,16 +23,16 @@ function parametres() {
   };
   const choix = (texte, cle, options) => [h('p', { class: 'doux' }, texte), groupe(reglages, cle, options, enregistrerReglages)];
 
-  const pastilles = Object.entries(ACCENTS).map(([nom, a]) => h('button', { class: 'pastille', style: `background:${a.sombre[0]}`, 'aria-label': `Couleur ${nom}`, 'aria-pressed': String(reglages.accent === nom), onclick: e => {
-    reglages.accent = nom;
-    pastilles.forEach(p => p.setAttribute('aria-pressed', String(p === e.currentTarget)));
-    enregistrerReglages();
-  } }));
-  const themes = [['sombre', 'Nuit'], ['clair', 'Jour'], ['auto', "Comme l'appareil"]].map(([nom, texte]) => h('button', { class: 'theme ' + nom, 'aria-pressed': String(reglages.theme === nom), onclick: e => {
-    reglages.theme = nom;
-    themes.forEach(t => t.setAttribute('aria-pressed', String(t === e.currentTarget)));
-    enregistrerReglages();
-  } }, nom !== 'auto' && constellation(Array(7).fill({ nom: '', prix: '', taille: 6, couleur: 'transparent' }), { l: 150, h: 90, mx: 14, my: 14, z: .6 }), texte));
+  const pastilles = Object.entries(ACCENTS).map(([nom, a]) => h('button', { class: 'couleur-etoile', style: `--c:${a.sombre[0]}`, 'aria-label': `Couleur ${nom}`, 'aria-pressed': String(reglages.accent === nom), onclick: e => {
+    if (reglages.accent === nom) return;
+    const b = e.currentTarget;
+    eclipse(b, () => { reglages.accent = nom; pastilles.forEach(p => p.setAttribute('aria-pressed', String(p === b))); enregistrerReglages(); }, { eclats: true });
+  } }, svg(40, 40, etoile(20, 20, 19, ''), '', '')));
+  const paysage = h('div', { class: 'paysage' }, dessinPaysage());
+  const themes = [['sombre', 'Nuit', 'moon'], ['clair', 'Jour', 'sun'], ['auto', 'Auto', 'telephone']].map(([nom, texte, d]) => h('button', { 'aria-pressed': String(reglages.theme === nom), onclick: e => {
+    const b = e.currentTarget;
+    changerCiel(paysage, nom, () => { reglages.theme = nom; themes.forEach(t => t.setAttribute('aria-pressed', String(t === b))); enregistrerReglages(); });
+  } }, dessin(d, 18), texte));
   // Taux de change des monnaies utilisées par les abonnements
   const taux = [...new Set(abos.map(deviseDe))].filter(d => d !== reglages.devise).map(d => {
     const saisie = h('input', { inputmode: 'decimal', autocomplete: 'off', maxlength: 12, placeholder: 'À remplir', value: tauxDe(d) ? ecrire(tauxDe(d)) : null, oninput: () => {
@@ -52,79 +52,92 @@ function parametres() {
     reglages.budget = Number(texte);
     enregistrerReglages();
   } });
+  const quandRappel = () => `${(DELAIS.find(d => d[0] === reglages.jours) || [0, ''])[1]}, à ${reglages.heure} h`;
   return [
     h('div', { class: 'haut' }, h('h1', {}, 'Paramètres')),
-    h('div', { class: 'reglages' },
-      h('h2', {}, 'Apparence'),
-      h('div', { class: 'themes' }, themes),
-      h('p', { class: 'doux' }, "Couleur de l'étoile et des boutons"),
-      h('div', { class: 'accents' }, pastilles),
-      liste("À l'ouverture, afficher", 'demarrage', [['accueil', 'Accueil'], ['calendrier', 'Calendrier'], ['analyse', 'Analyse']]),
-
-      h('h2', {}, 'Accueil'),
-      choix('Total affiché en grand', 'total', [['mois', 'Par mois'], ['an', 'Par an']]),
-      choix('Trier la liste par', 'tri', [['date', 'Date'], ['prix', 'Prix'], ['nom', 'Nom']]),
-      interrupteur('Afficher les étoiles éteintes', 'finis'),
-      interrupteur('Masquer les montants', 'masquer'),
-
-      h('h2', {}, 'Argent'),
-      liste('Monnaie principale', 'devise', DEVISES, afficher),
-      taux,
-      h('label', { class: 'champ' }, 'Maximum à dépenser en abonnements par mois', budget),
-      erreur,
-
-      h('h2', {}, 'Nouveaux abonnements'),
-      h('div', { class: 'rythmes' }, choix('Rythme choisi au départ', 'rythme', RYTHMES)),
-      rappelsPossibles && interrupteur('Rappel activé au départ', 'rappelNouveau'),
-
-      h('h2', {}, 'Rappels'),
-      !rappelsPossibles && [
-        h('p', { class: 'doux' }, "Le site ne peut pas te prévenir quand il est fermé. Pour recevoir des rappels, installe l'appli, puis restaures-y ta sauvegarde."),
-        h('button', { class: 'gros', onclick: () => ouvrirLien('https://github.com/Jeremy-Tarlie/abonaute/releases/latest') }, "Télécharger l'appli")],
-      rappelsPossibles && interrupteur('Activer les rappels', 'rappels', () => {
-        if (reglages.rappels && peut('demanderNotifications')) Android.demanderNotifications();
-        afficher();
-      }),
-      bloques && h('div', { class: 'alerte' }, dessin('cloche'), h('span', {}, `${SYSTEME} bloque les notifications d'Abonaute.`), h('button', { onclick: () => Android.reglerNotifications() }, 'Autoriser')),
-      rappelsPossibles && reglages.rappels && [
-        liste('Quand me prévenir', 'jours', DELAIS),
-        liste('Heure du rappel', 'heure', Array.from({ length: 24 }, (_, n) => [n, `${n} h`])),
-        interrupteur('Prix dans les notifications', 'prixRappel')],
-      peut('demarrageAuto') && [
-        demarrage,
-        h('p', { class: 'doux' }, "Sans cela, les rappels n'arrivent que quand Abonaute est ouvert. Avec, il reste près de l'horloge quand tu fermes sa fenêtre.")],
-
-      h('h2', {}, 'Relevé de banque'),
-      h('p', { class: 'doux' }, "Télécharge ton relevé sur le site de ta banque, au format CSV ou OFX, avec au moins 3 mois d'opérations. L'appli y cherche tes abonnements. Le relevé n'est ni gardé, ni envoyé."),
-      h('button', { class: 'gros', onclick: choisirReleve }, 'Importer un relevé'),
-      h('button', { class: 'gros', onclick: () => ouvrir('tutoReleve') }, 'Comment télécharger mon relevé ?'),
-
-      h('h2', {}, 'Mes données'),
-      h('p', { class: 'doux' }, "Tes abonnements restent sur cet appareil. Garde une sauvegarde avant de changer d'appareil ou de désinstaller l'appli." + (window.Android ? '' : " Ton navigateur peut les effacer si tu vides ses données ou si tu ne reviens pas pendant longtemps.")),
-      peut('choisirDossier') && [
-        h('p', { class: 'doux', id: 'etat-dossier' }, etatDossier()),
-        h('button', { class: 'gros', onclick: () => Android.choisirDossier() }, dossier ? 'Changer de dossier' : 'Activer la sauvegarde automatique'),
-        dossier && h('button', { class: 'gros', onclick: () => { Android.oublierDossier(); afficher(); } }, 'Arrêter la sauvegarde automatique')],
-      h('button', { class: 'gros', onclick: sauvegarder }, 'Sauvegarder dans un fichier'),
-      h('button', { class: 'gros', onclick: choisirSauvegarde }, 'Restaurer une sauvegarde'),
-      h('button', { class: 'gros', onclick: () => message('Réinitialiser ?', "Les paramètres reviendront à leur valeur d'origine. Tes abonnements, ta monnaie et tes taux de change sont gardés.", 'Réinitialiser', () => {
-        reglages = Object.assign({}, REGLAGES, { devise: reglages.devise, taux: reglages.taux }); // sans eux, les prix changeraient de sens
-        enregistrerReglages();
-        afficher();
-      }) }, 'Réinitialiser les paramètres'),
-      abos.length > 0 && h('button', { class: 'gros discret', onclick: () => message('Éteindre tout le ciel ?', `Tes abonnements (${abos.length}) seront supprimés de cet appareil. Tes paramètres sont gardés.`, 'Tout effacer', () => {
-        abos = [];
-        enregistrer();
-        afficher();
-      }) }, 'Effacer tous les abonnements'),
-
-      peut('majAuto') && [
-        h('h2', {}, 'Mises à jour'),
+    paysage,
+    h('div', { class: 'choix ambiance', role: 'group', 'aria-label': 'Thème' }, themes),
+    h('div', { class: 'couleurs', role: 'group', 'aria-label': "Couleur de l'étoile et des boutons" }, pastilles),
+    h('div', { class: 'rubriques' },
+      rubrique('accueil', 'maison', 'Affichage', () => (reglages.total === 'an' ? 'Total par an' : 'Total par mois') + (reglages.masquer ? ', montants masqués' : ''), [
+        liste("À l'ouverture, afficher", 'demarrage', [['accueil', 'Accueil'], ['calendrier', 'Calendrier'], ['analyse', 'Analyse']]),
+        choix('Total affiché en grand', 'total', [['mois', 'Par mois'], ['an', 'Par an']]),
+        choix('Trier la liste par', 'tri', [['date', 'Date'], ['prix', 'Prix'], ['nom', 'Nom']]),
+        interrupteur('Afficher les étoiles éteintes', 'finis'),
+        interrupteur('Masquer les montants', 'masquer')]),
+      rubrique('argent', 'piggy-bank', 'Argent et budget', () => reglages.budget ? `Maximum ${enDevise(reglages.budget)} par mois` : 'Pas de maximum', [
+        liste('Monnaie principale', 'devise', DEVISES, afficher),
+        taux,
+        h('label', { class: 'champ' }, 'Maximum à dépenser en abonnements par mois', budget),
+        erreur]),
+      rubrique('rappels', 'cloche', 'Rappels', () => !rappelsPossibles ? "Seulement dans l'appli" : bloques ? `Bloqués par ${SYSTEME}` : reglages.rappels ? quandRappel() : 'Désactivés', [
+        !rappelsPossibles && [
+          h('p', { class: 'doux' }, "Le site ne peut pas te prévenir quand il est fermé. Pour recevoir des rappels, installe l'appli, puis restaures-y ta sauvegarde."),
+          h('button', { class: 'gros', onclick: () => ouvrirLien('https://github.com/Jeremy-Tarlie/abonaute/releases/latest') }, "Télécharger l'appli")],
+        rappelsPossibles && interrupteur('Activer les rappels', 'rappels', () => {
+          if (reglages.rappels && peut('demanderNotifications')) Android.demanderNotifications();
+          afficher();
+        }),
+        bloques && h('div', { class: 'alerte' }, dessin('cloche'), h('span', {}, `${SYSTEME} bloque les notifications d'Abonaute.`), h('button', { onclick: () => Android.reglerNotifications() }, 'Autoriser')),
+        rappelsPossibles && reglages.rappels && [
+          liste('Quand me prévenir', 'jours', DELAIS),
+          liste('Heure du rappel', 'heure', Array.from({ length: 24 }, (_, n) => [n, `${n} h`])),
+          interrupteur('Prix dans les notifications', 'prixRappel')],
+        peut('demarrageAuto') && [
+          demarrage,
+          h('p', { class: 'doux' }, "Sans cela, les rappels n'arrivent que quand Abonaute est ouvert. Avec, il reste près de l'horloge quand tu fermes sa fenêtre.")]]),
+      rubrique('nouveaux', 'plus', 'Nouveaux abonnements', () => reglages.rythme, [
+        h('div', { class: 'rythmes' }, choix('Rythme choisi au départ', 'rythme', RYTHMES)),
+        rappelsPossibles && interrupteur('Rappel activé au départ', 'rappelNouveau')]),
+      rubrique('releve', 'landmark', 'Relevé de banque', () => 'Trouver tes abonnements tout seul', [
+        h('p', { class: 'doux' }, "Télécharge ton relevé sur le site de ta banque, au format CSV ou OFX, avec au moins 3 mois d'opérations. L'appli y cherche tes abonnements. Le relevé n'est ni gardé, ni envoyé."),
+        h('button', { class: 'gros', onclick: choisirReleve }, 'Importer un relevé'),
+        h('button', { class: 'gros', onclick: () => ouvrir('tutoReleve') }, 'Comment télécharger mon relevé ?')]),
+      rubrique('donnees', 'shield', 'Mes données', () => dossier ? 'Sauvegarde automatique activée' : 'Sauvegarder, restaurer, effacer', [
+        h('p', { class: 'doux' }, "Tes abonnements restent sur cet appareil. Garde une sauvegarde avant de changer d'appareil ou de désinstaller l'appli." + (window.Android ? '' : " Ton navigateur peut les effacer si tu vides ses données ou si tu ne reviens pas pendant longtemps.")),
+        peut('choisirDossier') && [
+          h('p', { class: 'doux', id: 'etat-dossier' }, etatDossier()),
+          h('button', { class: 'gros', onclick: () => Android.choisirDossier() }, dossier ? 'Changer de dossier' : 'Activer la sauvegarde automatique'),
+          dossier && h('button', { class: 'gros', onclick: () => { Android.oublierDossier(); afficher(); } }, 'Arrêter la sauvegarde automatique')],
+        h('button', { class: 'gros', onclick: sauvegarder }, 'Sauvegarder dans un fichier'),
+        h('button', { class: 'gros', onclick: choisirSauvegarde }, 'Restaurer une sauvegarde'),
+        h('button', { class: 'gros', onclick: () => message('Réinitialiser ?', "Les paramètres reviendront à leur valeur d'origine. Tes abonnements, ta monnaie et tes taux de change sont gardés.", 'Réinitialiser', () => {
+          reglages = Object.assign({}, REGLAGES, { devise: reglages.devise, taux: reglages.taux }); // sans eux, les prix changeraient de sens
+          enregistrerReglages();
+          afficher();
+        }) }, 'Réinitialiser les paramètres'),
+        abos.length > 0 && h('button', { class: 'gros discret', onclick: () => message('Éteindre tout le ciel ?', `Tes abonnements (${abos.length}) seront supprimés de cet appareil. Tes paramètres sont gardés.`, 'Tout effacer', () => {
+          abos = [];
+          enregistrer();
+          afficher();
+        }) }, 'Effacer tous les abonnements')]),
+      peut('majAuto') && rubrique('maj', 'download', 'Mises à jour', () => reglages.majAuto ? 'Automatiques' : 'Avec ton accord', [
         interrupteur('Installer les nouvelles versions toutes seules', 'majAuto'),
-        h('p', { class: 'doux' }, "Si c'est désactivé, l'appli te prévient et attend ton accord.")],
-
-      h('h2', {}, 'Aide'),
-      h('button', { class: 'gros', onclick: montrerNouveautes }, 'Voir les nouveautés'),
-      h('button', { class: 'gros', onclick: () => ouvrir('guide', 0) }, 'Revoir le guide'))
+        h('p', { class: 'doux' }, "Si c'est désactivé, l'appli te prévient et attend ton accord.")]),
+      rubrique('aide', 'rocket', 'Aide', () => 'Nouveautés et guide', [
+        h('button', { class: 'gros', onclick: montrerNouveautes }, 'Voir les nouveautés'),
+        h('button', { class: 'gros', onclick: () => ouvrir('guide', 0) }, 'Revoir le guide')]))
   ];
+}
+
+// Une rubrique repliée : icône, titre et réglage actuel (resume est une fonction : il suit les changements). Celles qu'on ouvre le restent.
+const rubriquesOuvertes = new Set();
+function rubrique(cle, icone, titre, resume, contenu) {
+  const petit = h('small', {}, resume()), suivre = () => { petit.textContent = resume(); };
+  const corps = h('div', { class: 'reglages rubrique-corps', onclick: suivre, oninput: suivre, onchange: suivre }, contenu);
+  const bloc = h('section', { class: 'rubrique' + (rubriquesOuvertes.has(cle) ? ' ouverte' : '') },
+    h('button', { class: 'rubrique-titre', 'aria-expanded': String(rubriquesOuvertes.has(cle)), onclick: e => {
+      const ouvre = !bloc.classList.contains('ouverte'), avant = bloc.offsetHeight;
+      rubriquesOuvertes[ouvre ? 'add' : 'delete'](cle);
+      e.currentTarget.setAttribute('aria-expanded', String(ouvre));
+      bloc.classList.toggle('ouverte', ouvre);
+      if (!mouvementPossible()) return;
+      const apres = bloc.offsetHeight;
+      bloc.animate([{ height: avant + 'px' }, { height: apres + 'px' }], { duration: 380, easing: 'cubic-bezier(.2,.8,.25,1)' });
+      if (!ouvre) return;
+      [...corps.children].forEach((c, i) => c.animate([{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none' }], { duration: 340, delay: 60 + i * 55, easing: 'ease-out', fill: 'backwards' }));
+      bloc.querySelector('.rubrique-icone svg').animate([{ transform: 'none' }, { transform: 'scale(1.35) rotate(-14deg)' }, { transform: 'scale(.95) rotate(8deg)' }, { transform: 'none' }], { duration: 520, easing: 'ease-out' });
+    } }, h('span', { class: 'rubrique-icone' }, dessin(icone, 22)), h('span', { class: 'nom' }, titre, petit), dessin('suite', 20)),
+    corps);
+  return bloc;
 }

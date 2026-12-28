@@ -13,7 +13,7 @@ function calendrier() {
     const d = new Date(debut.getFullYear(), debut.getMonth(), n);
     const du = prevus.filter(p => +p.d === +d);
     const taille = Math.min(16, 9 + Math.sqrt(du.reduce((s, p) => s + p.prix, 0)) * .8);
-    cases.push(h('div', { class: 'jour' + (ecart(d) === 0 ? ' auj' : '') + (du.length ? ' plein-jour' : ''), style: `--i:${n}` },
+    cases.push(h(du.length ? 'button' : 'div', { class: 'jour' + (ecart(d) === 0 ? ' auj' : '') + (du.length ? ' plein-jour' : ''), style: `--i:${n}`, 'aria-label': du.length && `${dateLongue(d)}, ${compter(du.length, 'prélèvement')}`, onclick: du.length ? e => ouvrirJour(d, du, e.currentTarget) : null },
       svg(34, 34, du.length ? etoile(17, 17, taille) : cercle(17, 17, 3, 'class="creux"'), '', 'point'),
       h('span', {}, String(n))));
   }

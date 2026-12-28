@@ -22,6 +22,7 @@ function remplacer(nom, id, mouvement = 'fondu') {
 let finMouvement;
 function afficher(mouvement) {
   const e = ECRANS[vue.nom];
+  retirerPassages();
   $('ecran').className = e.onglet ? '' : 'plein ' + vue.nom;
   clearTimeout(finMouvement);
   if (mouvement) {
@@ -35,6 +36,11 @@ function afficher(mouvement) {
   $('onglets').replaceChildren(...[['accueil', 'Accueil', 'maison'], ['calendrier', 'Calendrier', 'calendrier'], ['analyse', 'Analyse', 'analyse'], ['parametres', 'Paramètres', 'reglages']]
     .map(([nom, texte, d]) => h('button', { 'aria-current': onglet === nom && 'page', onclick: () => ouvrir(nom) }, dessin(d), texte)));
   animerAbonautes($('ecran'));
+  if (mouvement) {
+    mesurerFluidite();
+    if (grandMouvement() && vue.nom === 'calendrier') sansRisque(() => pluie(mouvement));
+    if (grandMouvement() && vue.nom === 'analyse') sansRisque(courir);
+  }
   proposerMiseAJour();
 }
 // Appelée par le bouton Retour d'Android. Renvoie false quand il faut quitter.

@@ -83,12 +83,14 @@ function barres(b) {
     const dessinBarres = svg(l, 176, `<path class="axe" d="M0 ${bas}H${l}"/>` + L.map((m, i) => {
       const x = i * pas + (pas - large) / 2, hp = y(m.paye), hv = Math.max(0, y(m.venir) - (m.paye ? 2 : 0));
       const milieu = Math.min(l - 36, Math.max(36, x + large / 2));
-      return `<g class="${i === choisi ? 'choisie' : ''}" style="--i:${i}">${m.venir ? (m.paye ? `<rect class="paye" x="${chiffre(x)}" y="${chiffre(bas - hp)}" width="${chiffre(large)}" height="${chiffre(hp)}"/>` : '') + barre(x, bas - y(tot(m)), hv, 'class="venir"') : barre(x, bas - hp, hp, 'class="paye"')}${i === choisi ? `<text class="nom" x="${chiffre(milieu)}" y="${chiffre(bas - y(tot(m)) - 10)}" text-anchor="middle">${echapper(montant(tot(m)))}</text>` : ''}<text class="doux" x="${chiffre(x + large / 2)}" y="168" text-anchor="middle">${echapper(m.court)}</text></g>`;
+      return `<g class="colonne${i === choisi ? ' choisie' : ''}" style="--i:${i}">${m.venir ? (m.paye ? `<rect class="paye" x="${chiffre(x)}" y="${chiffre(bas - hp)}" width="${chiffre(large)}" height="${chiffre(hp)}"/>` : '') + barre(x, bas - y(tot(m)), hv, 'class="venir"') : barre(x, bas - hp, hp, 'class="paye"')}${i === choisi ? `<text class="nom" x="${chiffre(milieu)}" y="${chiffre(bas - y(tot(m)) - 10)}" text-anchor="middle">${echapper(montant(tot(m)))}</text>` : ''}<text class="doux" x="${chiffre(x + large / 2)}" y="168" text-anchor="middle">${echapper(m.court)}</text></g>`;
     }).join(''), L.map(m => `${m.nom} : ${montant(tot(m))}`).join(', '), 'ciel barres');
     dessinBarres.onclick = e => {
       const cadre = dessinBarres.getBoundingClientRect();
+      const avant = choisi;
       choisi = Math.max(0, Math.min(L.length - 1, Math.floor((e.clientX - cadre.left) / cadre.width * L.length)));
       montrer();
+      sansRisque(() => sauter(boite.firstChild, avant));
     };
     boite.replaceChildren(dessinBarres);
   };

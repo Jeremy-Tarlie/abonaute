@@ -20,7 +20,7 @@ Vois ce que coûtent tes abonnements chaque mois, et sois prévenu avant chaque 
 | **Windows** | `abonaute-windows.exe` dans les [Releases](https://github.com/Jeremy-Tarlie/abonaute/releases). Non signé : Smart App Control peut le bloquer. | Si l'appli est ouverte |
 | **iPhone** iOS 16 ou plus | `abonaute.ipa` dans les [Releases](https://github.com/Jeremy-Tarlie/abonaute/releases). À installer avec [AltStore](https://altstore.io) ou [Sideloadly](https://sideloadly.io). | Oui |
 
-Le widget et la sauvegarde automatique n'existent que sur Android. Pour changer d'appareil : Paramètres, « Sauvegarder dans un fichier », puis « Restaurer une sauvegarde ».
+Le widget et la sauvegarde automatique n'existent que sur Android. Pour changer d'appareil : Paramètres, Mes données, « Sauvegarder dans un fichier », puis « Restaurer une sauvegarde ».
 
 ## Développer
 

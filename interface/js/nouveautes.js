@@ -1,6 +1,13 @@
 // Ce qui change à chaque version, de la plus récente à la plus ancienne. À compléter avant de publier un tag.
 
 const NOUVEAUTES = [
+  { version: '1.7', points: [
+    "Touche une étoile de ton ciel : tu plonges jusqu'à elle.",
+    'Calendrier : les prélèvements arrivent en étoiles filantes. Touche un jour étoilé pour voir ce qui est prélevé.',
+    'Analyse : une étoile fait pousser ton graphique.',
+    'Paramètres tout neufs : un petit paysage à tes couleurs, et des rubriques à déplier.',
+    "Sur les appareils anciens, les animations s'allègent toutes seules."
+  ] },
   { version: '1.6', points: [
     "Le petit abonaute prend vie : il danse, jongle, nage, s'endort… et ne fait jamais deux fois la même chose de suite.",
     'Pour le voir : Paramètres, puis « Revoir le guide ».'

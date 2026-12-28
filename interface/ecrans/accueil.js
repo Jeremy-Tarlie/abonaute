@@ -35,7 +35,7 @@ function alerteTaux() {
   const manquants = tauxManquants();
   return manquants.length > 0 && h('div', { class: 'alerte' }, dessin('analyse'),
     h('span', {}, `Les abonnements en ${manquants.join(' et ')} ne sont pas comptés : il manque le taux de change.`),
-    h('button', { onclick: () => ouvrir('parametres') }, 'Régler'));
+    h('button', { onclick: () => { rubriquesOuvertes.add('argent'); ouvrir('parametres'); } }, 'Régler'));
 }
 
 function accueil() {
@@ -83,21 +83,12 @@ function ciel() {
   const m = morceaux();
   if (m.length === 1) {
     return h('div', { class: 'un-ciel' },
-      constellation(m[0].abos.map(pourCiel), { noms: 3, poussiere: 45, toucher: i => etoileTouchee(m[0].abos[i], m[0].nom), titre: `${m[0].nom} : ${compter(m[0].n, 'abonnement')}` }),
+      constellation(m[0].abos.map(pourCiel), { noms: 3, poussiere: 45, toucher: (i, p) => plonger(m[0].abos[i], p), titre: `${m[0].nom} : ${compter(m[0].n, 'abonnement')}` }),
       h('p', {}, m[0].nom));
   }
   return h('div', { class: 'cieux' }, m.map(({ n, k, nom, abos }) => h('button', { class: !k || (k === m.length - 1 && k % 2) ? 'large' : '', onclick: () => ouvrir('constellation', k) },
     constellation(abos.map(pourCiel), !k ? { l: 350, h: 220, z: .8, mx: 20, my: 20 } : { l: 168, h: 120, z: .5, mx: 16, my: 14, sansJaune: true }),
     h('b', {}, nom), h('small', {}, compter(n, 'abonnement')))));
-}
-
-function etoileTouchee(abo, nom) {
-  const d = prochaine(abo);
-  const popup = dialogue('feuille', abo.nom,
-    h('div', { class: 'ligne' }, tuile(abo), h('span', { class: 'nom' }, abo.nom, h('small', {}, (d ? dans(d) : 'Date à compléter') + `, étoile de : ${nom}`)), h('span', { class: 'prix' }, montantDe(abo))),
-    h('div', { class: 'deux' },
-      h('button', { class: 'gros', onclick: () => popup.close() }, 'Fermer'),
-      h('button', { class: 'gros accent', onclick: () => { popup.close(); ouvrir('detail', abo.id); } }, 'Voir le détail')));
 }
 
 function groupes(liste) {
@@ -124,7 +115,7 @@ function ouvrirCiel() {
     h('div', { class: 'un-ciel', ontouchstart: e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, ontouchend: e => {
       const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
       if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) aller(dx < 0 ? 1 : -1);
-    } }, constellation(c.abos.map(pourCiel), { h: 330, noms: 2, mx: 50, my: 34, poussiere: 50, sansJaune: k > 0, toucher: i => etoileTouchee(c.abos[i], c.nom), titre: `${c.nom} : ${compter(c.n, 'abonnement')}` })),
+    } }, constellation(c.abos.map(pourCiel), { h: 330, noms: 2, mx: 50, my: 34, poussiere: 50, sansJaune: k > 0, toucher: (i, p) => plonger(c.abos[i], p), titre: `${c.nom} : ${compter(c.n, 'abonnement')}` })),
     m.length > 1 && h('div', { class: 'pages' },
       h('button', { class: 'rond', 'aria-label': 'Constellation précédente', disabled: !k && '', onclick: () => aller(-1) }, dessin('retour')),
       h('span', { role: 'img', 'aria-label': `Constellation ${k + 1} sur ${m.length}` }, m.map((_, i) => h('i', { class: i === k ? 'ici' : '' }))),

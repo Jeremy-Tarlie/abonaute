@@ -59,7 +59,7 @@ function figure(n, l, h, mx, my) {
   const xs = points.map(p => p[0]), ys = points.map(p => p[1]);
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
   const e = Math.min((l - 2 * mx) / (x1 - x0 || 1), (h - 2 * my) / (y1 - y0 || 1));
-  return { traits, points: points.map(([x, y]) => [(x - (x0 + x1) / 2) * e + l / 2, (y - (y0 + y1) / 2) * e + h / 2]) };
+  return { traits, e, points: points.map(([x, y]) => [(x - (x0 + x1) / 2) * e + l / 2, (y - (y0 + y1) / 2) * e + h / 2]) };
 }
 
 const chiffre = n => +n.toFixed(1);
@@ -93,10 +93,10 @@ function constellation(etoiles, o = {}) {
   const f = figure(etoiles.length, l, h, o.mx || 44, o.my || 30), P = f.points;
   const rayon = i => Math.min(10, 3 + Math.sqrt(Math.max(0, etoiles[i].taille)) * .8) * z;
   let s = f.traits.map(t => `<path class="trait trace" pathLength="1" stroke-width="${2 * z}" d="M${t.map(i => P[i].map(chiffre).join(' ')).join('L')}"/>`).join('');
+  if (!o.sansJaune) s += etoile(P[0][0], P[0][1], 23 * z, 'jaune astre-ciel prochaine');
   P.forEach(([x, y], i) => {
-    if (i || o.sansJaune) s += `<g class="allume" style="--i:${i}">${cercle(x, y, rayon(i) + 4 * z, `fill="${etoiles[i].couleur}" opacity=".35"`)}${cercle(x, y, rayon(i), 'class="etoile"')}</g>`;
+    if (i || o.sansJaune) s += `<g class="allume astre-ciel" style="--i:${i}">${cercle(x, y, rayon(i) + 4 * z, `fill="${etoiles[i].couleur}" opacity=".35"`)}${cercle(x, y, rayon(i), 'class="etoile"')}</g>`;
   });
-  if (!o.sansJaune) s += etoile(P[0][0], P[0][1], 23 * z);
 
   // Noms : on essaie plusieurs places autour de l'étoile et on garde celle qui gêne le moins
   const boites = [];
@@ -130,7 +130,7 @@ function constellation(etoiles, o = {}) {
     const x = (e.clientX - cadre.left) * k, y = (e.clientY - cadre.top) * k;
     let proche = 0, distance = Infinity;
     P.forEach((p, i) => { const d = Math.hypot(p[0] - x, p[1] - y); if (d < distance) { distance = d; proche = i; } });
-    if (distance < 34) o.toucher(proche);
+    if (distance < 34) o.toucher(proche, { i: proche, dessin, e: f.e, l, x: cadre.left + P[proche][0] / k, y: cadre.top + P[proche][1] / k, r: (proche || o.sansJaune ? rayon(proche) : 12) / k });
   };
   return dessin;
 }

@@ -128,14 +128,15 @@ function animerAbonautes(ecran) {
     let sac = [], premier = perso.dataset.premier;
     const suivant = () => {
       if (!perso.isConnected) return;
-      if (document.hidden || mouvementsReduits.matches) { setTimeout(suivant, 1000); return; }
+      const place = perso.getBoundingClientRect();
+      if (document.hidden || mouvementsReduits.matches || place.bottom < 0 || place.top > innerHeight) { setTimeout(suivant, 1000); return; }
       if (!sac.length) sac = possibles.map(nom => [Math.random(), nom]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
       if (sac.length > 1 && sac[0] === dernierGeste) sac.push(sac.shift());
       const nom = premier || sac[0];
       sac = sac.filter(n => n !== nom);
       premier = '';
       dernierGeste = nom;
-      setTimeout(suivant, faireGeste(perso, nom) + 500 + Math.random() * 700);
+      setTimeout(suivant, faireGeste(perso, nom) + (leger ? 4000 : 500) + Math.random() * 700);
     };
     setTimeout(suivant, 500);
   }
