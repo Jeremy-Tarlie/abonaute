@@ -58,15 +58,20 @@ function imageDuCiel(avecPrix, avecNoms) {
         c.moveTo(x, y - R); c.quadraticCurveTo(x + q, y - q, x + R, y); c.quadraticCurveTo(x + q, y + q, x, y + R); c.quadraticCurveTo(x - q, y + q, x - R, y); c.quadraticCurveTo(x - q, y - q, x, y - R);
         c.fill();
       } else { rond(x, y, r + 5 * z, vive(abo), .4); rond(x, y, r, '#ffffff'); }
-      if (avecNoms && ciel.n <= 9 && colonnes === 1) {
-        c.font = '600 32px Inter, sans-serif';
-        const demi = c.measureText(abo.nom).width / 2 + 20;
-        c.textAlign = 'center';
-        c.fillStyle = '#ffffff';
-        // Au-dessus quand une autre étoile est juste en dessous
-        const gene = P.some(([a, b], j) => j !== i && Math.abs(a - x) < demi + 20 && b > y && b - y < 130), marge = !i ? 23 * z : r;
-        c.fillText(abo.nom, Math.max(demi, Math.min(L - demi, x)), gene ? y - marge - 24 : y + marge + 46);
-      }
+    });
+    if (avecNoms && ciel.n <= 9 && colonnes === 1) ciel.abos.forEach((abo, i) => {
+      const [x, y] = P[i], r = Math.min(10, 3 + Math.sqrt(Math.max(0, parMois(abo))) * .8) * z;
+      c.font = '600 32px Inter, sans-serif';
+      const demi = c.measureText(abo.nom).width / 2 + 20;
+      c.textAlign = 'center';
+      c.fillStyle = '#ffffff';
+      // Au-dessus quand une autre étoile est juste en dessous
+      const gene = P.some(([a, b], j) => j !== i && Math.abs(a - x) < demi + 20 && b > y && b - y < 130), marge = !i ? 23 * z : r;
+      const place = [abo.nom, Math.max(demi, Math.min(L - demi, x)), gene ? y - marge - 24 : y + marge + 46];
+      c.strokeStyle = '#141940'; // contour : le nom reste lisible sur un trait
+      c.lineWidth = 14;
+      c.strokeText(...place);
+      c.fillText(...place);
     });
   });
   texte('Mon ciel', L / 2, 130, 76, '#ffffff');
