@@ -652,3 +652,6 @@ h2 + .infos { margin-top: 0; }
 .alerte + .un-ciel, .usage + .un-ciel, .alerte + .cieux, .usage + .cieux { margin-top: 16px; }
 dialog p.doux + .champ, dialog p.doux + form { margin-top: 14px; }
 .copain-scene + .sous-total { margin-top: 12px; }
+.haut + .doux { margin-top: 10px; }
+.bascule { gap: 14px; }
+.bascule:not(.nue) { padding-top: 8px; padding-bottom: 8px; }
