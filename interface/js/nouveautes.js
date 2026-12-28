@@ -1,6 +1,10 @@
 // Ce qui change à chaque version, de la plus récente à la plus ancienne. À compléter avant de publier un tag.
 
 const NOUVEAUTES = [
+  { version: '1.6', points: [
+    "Le petit abonaute prend vie : il danse, jongle, nage, s'endort… et ne fait jamais deux fois la même chose de suite.",
+    'Pour le voir : Paramètres, puis « Revoir le guide ».'
+  ] },
   { version: '1.5', points: [
     'Ton ciel prend vie : les constellations se tracent et les étoiles s\'allument une à une.',
     'Les écrans glissent, les graphiques grandissent et le petit abonaute flotte.',
