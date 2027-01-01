@@ -251,7 +251,9 @@ final class Ecran: UIViewController, WKNavigationDelegate, WKScriptMessageHandle
                 DispatchQueue.main.async { self.relirePermission() }
             }
         case "reglerNotifications":
-            if let page = URL(string: UIApplication.openNotificationSettingsURLString) { UIApplication.shared.open(page) }
+            var adresse = UIApplication.openSettingsURLString // avant iOS 16, seulement les réglages de l'appli
+            if #available(iOS 16.0, *) { adresse = UIApplication.openNotificationSettingsURLString }
+            if let page = URL(string: adresse) { UIApplication.shared.open(page) }
         case "sauvegarder":
             if textes.count == 2 { sauvegarder(textes[0], textes[1]) }
         case "partager":
