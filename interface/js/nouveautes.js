@@ -3,6 +3,7 @@
 const NOUVEAUTES = [
   { version: '1.15', points: [
     "Tes prix se mettent à jour tout seuls quand un service change de tarif. L'accueil te le dit, et tu peux annuler.",
+    "Abonnements en dollars, en livres… : le taux de change se met à jour tout seul, et leur prix est suivi dans le bon pays.",
     "Glisse un abonnement vers la gauche pour le modifier ou le résilier sans ouvrir sa page.",
     "Paramètres : une recherche, et le décor rangé à part.",
     "Sauvegarde : un mot de passe si tu veux, et un petit rappel quand la dernière est trop vieille.",

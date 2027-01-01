@@ -37,6 +37,7 @@ function parametres() {
   } }, dessin(d, 18), texte));
   // Taux de change des monnaies utilisées par les abonnements
   const taux = [...new Set(abos.map(deviseDe))].filter(d => d !== reglages.devise).map(d => {
+    if (tauxPublic(d)) return h('p', { class: 'doux' }, clairTaux(d));
     const saisie = h('input', { inputmode: 'decimal', autocomplete: 'off', maxlength: 12, placeholder: 'À remplir', value: tauxDe(d) ? ecrire(tauxDe(d)) : null, oninput: () => {
       if (!lireTaux(saisie.value)) return;
       changerTaux(d, lireTaux(saisie.value));
@@ -81,7 +82,16 @@ function parametres() {
         vibrationsPossibles() && interrupteur('Vibrations', 'vibrations')]),
       rubrique('argent', 'piggy-bank', 'Argent et budget', () => reglages.budget ? `Maximum ${enDevise(reglages.budget)} par mois` : 'Pas de maximum', [
         liste('Monnaie principale', 'devise', DEVISES, afficher),
+        taux.length > 0 && interrupteur('Taux de change automatiques', 'tauxAuto', () => {
+          // Les taux d'aujourd'hui servent de départ à qui veut les écrire lui-même
+          if (!reglages.tauxAuto) [...new Set(abos.map(deviseDe))].filter(d => d !== reglages.devise && !reglages.taux[cleTaux(d)]).forEach(d => { const n = enEuro(reglages.devise) / enEuro(d); if (n) changerTaux(d, Number(n.toPrecision(4))); });
+          enregistrerReglages();
+          prixCherches = 0;
+          chercherPrix();
+          afficher();
+        }),
         taux,
+        taux.length > 0 && reglages.tauxAuto && h('p', { class: 'doux' }, `Taux du ${dateLongue(lire(tauxPublics.date))}, mis à jour chaque semaine. Ta banque peut ajouter des frais.`),
         h('label', { class: 'champ' }, 'Maximum à dépenser en abonnements par mois', budget),
         erreur,
         groupesUtilises.length > 0 && [h('p', { class: 'doux' }, 'Maximum par mois, groupe par groupe (facultatif)'), parGroupe, erreurGroupe]]),
@@ -107,9 +117,9 @@ function parametres() {
         interrupteur('Suivre les prix sur internet', 'suivrePrix', () => { prixCherches = 0; chercherPrix(); }),
         interrupteur('Mettre à jour mes prix tout seul', 'prixAuto', comparerPrix),
         h('p', { class: 'doux' }, "Si tu payais l'ancien prix public, le nouveau le remplace et l'accueil te le dit : tu peux annuler. Un prix que tu as choisi toi-même n'est jamais changé."),
-        liste('Prix de quel pays ?', 'pays', [['auto', 'Selon ta monnaie'], ...Object.entries(PAYS).map(([cle, [nom]]) => [cle, nom])], () => { if (lierTarifs(abos)) enregistrer(); }),
+        liste('Prix de quel pays ?', 'pays', [['auto', 'Selon la monnaie'], ...Object.entries(PAYS).map(([cle, [nom]]) => [cle, nom])], () => { if (lierTarifs(abos)) enregistrer(); }),
         h('p', { class: 'doux' }, `L'appli télécharge la liste des prix publics (Netflix, Spotify…) et la compare aux tiens sur ton appareil${peut('suivrePrix') ? ', même fermée, pour te prévenir' : " à chaque ouverture"}. Tes abonnements ne sont jamais envoyés.`),
-        h('p', { class: 'doux' }, `${compter(prixSuivis(abos).length, 'abonnement')} suivi${prixSuivis(abos).length > 1 ? 's' : ''}. La liste ne contient que les services les plus connus : elle peut avoir du retard.`)]),
+        h('p', { class: 'doux' }, `${compter(prixSuivis(abos).length, 'abonnement')} suivi${prixSuivis(abos).length > 1 ? 's' : ''}. Un abonnement en dollars est comparé aux prix des États-Unis, un autre en livres à ceux du Royaume-Uni… La liste ne contient que les services les plus connus : elle peut avoir du retard.`)]),
       rubrique('langue', 'languages', 'Langue', () => ({ auto: `Celle de l'appareil`, fr: 'Français', en: 'English' })[reglages.langue], [
         liste("Langue de l'appli", 'langue', [['auto', "Celle de l'appareil"], ['fr', 'Français'], ['en', 'English']], () => location.reload())]),
       rubrique('nouveaux', 'plus', 'Nouveaux abonnements', () => reglages.rythme, [

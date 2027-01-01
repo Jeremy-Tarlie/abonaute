@@ -5,7 +5,7 @@ const path = require('node:path');
 
 const PAGE = path.join(__dirname, app.isPackaged ? 'interface' : '../interface', 'index.html');
 const ICONE = path.join(__dirname, 'icone.png');
-const PRIX = 'https://raw.githubusercontent.com/Jeremy-Tarlie/abonaute/main/interface/js/prix.js';
+const PUBLICS = ['prix.js', 'taux.js'].map(f => 'https://raw.githubusercontent.com/Jeremy-Tarlie/abonaute/main/interface/js/' + f);
 const RETARD_MAX = 2 * 24 * 60 * 60 * 1000;
 const CACHEE = '--cachee'; // lancée au démarrage de l'ordinateur, sans fenêtre
 
@@ -29,8 +29,8 @@ else {
 
 function demarrer() {
   Menu.setApplicationMenu(process.platform === 'darwin' ? Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }]) : null);
-  // La page ne lit sur Internet que la liste des prix publics (suiviprix.js), et n'a besoin d'aucune autorisation
-  session.defaultSession.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*', 'ws://*/*', 'wss://*/*'] }, ({ url }, repondre) => repondre({ cancel: url !== PRIX }));
+  // La page ne lit sur Internet que les prix publics et les taux de change (suiviprix.js), et n'a besoin d'aucune autorisation
+  session.defaultSession.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*', 'ws://*/*', 'wss://*/*'] }, ({ url }, repondre) => repondre({ cancel: !PUBLICS.includes(url) }));
   session.defaultSession.setPermissionRequestHandler((_, __, repondre) => repondre(false));
 
   try { rappels = JSON.parse(fs.readFileSync(fichierRappels(), 'utf8')); } catch (e) { /* premier lancement */ }

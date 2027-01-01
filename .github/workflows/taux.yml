@@ -1,0 +1,35 @@
+# Chaque lundi, met à jour les taux de change (interface/js/taux.js). Les applis installées les lisent sans nouvelle version.
+# Un envoi fait par cette action ne lance pas les autres : il ne construit rien.
+name: Taux de change
+
+on:
+  schedule:
+    - cron: '23 16 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  taux:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Lire les taux du jour
+        run: |
+          mkdir "$RUNNER_TEMP/taux"
+          npm pack --silent --pack-destination "$RUNNER_TEMP/taux" @fawazahmed0/currency-api@latest
+          tar -xzf "$RUNNER_TEMP"/taux/*.tgz -C "$RUNNER_TEMP/taux" package/v1/currencies/eur.json
+          node .github/taux.mjs "$RUNNER_TEMP/taux/package/v1/currencies/eur.json"
+          node --check interface/js/taux.js
+          TZ=Europe/Paris node --test tests/*.test.mjs
+      - name: Enregistrer
+        run: |
+          git diff --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Taux de change de la semaine' interface/js/taux.js
+          git pull --rebase
+          git push

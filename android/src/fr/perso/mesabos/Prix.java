@@ -26,9 +26,10 @@ final class Prix {
         prefs(c).edit().putString("suivis", json).apply();
     }
 
-    static String telecharger() throws IOException {
+    /** fichier : prix.js ou taux.js. */
+    static String telecharger(String fichier) throws IOException {
         if (Depot.NOM.isEmpty()) throw new IOException("Construit hors de GitHub");
-        return new String(MiseAJour.lire("https://raw.githubusercontent.com/" + Depot.NOM + "/main/interface/js/prix.js", TAILLE_MAX), "UTF-8");
+        return new String(MiseAJour.lire("https://raw.githubusercontent.com/" + Depot.NOM + "/main/interface/js/" + fichier, TAILLE_MAX), "UTF-8");
     }
 
     /** Appli fermée : une notification par abonnement et par nouveau prix. */
@@ -36,7 +37,7 @@ final class Prix {
         try {
             JSONArray suivis = new JSONArray(prefs(c).getString("suivis", "[]"));
             if (suivis.length() == 0) return;
-            String texte = telecharger();
+            String texte = telecharger("prix.js");
             int debut = texte.indexOf('{'), fin = texte.lastIndexOf('}');
             if (debut < 0 || fin < debut) throw new IOException("Liste de prix illisible");
             JSONObject tout = new JSONObject(texte.substring(debut, fin + 1)), autres = tout.optJSONObject("pays");

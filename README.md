@@ -44,7 +44,7 @@ GitHub Actions construit les applis à chaque envoi sur `main`. Le site n'est pu
 
 La clé `android/cle.keystore` signe l'APK. Garde-la en lieu sûr et ne la publie pas : sans elle, les mises à jour ne s'installent plus. GitHub la lit dans le secret `CLE_BASE64`.
 
-Pour annoncer un changement de prix, modifie `interface/js/prix.js` (le prix et la date) sur `main` : les applis installées le lisent sans nouvelle version.
+Pour annoncer un changement de prix, modifie `interface/js/prix.js` (le prix et la date) sur `main` : les applis installées le lisent sans nouvelle version. Les taux de change (`interface/js/taux.js`) se mettent à jour de la même façon, chaque lundi, par `.github/workflows/taux.yml`.
 
 ## Licence
 

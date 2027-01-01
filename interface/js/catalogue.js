@@ -32,6 +32,20 @@ function lirePrixPublics(texte) {
     return Object.keys(prix).length ? { date: lu.date, prix, pays } : null;
   } catch (e) { return null; }
 }
+// De même pour les taux de change : toutes les monnaies de l'appli doivent y être
+function lireTauxPublics(texte) {
+  try {
+    const lu = JSON.parse(texte.slice(texte.indexOf('{'), texte.lastIndexOf('}') + 1)), euro = {};
+    if (!estDate(lu.date)) return null;
+    for (const [code] of DEVISES) if (code !== 'EUR') {
+      if (!(typeof lu.euro[code] === 'number' && lu.euro[code] > 0 && lu.euro[code] < 1e6)) return null;
+      euro[code] = lu.euro[code];
+    }
+    return { date: lu.date, euro };
+  } catch (e) { return null; }
+}
+let tauxPublics = TAUX;
+const garderTaux = lu => { if (lu && lu.date > tauxPublics.date) tauxPublics = lu; };
 let publics = PRIX;
 const garderPublics = lu => { if (lu && lu.date > publics.date) publics = lu; };
 
@@ -41,6 +55,11 @@ function paysPrix() {
   if (reglages.devise === 'EUR') return /-BE$/i.test(navigator.language || '') ? 'be' : 'fr';
   return Object.keys(PAYS).find(p => PAYS[p][1] === reglages.devise) || 'fr';
 }
+// Un abonnement payé dans une autre monnaie se compare au pays de cette monnaie ; '' si on n'a pas ses prix
+function paysPour(devise) {
+  const p = paysPrix();
+  return PAYS[p][1] === devise ? p : Object.keys(PAYS).find(x => PAYS[x][1] === devise) || '';
+}
 const prixDe = pays => pays === 'fr' ? publics.prix : (publics.pays || {})[pays] || {};
 // Un abonnement suivi garde le pays de son prix ; sans pays, c'est la France
 const paysDe = tarif => tarif.pays || 'fr';
@@ -48,7 +67,7 @@ const deviseTarif = tarif => PAYS[paysDe(tarif)][1];
 const formuleDe = tarif => prixDe(paysDe(tarif))[tarif.cle];
 const suivable = a => a.statut !== 'fini' && a.tarif && deviseDe(a) === deviseTarif(a.tarif);
 
-const formules = service => Object.entries(prixDe(paysPrix())).filter(([cle]) => cle.startsWith(service + '/')).map(([cle, f]) => ({ cle, nom: f.nom, prix: f.prix, rythme: f.rythme || 'Par mois' }));
+const formules = (service, pays = paysPrix()) => Object.entries(prixDe(pays)).filter(([cle]) => cle.startsWith(service + '/')).map(([cle, f]) => ({ cle, nom: f.nom, prix: f.prix, rythme: f.rythme || 'Par mois' }));
 function serviceDe(nom) {
   const n = sansAccent(nom);
   return Object.keys(CONNUS).find(s => [CONNUS[s][0], ...CONNUS[s].slice(4)].some(x => sansAccent(x) === n)) || '';
@@ -56,11 +75,11 @@ function serviceDe(nom) {
 // abo.tarif : { cle, prix, pays }, la formule suivie et le dernier prix public connu de l'utilisateur.
 // Un abonnement déjà là n'est suivi que si son prix est exactement celui d'une formule : dans le doute, rien.
 function lierTarifs(abos) {
-  const pays = paysPrix();
   let change = false;
   abos.forEach(a => {
-    if (a.tarif || a.statut === 'fini' || deviseDe(a) !== PAYS[pays][1]) return;
-    const f = formules(serviceDe(a.nom)).filter(x => x.prix === prix(a) && x.rythme === a.rythme);
+    const pays = paysPour(deviseDe(a));
+    if (a.tarif || a.statut === 'fini' || !pays) return;
+    const f = formules(serviceDe(a.nom), pays).filter(x => x.prix === prix(a) && x.rythme === a.rythme);
     if (f.length !== 1) return;
     a.tarif = { cle: f[0].cle, prix: String(f[0].prix), ...(pays !== 'fr' && { pays }) };
     change = true;

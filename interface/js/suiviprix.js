@@ -1,16 +1,28 @@
-// Lecture des prix publics sur internet. Seul ce fichier est téléchargé : aucun abonnement n'est envoyé,
+// Lecture des prix publics et des taux de change sur internet. Seuls ces deux fichiers sont téléchargés : aucun abonnement n'est envoyé,
 // la comparaison se fait sur l'appareil (voir catalogue.js).
 
-const ADRESSE_PRIX = 'https://raw.githubusercontent.com/Jeremy-Tarlie/abonaute/main/interface/js/prix.js';
+const ADRESSE = 'https://raw.githubusercontent.com/Jeremy-Tarlie/abonaute/main/interface/js/';
 let prixCherches = 0;
 
 function chercherPrix() {
-  if (!reglages.suivrePrix || Date.now() - prixCherches < 6 * 3600000) return;
+  if (!(reglages.suivrePrix || reglages.tauxAuto) || Date.now() - prixCherches < 6 * 3600000) return;
   prixCherches = Date.now();
   if (peut('chercherPrix')) return Android.chercherPrix(); // la page Android n'a pas accès à internet
-  if (window.fetch) fetch(ADRESSE_PRIX, { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' }).then(r => r.ok ? r.text() : '').then(prixLus).catch(() => {});
+  const lire = (fichier, suite) => fetch(ADRESSE + fichier, { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' }).then(r => r.ok ? r.text() : '').then(suite).catch(() => {});
+  if (!window.fetch) return;
+  if (reglages.suivrePrix) lire('prix.js', prixLus);
+  if (reglages.tauxAuto) lire('taux.js', tauxLus);
 }
-// Appelée aussi par Android avec le fichier téléchargé
+// Appelées aussi par Android avec les fichiers téléchargés
+function tauxLus(texte) {
+  const lu = lireTauxPublics(texte || '');
+  if (!lu || lu.date <= tauxPublics.date) return;
+  localStorage.setItem('taux', JSON.stringify(lu));
+  garderTaux(lu);
+  if (!reglages.tauxAuto || !abos.some(a => deviseDe(a) !== reglages.devise)) return;
+  planifier(); // le widget montre aussi le total
+  if (!fenetre && ['accueil', 'detail', 'liste', 'analyse'].includes(vue.nom) && !vue.cherche) afficher();
+}
 function prixLus(texte) {
   const lu = lirePrixPublics(texte || '');
   if (!lu || lu.date <= publics.date) return;
@@ -26,6 +38,7 @@ function comparerPrix() {
 // Au démarrage, avant le premier affichage : les prix téléchargés la dernière fois
 function lirePrixGardes() {
   garderPublics(lirePrixPublics(localStorage.getItem('prix') || ''));
+  garderTaux(lireTauxPublics(localStorage.getItem('taux') || ''));
   comparerPrix();
 }
 

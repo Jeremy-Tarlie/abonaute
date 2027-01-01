@@ -7,6 +7,7 @@ const REGLAGES = {
   total: 'mois', tri: 'date', finis: true, masquer: false,
   devise: 'EUR', budget: 0, // budget par mois, 0 = aucun
   budgetVu: '', // 'tenu' ou 'depasse' la dernière fois : l'abonaute réagit quand cela change
+  tauxAuto: true, // taux de change publics (voir taux.js), sinon ceux écrits à la main
   taux: {}, // { 'USD>EUR': 0.92 } : valeur d'une unité dans la monnaie principale
   rythme: 'Par mois', rappelNouveau: true, // pour les nouveaux abonnements
   rappels: true, jours: 2, heure: 9, prixRappel: true,
@@ -106,8 +107,11 @@ function prochaine(abo) {
 const prix = abo => Number(abo.prix) || 0;
 const deviseDe = abo => abo.devise || reglages.devise;
 const cleTaux = devise => `${devise}>${reglages.devise}`;
-// 0 si l'utilisateur n'a pas donné le taux : l'abonnement n'est alors pas compté, et l'accueil le signale
-const tauxDe = devise => devise === reglages.devise ? 1 : reglages.taux[cleTaux(devise)] || 0;
+// Taux public : ce que vaut une unité de cette monnaie dans la monnaie principale, ou 0
+const enEuro = devise => devise === 'EUR' ? 1 : tauxPublics.euro[devise];
+const tauxPublic = devise => reglages.tauxAuto && enEuro(reglages.devise) / enEuro(devise) || 0;
+// 0 si le taux manque : l'abonnement n'est alors pas compté, et l'accueil le signale
+const tauxDe = devise => devise === reglages.devise ? 1 : tauxPublic(devise) || reglages.taux[cleTaux(devise)] || 0;
 const maPart = abo => prix(abo) / (abo.partage || 1);
 const cout = abo => maPart(abo) * tauxDe(deviseDe(abo)); // ma part, dans la monnaie principale
 

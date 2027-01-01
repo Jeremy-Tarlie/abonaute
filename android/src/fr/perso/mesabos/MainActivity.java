@@ -354,14 +354,15 @@ public class MainActivity extends Activity {
             Prix.suivre(getApplicationContext(), json);
         }
 
-        /** Télécharge les prix publics puis les rend à la page. Sans connexion, rien ne se passe. */
+        /** Télécharge les prix publics et les taux de change puis les rend à la page. Sans connexion, rien ne se passe. */
         @JavascriptInterface
         public void chercherPrix() {
             new Thread() {
                 @Override
                 public void run() {
                     try {
-                        dansLaPage("prixLus(" + JSONObject.quote(Prix.telecharger()) + ")");
+                        dansLaPage("prixLus(" + JSONObject.quote(Prix.telecharger("prix.js")) + ")");
+                        dansLaPage("tauxLus(" + JSONObject.quote(Prix.telecharger("taux.js")) + ")");
                     } catch (IOException | RuntimeException e) {
                         Log.w("MesAbos", "Prix publics inaccessibles", e);
                     }

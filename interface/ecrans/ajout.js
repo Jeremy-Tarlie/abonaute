@@ -45,6 +45,7 @@ function ajout(abo) {
   const montrerTaux = () => {
     champPrix.placeholder = enDevise(0, choix.devise || undefined);
     champTaux.value = choix.devise && tauxDe(choix.devise) ? ecrire(tauxDe(choix.devise)) : '';
+    if (choix.devise && tauxPublic(choix.devise)) return blocTaux.replaceChildren(h('p', { class: 'note' }, `${clairTaux(choix.devise)}. Ce taux se met à jour tout seul.`));
     blocTaux.replaceChildren(...(choix.devise ? [champ(`1 ${choix.devise} vaut combien de ${reglages.devise} ?`, champTaux)] : []));
   };
   if (choix.devise === reglages.devise) choix.devise = '';
@@ -52,6 +53,7 @@ function ajout(abo) {
     choix.devise = champDevise.value;
     montrerTaux();
     montrerPasse();
+    if (serviceChoisi) montrerFormules(serviceChoisi, false);
   } }, DEVISES.map(([code, nom]) => h('option', { value: code === reglages.devise ? '' : code, selected: code === (choix.devise || reglages.devise) && '' }, nom)));
   montrerTaux();
   const champEssai = saisieDate(abo && abo.essai);
@@ -86,8 +88,11 @@ function ajout(abo) {
   const blocRythme = h('div', { class: 'rythmes' }), blocFormules = h('div', {});
   const montrerRythme = () => blocRythme.replaceChildren(groupe(choix, 'rythme', RYTHMES, () => montrerPasse()));
   montrerRythme();
-  const montrerFormules = service => {
-    const pays = paysPrix(), L = formules(service), boutons = L.map(f => h('button', { class: 'puce', onclick: e => prendre(f, e.currentTarget) }, `${f.nom}, ${enDevise(f.prix, PAYS[pays][1])}`));
+  let serviceChoisi = '';
+  // Les prix du pays de la monnaie choisie. remplir : une seule formule, autant la prendre
+  const montrerFormules = (service, remplir = true) => {
+    serviceChoisi = service;
+    const pays = paysPour(choix.devise || reglages.devise), L = pays ? formules(service, pays) : [], boutons = L.map(f => h('button', { class: 'puce', onclick: e => prendre(f, e.currentTarget) }, `${f.nom}, ${enDevise(f.prix, PAYS[pays][1])}`));
     const prendre = (f, b) => {
       tarif = { cle: f.cle, prix: String(f.prix), ...(pays !== 'fr' && { pays }) };
       champPrix.value = ecrire(f.prix.toFixed(2));
@@ -100,7 +105,7 @@ function ajout(abo) {
     };
     blocFormules.replaceChildren(...(L.length ? [h('div', { class: 'puces' }, boutons), h('p', { class: 'note' }, `Prix relevés le ${lire(publics.date).toLocaleDateString(LOCALE)}, à vérifier. Écris le tien s'il est différent.`)]
       : [h('p', { class: 'note' }, 'Écris le prix que tu paies.')]));
-    if (L.length === 1) prendre(L[0], boutons[0]);
+    if (remplir && L.length === 1) prendre(L[0], boutons[0]);
   };
   const rapides = !abo && h('div', { class: 'rapides', role: 'group', 'aria-label': 'Ajout rapide' }, Object.entries(CONNUS).map(([cle, [nom, icone, couleur, lettres]]) => h('button', { onclick: e => {
     Object.assign(choix, { icone, couleur, lettres });
@@ -134,7 +139,7 @@ function ajout(abo) {
     if (depuis > jourMeme) { erreur.textContent = '« Abonné depuis » ne peut pas être dans le futur.'; champDepuis.focus(); return; }
     if (fini && champFin.value > jourMeme) { erreur.textContent = 'La date de résiliation ne peut pas être dans le futur.'; champFin.focus(); return; }
     if (champPartage.value && !(Number(champPartage.value) >= 1 && Number(champPartage.value) <= 20)) return refuser('Le partage va de 1 à 20 personnes.', champPartage);
-    if (choix.devise && !lireTaux(champTaux.value)) return refuser(`Indique le taux de change, par exemple 0,92.`, champTaux);
+    if (choix.devise && !tauxPublic(choix.devise) && !lireTaux(champTaux.value)) return refuser(`Indique le taux de change, par exemple 0,92.`, champTaux);
     const texteFutur = lirePrix(champFuturPrix.value), lien = lireLien(champLien.value);
     if (!fini) {
       if (texteFutur && !estPrix(texteFutur)) return refuser('Écris le prix prévu, par exemple 19,99.', champFuturPrix);
@@ -161,13 +166,14 @@ function ajout(abo) {
     const premier = abo && (dejaPaye || !aChange) && (abo.debut || abo.date);
     cible.debut = premier && premier < nouvelleDate ? premier : nouvelleDate;
     Object.assign(cible, choix, { nom, prix: texte, date: nouvelleDate });
-    if (choix.devise) {
+    if (choix.devise && !tauxPublic(choix.devise)) {
       changerTaux(choix.devise, lireTaux(champTaux.value));
       enregistrerReglages();
     }
     // Le suivi tient tant que le service reste le même
     if (tarif && (serviceDe(nom) !== tarif.cle.split('/')[0] || choix.rythme !== (formuleDe(tarif) || {}).rythme && choix.rythme !== 'Par mois')) tarif = null;
     if (tarif && formuleDe(tarif) && formuleDe(tarif).prix === Number(texte)) tarif = { ...tarif, prix: texte };
+    if (tarif && deviseTarif(tarif) !== (choix.devise || reglages.devise)) tarif = null; // monnaie changée : ce n'est plus le même prix public
     if (tarif) { tarif = { ...tarif }; delete tarif.maj; } // le prix vient d'être revu à la main
     const facultatifs = { payeur: champPayeur.value, tarif, amis, devise: choix.devise, partage: partage(), lien, compte: champCompte.value.trim(), notes: champNotes.value.trim() };
     if (!fini) Object.assign(facultatifs, {
@@ -178,6 +184,7 @@ function ajout(abo) {
     if (depuis) cible.depuis = depuis; else delete cible.depuis;
     if (fini) { if (champFin.value) cible.fin = champFin.value; else delete cible.fin; }
     if (!abo) abos.push(cible);
+    lierTarifs(abos);
     enregistrer();
     if (!abo) vibrer('etoile');
     if (choix.rappel && reglages.rappels && peut('demanderNotifications')) Android.demanderNotifications();
