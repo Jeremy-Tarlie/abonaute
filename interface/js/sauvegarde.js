@@ -4,7 +4,7 @@ const contenuSauvegarde = () => JSON.stringify({ appli: 'mes-abos', version: 3, 
 
 const nomSauvegarde = () => `abonaute-${iso(aujourdhui())}.json`;
 
-const sauvegarder = () => preparerSauvegarde('Sauvegarder', "Un fichier avec tous tes abonnements et tes paramètres, à garder en lieu sûr.", ecrireSauvegarde);
+const sauvegarder = () => preparerSauvegarde('Sauvegarder', "Tes abonnements sont seulement sur cet appareil. S'il est perdu ou cassé, ce fichier les ramène. Garde-le ailleurs : e-mail, ordinateur, stockage en ligne…", ecrireSauvegarde);
 function ecrireSauvegarde(contenu) {
   enregistrerFichier(nomSauvegarde(), contenu, 'application/json');
   if (!window.Android || SYSTEME !== 'Android') sauvegardeFaite(); // Android dit lui-même quand le fichier est écrit
@@ -34,7 +34,7 @@ function preparerSauvegarde(titre, texte, suite, plusTard) {
     chiffrementPossible() && [
       h('label', { class: 'champ' }, 'Mot de passe (facultatif)', champ),
       aide, erreur,
-      h('p', { class: 'doux' }, "Avec un mot de passe, personne d'autre ne peut lire le fichier. Note-le bien : si tu l'oublies, le fichier est perdu.")],
+      h('p', { class: 'doux' }, "Utile si tu envoies le fichier par e-mail ou en ligne : sans le mot de passe, personne ne peut le lire. Ne l'oublie pas, on ne peut pas le retrouver.")],
     h('div', { class: 'bas' }, bouton, plusTard
       ? h('button', { class: 'gros', onclick: () => { popup.close(); plusTard(); } }, 'Plus tard')
       : h('button', { class: 'gros', onclick: () => popup.close() }, 'Annuler')));
