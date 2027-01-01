@@ -23,6 +23,8 @@ import android.util.SizeF;
 import android.util.TypedValue;
 import android.view.View;
 import android.widget.RemoteViews;
+import java.io.IOException;
+import java.io.InputStream;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -31,6 +33,8 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.NoSuchElementException;
+import java.util.Scanner;
 import java.util.Map;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -66,14 +70,38 @@ public class Widget extends AppWidgetProvider {
         toutDessiner(c);
     }
 
-    /** L'appli est-elle en anglais ? Avant son premier lancement, la langue du téléphone décide. */
-    static boolean anglais(Context c) {
+    private static JSONObject textes; // langues/natif.json : par langue, le français et sa traduction
+
+    private static synchronized JSONObject textes(Context c) {
+        if (textes == null) {
+            try (InputStream f = c.getAssets().open("langues/natif.json"); Scanner s = new Scanner(f, "UTF-8").useDelimiter("\\A")) {
+                textes = new JSONObject(s.next());
+            } catch (IOException | JSONException | NoSuchElementException e) {
+                Log.e("MesAbos", "Traductions illisibles", e);
+                textes = new JSONObject();
+            }
+        }
+        return textes;
+    }
+
+    /** Langue de l'appli. Avant son premier lancement, celle du téléphone décide. */
+    static String langue(Context c) {
         String langue = lire(c).optString("langue");
-        return langue.isEmpty() ? !Locale.getDefault().getLanguage().equals("fr") : langue.equals("en");
+        if (langue.isEmpty()) langue = Locale.getDefault().getLanguage();
+        return langue.equals("fr") || textes(c).has(langue) ? langue : "en";
+    }
+
+    /** Pour écrire les dates et les prix comme dans la langue de l'appli. */
+    static Locale region(Context c) {
+        String langue = langue(c);
+        return new Locale(langue, langue.equals("en") ? "GB" : langue.toUpperCase(Locale.ROOT));
     }
 
     static String dit(Context c, String francais, String anglais) {
-        return anglais(c) ? anglais : francais;
+        String langue = langue(c);
+        if (langue.equals("fr")) return francais;
+        JSONObject t = textes(c).optJSONObject(langue);
+        return t == null ? anglais : t.optString(francais, anglais);
     }
 
     private static void toutDessiner(Context c) {
@@ -109,7 +137,6 @@ public class Widget extends AppWidgetProvider {
     /** Dessine pour une taille en dp. */
     static RemoteViews dessiner(Context c, float l, float h) {
         JSONObject o = lire(c);
-        boolean en = anglais(c);
         // Un texte agrandi dans les réglages du téléphone prend plus de place
         float zoom = Math.max(1, c.getResources().getConfiguration().fontScale), ligne = HAUTEUR_LIGNE * zoom;
         boolean etroit = l < 230, bande = h < 96 * zoom && !etroit, grand = !etroit && h >= 300 * zoom;
@@ -160,15 +187,14 @@ public class Widget extends AppWidgetProvider {
         place = Math.max(0, Math.min(place, prochains.size()));
         vue.setViewVisibility(R.id.sous, sousVisible ? View.VISIBLE : View.GONE);
         vue.removeAllViews(R.id.lignes);
-        for (int i = 0; i < place; i++) vue.addView(R.id.lignes, ligne(c, prochains.get(i), etroit || !grand && l < 300 * zoom, grand || l >= 420 * zoom, texte, doux, alerte, en));
+        for (int i = 0; i < place; i++) vue.addView(R.id.lignes, ligne(c, prochains.get(i), etroit || !grand && l < 300 * zoom, grand || l >= 420 * zoom, texte, doux, alerte));
         vue.setViewVisibility(R.id.lignes, place > 0 ? View.VISIBLE : View.GONE);
 
         if (!etroit && !bande) {
             vue.setViewVisibility(R.id.budget, budget == null || (!grand && h < 104 * zoom) ? View.GONE : View.VISIBLE);
             boolean depasse = budget != null && budget.optDouble("part") > 1.0001;
             if (budget != null) {
-                String reste = budget.optString("texte");
-                vue.setTextViewText(R.id.budget, court ? reste.split(en ? " of " : " sur ")[0] : reste);
+                vue.setTextViewText(R.id.budget, budget.optString(court && budget.has("court") ? "court" : "texte"));
                 vue.setTextColor(R.id.budget, depasse ? alerte : doux);
             }
             float hautCiel = grand ? h - 22 - 42 - 18 * zoom - (budget == null ? 0 : 12 + 18 * zoom) - 4 - bas - place * ligne
@@ -179,7 +205,7 @@ public class Widget extends AppWidgetProvider {
             if (visible) {
                 String premier = prochains.isEmpty() ? "" : prochains.get(0).optString("id");
                 vue.setImageViewBitmap(R.id.ciel, ciel(c, ciel, premier, grand ? l - 32 : (l - 42) / 2.25f, hautCiel, clair, accent));
-                vue.setContentDescription(R.id.ciel, (en ? "Constellation: " : "Constellation : ") + ciel.optString("nom"));
+                vue.setContentDescription(R.id.ciel, dit(c, "Constellation : ", "Constellation: ") + ciel.optString("nom"));
             }
             if (grand) {
                 vue.setTextViewText(R.id.conseil, conseil);
@@ -195,14 +221,14 @@ public class Widget extends AppWidgetProvider {
         return vue;
     }
 
-    private static RemoteViews ligne(Context c, JSONObject p, boolean serre, boolean large, int texte, int doux, int alerte, boolean en) {
+    private static RemoteViews ligne(Context c, JSONObject p, boolean serre, boolean large, int texte, int doux, int alerte) {
         RemoteViews vue = new RemoteViews(c.getPackageName(), R.layout.widget_ligne);
         boolean resilier = p.optBoolean("resilier");
-        String prix = p.optString("prix"), quand = quand(p.optString("jour"), en);
+        String prix = p.optString("prix"), quand = quand(c, p.optString("jour"));
         vue.setTextViewText(R.id.nom, p.optString("nom"));
         vue.setTextColor(R.id.nom, texte);
         // Étroit : le prix passe sous le nom
-        vue.setTextViewText(R.id.date, serre ? prix + ", " + (en ? quand.replaceFirst("^To", "to") : quand.replace("Aujourd'hui", "auj.").toLowerCase(Locale.FRANCE)) : resilier && large ? quand + (en ? ", to cancel" : ", à résilier") : quand);
+        vue.setTextViewText(R.id.date, serre ? prix + ", " + enLigne(c, quand) : resilier && large ? quand + dit(c, ", à résilier", ", to cancel") : quand);
         vue.setTextColor(R.id.date, resilier ? alerte : doux);
         vue.setTextViewText(R.id.prix, prix);
         vue.setTextColor(R.id.prix, texte);
@@ -210,6 +236,14 @@ public class Widget extends AppWidgetProvider {
         vue.setInt(R.id.point, "setColorFilter", couleur(p.optString("couleur"), 0xff7f8ff0));
         vue.setOnClickPendingIntent(R.id.ligne, ouvrir(c, p.optString("id")));
         return vue;
+    }
+
+    /** Le jour au milieu d'une ligne : sans majuscule, sauf les jours anglais, et les noms allemands. */
+    private static String enLigne(Context c, String quand) {
+        String langue = langue(c);
+        if (langue.equals("fr")) quand = quand.replace("Aujourd'hui", "auj.");
+        boolean garder = (langue.equals("en") || langue.equals("de")) && !quand.equals(dit(c, "Aujourd'hui", "Today")) && !quand.equals(dit(c, "Demain", "Tomorrow"));
+        return garder ? quand : quand.substring(0, 1).toLowerCase(region(c)) + quand.substring(1);
     }
 
     /** Ouvre l'appli, ou directement un abonnement. */
@@ -239,16 +273,18 @@ public class Widget extends AppWidgetProvider {
     }
 
     /** « Aujourd'hui », « Demain », « Vendredi » dans la semaine, puis « 3 janvier ». */
-    private static String quand(String jour, boolean en) {
+    private static String quand(Context c, String jour) {
         try {
             SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT);
             Date d = format.parse(jour);
             long n = Math.round((d.getTime() - format.parse(format.format(new Date())).getTime()) / 864e5);
-            if (n == 0) return en ? "Today" : "Aujourd'hui";
-            if (n == 1) return en ? "Tomorrow" : "Demain";
-            if (en) return new SimpleDateFormat(n < 7 ? "EEEE" : "d MMMM", Locale.UK).format(d);
-            String nom = new SimpleDateFormat(n < 7 ? "EEEE" : "d MMMM", Locale.FRANCE).format(d);
-            return n < 7 ? nom.substring(0, 1).toUpperCase(Locale.FRANCE) + nom.substring(1) : nom.replaceFirst("^1 ", "1er ");
+            if (n == 0) return dit(c, "Aujourd'hui", "Today");
+            if (n == 1) return dit(c, "Demain", "Tomorrow");
+            Locale region = region(c);
+            String langue = region.getLanguage();
+            boolean de = langue.equals("es") || langue.equals("pt"); // « 3 de enero », « 3. Januar »
+            String nom = new SimpleDateFormat(n < 7 ? "EEEE" : de ? "d 'de' MMMM" : langue.equals("de") ? "d. MMMM" : "d MMMM", region).format(d);
+            return n < 7 ? nom.substring(0, 1).toUpperCase(region) + nom.substring(1) : langue.equals("fr") ? nom.replaceFirst("^1 ", "1er ") : nom;
         } catch (ParseException e) {
             return jour;
         }

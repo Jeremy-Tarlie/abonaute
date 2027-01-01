@@ -2,6 +2,7 @@
 
 const NOUVEAUTES = [
   { version: '1.15', points: [
+    "Abonaute parle aussi espagnol, allemand, italien, portugais et néerlandais : Paramètres, « Langue ».",
     "L'appli lit elle-même les prix sur les sites officiels : Netflix, Spotify, Disney+, Apple, PlayStation, Basic-Fit…",
     "Nouvelles fenêtres animées : l'abonaute joue chaque sujet, pour comprendre d'un coup d'œil.",
     "Tes prix se mettent à jour tout seuls quand un service change de tarif. L'accueil te le dit, et tu peux annuler.",

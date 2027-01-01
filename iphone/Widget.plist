@@ -7,7 +7,7 @@
 	<key>CFBundleExecutable</key><string>AbonauteWidget</string>
 	<key>CFBundleIdentifier</key><string>fr.perso.mesabos.widget</string>
 	<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
-	<key>CFBundleLocalizations</key><array><string>fr</string><string>en</string></array>
+	<key>CFBundleLocalizations</key><array><string>fr</string><string>en</string><string>es</string><string>de</string><string>it</string><string>pt</string><string>nl</string></array>
 	<key>CFBundleName</key><string>AbonauteWidget</string>
 	<key>CFBundlePackageType</key><string>XPC!</string>
 	<key>CFBundleShortVersionString</key><string>1.14</string>

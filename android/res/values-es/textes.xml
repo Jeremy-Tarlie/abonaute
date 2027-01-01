@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="importer">Importar en Abonaute</string>
+    <string name="widget">Total de suscripciones y próximo cobro</string>
+    <string name="par_mois">al mes</string>
+    <string name="demain">Mañana</string>
+    <string name="vendredi">Viernes</string>
+    <string name="musique">Música</string>
+</resources>

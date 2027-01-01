@@ -21,6 +21,7 @@ compiler -module-name AbonauteAppli -o "$APPLI/Abonaute" iphone/Application.swif
 compiler -module-name AbonauteWidget -application-extension -Xlinker -e -Xlinker _NSExtensionMain -o "$WIDGET/AbonauteWidget" iphone/Widget.swift iphone/Partage.swift
 cp -R interface "$APPLI/interface"
 cp iphone/pont.js "$APPLI/"
+cp interface/langues/natif.json "$WIDGET/"
 icone() { sips -z "$1" "$1" iphone/icone.png --out "$APPLI/$2.png" > /dev/null; }
 icone 120 icone@2x
 icone 180 icone@3x
@@ -30,7 +31,13 @@ icone 152 icone-ipad@2x~ipad
 cp iphone/Info.plist "$APPLI/"
 cp iphone/Widget.plist "$WIDGET/Info.plist"
 # Seul texte que iOS lit lui-même : la raison de Face ID
-mkdir -p "$APPLI/en.lproj" && echo '"NSFaceIDUsageDescription" = "To open Abonaute when you have locked it.";' > "$APPLI/en.lproj/InfoPlist.strings"
+raison() { mkdir -p "$APPLI/$1.lproj" && echo "\"NSFaceIDUsageDescription\" = \"$2\";" > "$APPLI/$1.lproj/InfoPlist.strings"; }
+raison en 'To open Abonaute when you have locked it.'
+raison es 'Para abrir Abonaute cuando lo has bloqueado.'
+raison de 'Um Abonaute zu öffnen, wenn du es gesperrt hast.'
+raison it "Per aprire Abonaute quando l'hai bloccato."
+raison pt 'Para abrir o Abonaute quando o bloqueaste.'
+raison nl 'Om Abonaute te openen als je het hebt vergrendeld.'
 # Même version pour l'appli et le widget, sinon iOS refuse l'installation
 regler() { /usr/libexec/PlistBuddy -c "$1" "$APPLI/Info.plist"; /usr/libexec/PlistBuddy -c "$1" "$WIDGET/Info.plist"; }
 regler "Add :CFBundleSupportedPlatforms array"

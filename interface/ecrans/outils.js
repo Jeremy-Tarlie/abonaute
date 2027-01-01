@@ -130,27 +130,87 @@ function reprendre(abo) {
 }
 
 // --- Lettre de résiliation ----------------------------------------------------
-const texteLettre = (abo, nom) => LANGUE === 'en' ? `Subject: cancellation of my ${abo.nom} subscription
-
-Dear Sir or Madam,
-
-Please cancel my ${abo.nom} subscription${abo.compte ? ` (account or customer number: ${abo.compte})` : ''}, ${abo.engagement && lire(abo.engagement) >= aujourdhui() ? `at the end of my commitment, on ${lire(abo.engagement).toLocaleDateString(LOCALE)}` : 'as soon as possible'}.
-
-Please confirm the end date in writing, and do not take any payment after it.
-
-Kind regards,
-${nom || '[Your name]'}
-${aujourdhui().toLocaleDateString(LOCALE)}` : `Objet : résiliation de mon abonnement ${abo.nom}
+// Dans la langue de l'appli. compte et fin (d'engagement) sont vides si on ne les connaît pas.
+const LETTRES = {
+  fr: (a, compte, fin, nom, date) => `Objet : résiliation de mon abonnement ${a}
 
 Madame, Monsieur,
 
-Je vous demande de résilier mon abonnement ${abo.nom}${abo.compte ? ` (compte ou numéro de client : ${abo.compte})` : ''}, ${abo.engagement && lire(abo.engagement) >= aujourdhui() ? `à la fin de mon engagement, le ${lire(abo.engagement).toLocaleDateString(LOCALE)}` : 'à la première date possible'}.
+Je vous demande de résilier mon abonnement ${a}${compte && ` (compte ou numéro de client : ${compte})`}, ${fin ? `à la fin de mon engagement, le ${fin}` : 'à la première date possible'}.
 
 Merci de me confirmer par écrit la date de fin du contrat, et de ne plus rien prélever après cette date.
 
 Cordialement,
 ${nom || '[Ton nom]'}
-Le ${aujourdhui().toLocaleDateString(LOCALE)}`;
+Le ${date}`,
+  en: (a, compte, fin, nom, date) => `Subject: cancellation of my ${a} subscription
+
+Dear Sir or Madam,
+
+Please cancel my ${a} subscription${compte && ` (account or customer number: ${compte})`}, ${fin ? `at the end of my commitment, on ${fin}` : 'as soon as possible'}.
+
+Please confirm the end date in writing, and do not take any payment after it.
+
+Yours faithfully,
+${nom || '[Your name]'}
+${date}`,
+  es: (a, compte, fin, nom, date) => `Asunto: baja de mi suscripción a ${a}
+
+Estimados señores:
+
+Les solicito que den de baja mi suscripción a ${a}${compte && ` (cuenta o número de cliente: ${compte})`} ${fin ? `al finalizar mi permanencia, el ${fin}` : 'en la primera fecha posible'}.
+
+Les ruego que me confirmen por escrito la fecha de fin del contrato y que no realicen ningún cobro después de esa fecha.
+
+Atentamente,
+${nom || '[Tu nombre]'}
+${date}`,
+  de: (a, compte, fin, nom, date) => `Betreff: Kündigung meines Abonnements ${a}
+
+Sehr geehrte Damen und Herren,
+
+hiermit kündige ich mein Abonnement ${a}${compte && ` (Konto- oder Kundennummer: ${compte})`} ${fin ? `zum Ende der Vertragslaufzeit am ${fin}` : 'zum nächstmöglichen Zeitpunkt'}.
+
+Bitte bestätigen Sie mir das Vertragsende schriftlich und buchen Sie nach diesem Datum nichts mehr ab.
+
+Mit freundlichen Grüßen
+${nom || '[Dein Name]'}
+${date}`,
+  it: (a, compte, fin, nom, date) => `Oggetto: disdetta del mio abbonamento ${a}
+
+Gentili Signore e Signori,
+
+chiedo la disdetta del mio abbonamento ${a}${compte && ` (account o numero cliente: ${compte})`} ${fin ? `alla fine del vincolo contrattuale, in data ${fin}` : 'alla prima data possibile'}.
+
+Vi prego di confermarmi per iscritto la data di fine del contratto e di non effettuare alcun addebito dopo tale data.
+
+Cordiali saluti,
+${nom || '[Il tuo nome]'}
+${date}`,
+  pt: (a, compte, fin, nom, date) => `Assunto: cancelamento da minha subscrição ${a}
+
+Exmos. Senhores,
+
+Solicito o cancelamento da minha subscrição ${a}${compte && ` (conta ou número de cliente: ${compte})`} ${fin ? `no fim do período de fidelização, em ${fin}` : 'na primeira data possível'}.
+
+Agradeço que me confirmem por escrito a data de fim do contrato e que não efetuem qualquer cobrança após essa data.
+
+Com os melhores cumprimentos,
+${nom || '[O teu nome]'}
+${date}`,
+  nl: (a, compte, fin, nom, date) => `Betreft: opzegging van mijn abonnement ${a}
+
+Geachte heer, mevrouw,
+
+Hierbij zeg ik mijn abonnement ${a}${compte && ` (account- of klantnummer: ${compte})`} op, ${fin ? `per het einde van mijn contract op ${fin}` : 'per de eerst mogelijke datum'}.
+
+Ik verzoek u de einddatum van het contract schriftelijk te bevestigen en daarna niets meer af te schrijven.
+
+Met vriendelijke groet,
+${nom || '[Je naam]'}
+${date}`
+};
+const texteLettre = (abo, nom) => LETTRES[LANGUE](abo.nom, abo.compte || '', abo.engagement && lire(abo.engagement) >= aujourdhui() ? lire(abo.engagement).toLocaleDateString(LOCALE) : '', nom, aujourdhui().toLocaleDateString(LOCALE));
 function lettre(abo) {
   const nom = h('input', { autocomplete: 'name', maxlength: 80, oninput: () => { if (!modifie) zone.value = texteLettre(abo, nom.value.trim()); } });
   let modifie = false;

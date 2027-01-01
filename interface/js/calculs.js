@@ -62,7 +62,7 @@ function quand(d) {
   if (n === 1) return 'Demain';
   if (n < 7) {
     const nom = d.toLocaleDateString(LOCALE, { weekday: 'long' });
-    return nom[0].toUpperCase() + nom.slice(1) + ' ' + dateLongue(d);
+    return nom[0].toUpperCase() + nom.slice(1) + (LANGUE === 'de' ? ', ' : ' ') + dateLongue(d);
   }
   return dateLongue(d);
 }

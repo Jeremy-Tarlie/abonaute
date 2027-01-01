@@ -9,9 +9,7 @@ import WebKit
 func dit(_ francais: String, _ anglais: String) -> String {
     let memoire = UserDefaults.standard.dictionary(forKey: "memoire") as? [String: String]
     let reglages = memoire?["reglages"].flatMap { try? JSONSerialization.jsonObject(with: Data($0.utf8)) as? [String: Any] }
-    var langue = reglages?["langue"] as? String ?? "auto"
-    if langue != "fr" && langue != "en" { langue = Bundle.main.preferredLocalizations.first ?? "fr" }
-    return langue.hasPrefix("fr") ? francais : anglais
+    return Langues.dit(Langues.connue(reglages?["langue"] as? String), francais, anglais)
 }
 
 /// Boutons sous les rappels. L'appli s'ouvre pour noter une résiliation, pas pour redire un rappel demain.

@@ -69,7 +69,7 @@ final class Prix {
     }
 
     private static String enClair(Context c, double prix, JSONObject suivi) {
-        NumberFormat f = NumberFormat.getCurrencyInstance(Widget.anglais(c) ? Locale.UK : Locale.FRANCE);
+        NumberFormat f = NumberFormat.getCurrencyInstance(Widget.region(c));
         try {
             f.setCurrency(Currency.getInstance(suivi.optString("devise", "EUR")));
         } catch (IllegalArgumentException e) { /* monnaie inconnue de ce téléphone : l'euro ou la livre d'origine */ }

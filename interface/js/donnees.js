@@ -38,6 +38,7 @@ const dateFausse = d => typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d) && 
 abos.forEach(a => ['date', 'depuis', 'debut', 'fin', 'essai', 'engagement'].forEach(cle => { if (dateFausse(a[cle])) a[cle] = ''; }));
 try { reglages = lireReglages(JSON.parse(localStorage.getItem('reglages'))); } catch (e) {}
 choisirLangue(reglages.langue);
+chargerDictionnaire();
 
 // Ne garde que des réglages connus ; les autres reprennent leur valeur actuelle
 function lireReglages(r) {
@@ -53,7 +54,7 @@ function lireReglages(r) {
     taux: t => t && typeof t === 'object' && Object.entries(t).every(([cle, n]) => /^[A-Z]{3}>[A-Z]{3}$/.test(cle) && Number.isFinite(n) && n > 0),
     pays: parmi('auto', ...Object.keys(PAYS)), budgetVu: parmi('', 'tenu', 'depasse'),
     suivrePrix: ouiNon, prixAuto: ouiNon, tauxAuto: ouiNon, sauvegardeLe: v => v === '' || estDate(v), sauvegardeRappel: v => v === '' || estDate(v), glisseVu: ouiNon, vibrations: ouiNon, saisons: ouiNon, fetes: ouiNon, chasses: c => c && typeof c === 'object' && !Array.isArray(c) && Object.values(c).every(L => Array.isArray(L) && L.every(x => typeof x === 'string')), compagnon: ouiNon, placeAbonaute: v => v === null || (!!v && Number.isFinite(v.x) && Number.isFinite(v.y)), conseils: ouiNon, resume: ouiNon,
-    prenom: v => typeof v === 'string' && v.length <= 15, tenue: v => typeof v === 'string' && /^[a-z]{0,12}$/.test(v), langue: parmi('auto', 'fr', 'en'),
+    prenom: v => typeof v === 'string' && v.length <= 15, tenue: v => typeof v === 'string' && /^[a-z]{0,12}$/.test(v), langue: parmi('auto', ...Object.keys(LANGUES)),
     budgets: t => t && typeof t === 'object' && !Array.isArray(t) && Object.entries(t).every(([g, n]) => Object.keys(GROUPES).includes(g) && Number.isFinite(n) && n > 0 && n < 1e7),
     famille: t => Array.isArray(t) && t.length <= 9 && t.every(n => typeof n === 'string' && n.trim() && n.length <= 30),
     defi: t => t && typeof t === 'object' && !Array.isArray(t) && (!t.mois || (/^\d{4}-\d\d$/.test(t.mois) && typeof t.id === 'string' && ['', 'accepte', 'passe'].includes(t.etat))),
@@ -123,7 +124,7 @@ function pourWidget() {
     langue: LANGUE, conseil: conseilWidget(),
     ciel: premiere && { nom: T(premiere.nom), points: CONSTELLATIONS[premiere.n][1], traits: CONSTELLATIONS[premiere.n][2],
       etoiles: premiere.abos.map(a => ({ id: a.id, couleur: vive(a), rayon: Math.min(10, 3 + Math.sqrt(Math.max(0, parMois(a))) * .8) })) },
-    budget: reglages.budget > 0 ? { part: total / reglages.budget, texte: T(reste < -.004 ? `Dépassé de ${montant(-reste)}` : `Reste ${montant(Math.max(0, reste))} sur ${montant(reglages.budget)}`) } : null,
+    budget: reglages.budget > 0 ? { part: total / reglages.budget, texte: T(reste < -.004 ? `Dépassé de ${montant(-reste)}` : `Reste ${montant(Math.max(0, reste))} sur ${montant(reglages.budget)}`), court: T(reste < -.004 ? `Dépassé de ${montant(-reste)}` : `Reste ${montant(Math.max(0, reste))}`) } : null,
     theme: reglages.theme, accents: { sombre: ACCENTS[reglages.accent].sombre[0], clair: ACCENTS[reglages.accent].clair[0] }
   };
 }
@@ -146,7 +147,7 @@ function changerTaux(devise, valeur) {
 // « 1 USD = 0,949 € » : assez de chiffres pour les petites monnaies comme pour les grandes
 const clairTaux = devise => `1 ${devise} = ${tauxDe(devise).toLocaleString(LOCALE, { maximumSignificantDigits: 4 })} ${reglages.devise}`;
 const lireTaux = s => { const n = Number(s.replace(/\s/g, '').replace(',', '.')); return n > 0 && Number.isFinite(n) ? n : 0; };
-const ecrire = n => LANGUE === 'fr' ? String(n).replace('.', ',') : String(n);
+const ecrire = n => LANGUE === 'en' ? String(n) : String(n).replace('.', ',');
 const lirePrix = s => s.replace(/[\s€$£]/g, '').replace(',', '.');
 // Adresse web complète, ou '' si ce n'en est pas une
 function lireLien(texte) {

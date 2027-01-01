@@ -121,8 +121,8 @@ function parametres() {
         h('p', { class: 'doux' }, peut('lirePage') ? `L'appli ouvre elle-même la page de prix officielle de tes services, une fois par jour${peut('suivrePrix') ? ', même fermée' : ''}. Un nouveau prix compte quand elle l'a vu deux jours différents. Tes abonnements ne sont jamais envoyés.`
           : "L'appli compare les prix publics aux tiens sur ton appareil. Tes abonnements ne sont jamais envoyés."),
         sourcesDesPrix()]),
-      rubrique('langue', 'languages', 'Langue', () => ({ auto: `Celle de l'appareil`, fr: 'Français', en: 'English' })[reglages.langue], [
-        liste("Langue de l'appli", 'langue', [['auto', "Celle de l'appareil"], ['fr', 'Français'], ['en', 'English']], () => location.reload())]),
+      rubrique('langue', 'languages', 'Langue', () => reglages.langue === 'auto' ? "Celle de l'appareil" : LANGUES[reglages.langue][0], [
+        liste("Langue de l'appli", 'langue', [['auto', "Celle de l'appareil"], ...Object.entries(LANGUES).map(([cle, [nom]]) => [cle, nom])], () => location.reload())]),
       rubrique('nouveaux', 'plus', 'Nouveaux abonnements', () => reglages.rythme, [
         h('div', { class: 'rythmes' }, choix('Rythme choisi au départ', 'rythme', RYTHMES)),
         rappelsPossibles && interrupteur('Rappel activé au départ', 'rappelNouveau')]),

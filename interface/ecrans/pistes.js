@@ -58,14 +58,14 @@ function famille() {
   return [enTete('Famille'),
     h('p', { class: 'doux' }, 'Note qui paie chaque abonnement de la maison, pour voir si le partage est juste. Tout reste sur cet appareil.'),
     h('div', { class: 'reglages' }, h('label', { class: 'champ' }, 'Qui paie aussi, en plus de toi ?', saisie), h('button', { class: 'gros accent', onclick: valider }, 'Enregistrer')),
-    !seul && [h('div', { class: 'parts' }, parts.map(p => h('div', { class: 'part' }, h('span', {}, h('b', { 'data-brut': p.nom && '' }, moi(p.nom)), h('small', {}, compter(p.abos.length, 'abonnement'))), h('strong', {}, montant(p.total)),
+    !seul && [h('div', { class: 'parts' }, parts.map(p => h('div', { class: 'part' }, h('span', {}, h('b', { 'data-brut': !!p.nom && '' }, moi(p.nom)), h('small', {}, compter(p.abos.length, 'abonnement'))), h('strong', {}, montant(p.total)),
       h('div', { class: 'jauge', 'aria-hidden': 'true' }, h('span', { style: `width:${p.part * 100}%` })),
       h('small', {}, Math.abs(p.ecart) < .01 ? 'Pile la moyenne' : `${montant(Math.abs(p.ecart))} de ${p.ecart > 0 ? 'plus' : 'moins'} que la moyenne`)))),
     h('p', { class: 'note' }, `Total de la maison : ${montant(somme(comptesFamille(abos)))} par mois. L'accueil compte les abonnements de tout le monde.`),
     h('h2', {}, 'Qui paie quoi'),
     h('ul', { class: 'traits payeurs' }, comptesFamille(abos).sort(TRIS.prix).map(abo => {
       const choix = h('select', { 'aria-label': `Qui paie ${abo.nom} ?`, onchange: () => { if (choix.value) abo.payeur = choix.value; else delete abo.payeur; enregistrer(); afficher(); } },
-        ['', ...reglages.famille].map(nom => h('option', { value: nom, 'data-brut': nom && '', selected: payeurDe(abo) === nom && '' }, moi(nom))));
+        ['', ...reglages.famille].map(nom => h('option', { value: nom, 'data-brut': !!nom && '', selected: payeurDe(abo) === nom && '' }, moi(nom))));
       return h('li', {}, tuile(abo), h('span', { class: 'nom' }, abo.nom, h('small', {}, `${montant(parMois(abo))} par mois`)), choix);
     }))]];
 }

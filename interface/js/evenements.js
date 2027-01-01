@@ -1,5 +1,5 @@
 // Évènements de l'année : un décor dans le ciel, une tenue, et cinq objets cachés, un par onglet.
-// Un nouvel évènement s'ajoute dans EVENEMENTS, MOTIFS, TENUE_DESSINS (ici) et anglais.js.
+// Un nouvel évènement s'ajoute dans EVENEMENTS, MOTIFS, TENUE_DESSINS (ici) et les dictionnaires (langues/).
 
 const formeCoeur = (x, y, e, c) => `<path transform="translate(${x} ${y}) scale(${e})" d="M0 8C-14-1-8-10-3-8Q-1-7 0-4Q1-7 3-8C8-10 14-1 0 8z" fill="${c}"/>`;
 Object.assign(TENUE_DESSINS, {

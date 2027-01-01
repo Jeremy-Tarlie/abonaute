@@ -131,6 +131,12 @@ ipcMain.on('lireOuverture', e => {
 
 function demarrageAuto() { return app.isPackaged && app.getLoginItemSettings({ args: [CACHEE] }).openAtLogin; }
 
+// Dans la langue de l'appli, ou avant elle celle de l'ordinateur (langues/natif.json)
+function dit(francais, anglais) {
+  const l = langue || app.getLocale().slice(0, 2);
+  if (l === 'fr') return francais;
+  try { return JSON.parse(fs.readFileSync(path.join(path.dirname(PAGE), 'langues', 'natif.json'), 'utf8'))[l][francais] || anglais; } catch (e) { return anglais; }
+}
 // L'icône près de l'horloge n'existe que si l'appli peut rester ouverte sans fenêtre
 function montrerIcone() {
   if (icone) icone.destroy();
@@ -138,8 +144,7 @@ function montrerIcone() {
   if (!demarrageAuto()) return;
   icone = new Tray(nativeImage.createFromPath(ICONE).resize({ width: 32, height: 32 }));
   icone.setToolTip('Abonaute');
-  const en = langue ? langue === 'en' : !app.getLocale().startsWith('fr');
-  icone.setContextMenu(Menu.buildFromTemplate([{ label: en ? 'Open Abonaute' : 'Ouvrir Abonaute', click: montrer }, { label: en ? 'Quit' : 'Quitter', click: () => app.quit() }]));
+  icone.setContextMenu(Menu.buildFromTemplate([{ label: dit('Ouvrir Abonaute', 'Open Abonaute'), click: montrer }, { label: dit('Quitter', 'Quit'), click: () => app.quit() }]));
   icone.on('click', montrer);
 }
 ipcMain.on('demarrageAuto', e => { e.returnValue = demarrageAuto(); });

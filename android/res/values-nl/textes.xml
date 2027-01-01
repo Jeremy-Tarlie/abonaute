@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="importer">Importeren in Abonaute</string>
+    <string name="widget">Totaal van de abonnementen en volgende afschrijving</string>
+    <string name="par_mois">per maand</string>
+    <string name="demain">Morgen</string>
+    <string name="vendredi">Vrijdag</string>
+    <string name="musique">Muziek</string>
+</resources>

@@ -69,7 +69,7 @@ function ajout(abo) {
   const rempli = abo && ['partage', 'devise', 'essai', 'engagement', 'prochainPrix', 'annuel', 'payeur', 'jours', 'compte', 'lien', 'notes'].some(cle => abo[cle] != null && abo[cle] !== '');
   const champAmis = h('input', { autocomplete: 'off', maxlength: 200, placeholder: 'Ex. : Léa, Tom', value: abo && abo.amis ? abo.amis.map(a => a.nom).join(', ') : null });
   const champAnnuel = h('input', { inputmode: 'decimal', autocomplete: 'off', maxlength: 10, placeholder: 'Ex. : 99,90', value: abo && abo.annuel ? ecrire(abo.annuel) : null });
-  const champPayeur = h('select', {}, ['', ...reglages.famille].map(nom => h('option', { value: nom, 'data-brut': nom && '', selected: nom === (abo ? payeurDe(abo) : '') && '' }, nom || 'Moi')));
+  const champPayeur = h('select', {}, ['', ...reglages.famille].map(nom => h('option', { value: nom, 'data-brut': !!nom && '', selected: nom === (abo ? payeurDe(abo) : '') && '' }, nom || 'Moi')));
   const options = h('details', { class: 'options', open: rempli ? '' : null }, h('summary', {}, "Plus d'options"),
     h('div', {},
       h('h3', {}, 'Prix'),

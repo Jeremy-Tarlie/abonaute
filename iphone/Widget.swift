@@ -66,15 +66,16 @@ struct Vue: View {
     private var encre: Color { clair ? Color(hexa: "#161b45") : .white }
     private var doux: Color { clair ? Color(hexa: "#545c86") : Color(hexa: "#b4bbdf") }
     private var accent: Color { moment.donnees.map { Color(hexa: clair ? $0.accents.clair : $0.accents.sombre) } ?? .yellow }
-    private var anglais: Bool { moment.donnees?.langue == "en" }
+    private var langue: String { Langues.connue(moment.donnees?.langue) }
+    private func dit(_ francais: String, _ anglais: String) -> String { Langues.dit(langue, francais, anglais) }
 
     private func quand(_ p: Donnees.Prochain) -> String {
         guard let jour = dateDe(p.jour) else { return "" }
         let ecart = Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: moment.date), to: jour).day ?? 0
-        if ecart == 0 { return anglais ? "today" : "aujourd'hui" }
-        if ecart == 1 { return anglais ? "tomorrow" : "demain" }
+        if ecart == 0 { return dit("Aujourd'hui", "Today").lowercased() }
+        if ecart == 1 { return dit("Demain", "Tomorrow").lowercased() }
         let f = DateFormatter()
-        f.locale = Locale(identifier: anglais ? "en_GB" : "fr_FR")
+        f.locale = Langues.region(langue)
         f.setLocalizedDateFormatFromTemplate("d MMM")
         return f.string(from: jour)
     }
@@ -115,7 +116,7 @@ struct Vue: View {
     @ViewBuilder private func lignes(_ n: Int) -> some View {
         let L = Array(moment.venir.prefix(n))
         if L.isEmpty {
-            Text(anglais ? "Nothing coming up" : "Rien à venir").font(.system(size: 13)).foregroundColor(doux)
+            Text(dit("Rien à venir", "Nothing coming up")).font(.system(size: 13)).foregroundColor(doux)
         } else {
             VStack(spacing: 9) { ForEach(L.indices, id: \.self) { i in ligne(L[i]) } }
         }
@@ -171,7 +172,7 @@ struct Vue: View {
                 Text(quand(p)).foregroundColor(.secondary).lineLimit(1)
             }.frame(maxWidth: .infinity, alignment: .leading)
         } else {
-            Text(anglais ? "Nothing coming up" : "Rien à venir")
+            Text(dit("Rien à venir", "Nothing coming up"))
         }
     }
 
@@ -248,7 +249,7 @@ struct WidgetAbonaute: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "abonaute", provider: Horaire()) { Cadre(moment: $0) }
             .configurationDisplayName("Abonaute")
-            .description(Locale.preferredLanguages.first?.hasPrefix("fr") == true ? "Ton total et tes prochains prélèvements." : "Your total and upcoming payments.")
+            .description(Langues.dit(Langues.connue(nil), "Ton total et tes prochains prélèvements.", "Your total and upcoming payments."))
             .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular])
     }
 }

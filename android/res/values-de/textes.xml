@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="importer">In Abonaute importieren</string>
+    <string name="widget">Summe der Abos und nächste Abbuchung</string>
+    <string name="par_mois">pro Monat</string>
+    <string name="demain">Morgen</string>
+    <string name="vendredi">Freitag</string>
+    <string name="musique">Musik</string>
+</resources>

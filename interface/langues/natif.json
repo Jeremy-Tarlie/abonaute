@@ -1,0 +1,67 @@
+{
+  "es": {
+    "Impossible de lire ce fichier": "No se puede leer este archivo", "Fichier enregistré": "Archivo guardado", "L'enregistrement a échoué": "No se ha podido guardar",
+    "Aucune application de fichiers sur ce téléphone": "No hay ninguna app de archivos en este teléfono", "Le partage a échoué": "No se ha podido compartir", "Aucun navigateur sur ce téléphone": "No hay ningún navegador en este teléfono",
+    "Ouvre les réglages d'Android, puis Applications, Abonaute, Notifications": "Abre los ajustes de Android, luego Aplicaciones, Abonaute, Notificaciones",
+    " augmente": " sube", " baisse": " baja", "Le prix public passe de ": "El precio público pasa de ", " à ": " a ", ". Touche pour voir.": ". Toca para verlo.",
+    "Mise à jour disponible": "Actualización disponible", "Touche pour ouvrir Abonaute et l'installer": "Toca para abrir Abonaute e instalarla", "Abonaute est à jour": "Abonaute está actualizado", "Touche pour voir les nouveautés": "Toca para ver las novedades",
+    "Noté : résilié": "Anotado: dada de baja", "Noté : à résilier": "Anotado: por dar de baja", "Je te le redis demain": "Te lo recordaré mañana", "C'est résilié": "Ya está dada de baja", "Je veux le résilier": "Quiero darla de baja", "Me le redire demain": "Recordármelo mañana",
+    "Prélèvements à venir": "Próximos cobros", "Mises à jour": "Actualizaciones", "Changements de prix": "Cambios de precio",
+    "Pour voir tes abonnements": "Para ver tus suscripciones", "Abonaute est verrouillé": "Abonaute está bloqueado", "Déverrouiller": "Desbloquear", "Déverrouiller Abonaute": "Desbloquear Abonaute", "La sauvegarde a échoué": "La copia de seguridad ha fallado",
+    "Touche pour ouvrir l'appli": "Toca para abrir la app", "Ajouter un abonnement": "Añadir una suscripción", "Constellation : ": "Constelación: ", ", à résilier": ", por dar de baja",
+    "Aujourd'hui": "Hoy", "Demain": "Mañana", "Rien à venir": "Nada por venir", "Ton total et tes prochains prélèvements.": "Tu total y tus próximos cobros.",
+    "Ouvrir Abonaute": "Abrir Abonaute", "Quitter": "Salir"
+  },
+  "de": {
+    "Impossible de lire ce fichier": "Diese Datei kann nicht gelesen werden", "Fichier enregistré": "Datei gespeichert", "L'enregistrement a échoué": "Speichern fehlgeschlagen",
+    "Aucune application de fichiers sur ce téléphone": "Keine Dateien-App auf diesem Handy", "Le partage a échoué": "Teilen fehlgeschlagen", "Aucun navigateur sur ce téléphone": "Kein Browser auf diesem Handy",
+    "Ouvre les réglages d'Android, puis Applications, Abonaute, Notifications": "Öffne die Android-Einstellungen, dann Apps, Abonaute, Benachrichtigungen",
+    " augmente": " wird teurer", " baisse": " wird günstiger", "Le prix public passe de ": "Der öffentliche Preis ändert sich von ", " à ": " auf ", ". Touche pour voir.": ". Zum Ansehen tippen.",
+    "Mise à jour disponible": "Update verfügbar", "Touche pour ouvrir Abonaute et l'installer": "Tippe, um Abonaute zu öffnen und es zu installieren", "Abonaute est à jour": "Abonaute ist aktuell", "Touche pour voir les nouveautés": "Tippe, um die Neuigkeiten zu sehen",
+    "Noté : résilié": "Notiert: gekündigt", "Noté : à résilier": "Notiert: zu kündigen", "Je te le redis demain": "Ich erinnere dich morgen", "C'est résilié": "Ist gekündigt", "Je veux le résilier": "Ich will kündigen", "Me le redire demain": "Morgen erinnern",
+    "Prélèvements à venir": "Anstehende Abbuchungen", "Mises à jour": "Updates", "Changements de prix": "Preisänderungen",
+    "Pour voir tes abonnements": "Um deine Abos zu sehen", "Abonaute est verrouillé": "Abonaute ist gesperrt", "Déverrouiller": "Entsperren", "Déverrouiller Abonaute": "Abonaute entsperren", "La sauvegarde a échoué": "Die Sicherung ist fehlgeschlagen",
+    "Touche pour ouvrir l'appli": "Tippe, um die App zu öffnen", "Ajouter un abonnement": "Abo hinzufügen", "Constellation : ": "Sternbild: ", ", à résilier": ", zu kündigen",
+    "Aujourd'hui": "Heute", "Demain": "Morgen", "Rien à venir": "Nichts steht an", "Ton total et tes prochains prélèvements.": "Deine Summe und deine nächsten Abbuchungen.",
+    "Ouvrir Abonaute": "Abonaute öffnen", "Quitter": "Beenden"
+  },
+  "it": {
+    "Impossible de lire ce fichier": "Impossibile leggere questo file", "Fichier enregistré": "File salvato", "L'enregistrement a échoué": "Salvataggio non riuscito",
+    "Aucune application de fichiers sur ce téléphone": "Nessuna app per i file su questo telefono", "Le partage a échoué": "Condivisione non riuscita", "Aucun navigateur sur ce téléphone": "Nessun browser su questo telefono",
+    "Ouvre les réglages d'Android, puis Applications, Abonaute, Notifications": "Apri le impostazioni di Android, poi App, Abonaute, Notifiche",
+    " augmente": " aumenta", " baisse": " scende", "Le prix public passe de ": "Il prezzo pubblico passa da ", " à ": " a ", ". Touche pour voir.": ". Tocca per vedere.",
+    "Mise à jour disponible": "Aggiornamento disponibile", "Touche pour ouvrir Abonaute et l'installer": "Tocca per aprire Abonaute e installarlo", "Abonaute est à jour": "Abonaute è aggiornato", "Touche pour voir les nouveautés": "Tocca per vedere le novità",
+    "Noté : résilié": "Annotato: disdetto", "Noté : à résilier": "Annotato: da disdire", "Je te le redis demain": "Te lo ricordo domani", "C'est résilié": "L'ho disdetto", "Je veux le résilier": "Voglio disdirlo", "Me le redire demain": "Ricordamelo domani",
+    "Prélèvements à venir": "Prossimi addebiti", "Mises à jour": "Aggiornamenti", "Changements de prix": "Variazioni di prezzo",
+    "Pour voir tes abonnements": "Per vedere i tuoi abbonamenti", "Abonaute est verrouillé": "Abonaute è bloccato", "Déverrouiller": "Sblocca", "Déverrouiller Abonaute": "Sblocca Abonaute", "La sauvegarde a échoué": "Backup non riuscito",
+    "Touche pour ouvrir l'appli": "Tocca per aprire l'app", "Ajouter un abonnement": "Aggiungi un abbonamento", "Constellation : ": "Costellazione: ", ", à résilier": ", da disdire",
+    "Aujourd'hui": "Oggi", "Demain": "Domani", "Rien à venir": "Niente in arrivo", "Ton total et tes prochains prélèvements.": "Il tuo totale e i tuoi prossimi addebiti.",
+    "Ouvrir Abonaute": "Apri Abonaute", "Quitter": "Esci"
+  },
+  "pt": {
+    "Impossible de lire ce fichier": "Não é possível ler este ficheiro", "Fichier enregistré": "Ficheiro guardado", "L'enregistrement a échoué": "Não foi possível guardar",
+    "Aucune application de fichiers sur ce téléphone": "Nenhuma app de ficheiros neste telemóvel", "Le partage a échoué": "Não foi possível partilhar", "Aucun navigateur sur ce téléphone": "Nenhum navegador neste telemóvel",
+    "Ouvre les réglages d'Android, puis Applications, Abonaute, Notifications": "Abre as definições do Android, depois Aplicações, Abonaute, Notificações",
+    " augmente": " sobe", " baisse": " desce", "Le prix public passe de ": "O preço público passa de ", " à ": " para ", ". Touche pour voir.": ". Toca para ver.",
+    "Mise à jour disponible": "Atualização disponível", "Touche pour ouvrir Abonaute et l'installer": "Toca para abrir o Abonaute e instalá-la", "Abonaute est à jour": "O Abonaute está atualizado", "Touche pour voir les nouveautés": "Toca para ver as novidades",
+    "Noté : résilié": "Registado: cancelada", "Noté : à résilier": "Registado: por cancelar", "Je te le redis demain": "Lembro-te amanhã", "C'est résilié": "Já está cancelada", "Je veux le résilier": "Quero cancelar", "Me le redire demain": "Lembrar-me amanhã",
+    "Prélèvements à venir": "Próximas cobranças", "Mises à jour": "Atualizações", "Changements de prix": "Alterações de preço",
+    "Pour voir tes abonnements": "Para veres as tuas subscrições", "Abonaute est verrouillé": "O Abonaute está bloqueado", "Déverrouiller": "Desbloquear", "Déverrouiller Abonaute": "Desbloquear o Abonaute", "La sauvegarde a échoué": "A cópia de segurança falhou",
+    "Touche pour ouvrir l'appli": "Toca para abrir a app", "Ajouter un abonnement": "Adicionar uma subscrição", "Constellation : ": "Constelação: ", ", à résilier": ", por cancelar",
+    "Aujourd'hui": "Hoje", "Demain": "Amanhã", "Rien à venir": "Nada por vir", "Ton total et tes prochains prélèvements.": "O teu total e as tuas próximas cobranças.",
+    "Ouvrir Abonaute": "Abrir o Abonaute", "Quitter": "Sair"
+  },
+  "nl": {
+    "Impossible de lire ce fichier": "Kan dit bestand niet lezen", "Fichier enregistré": "Bestand opgeslagen", "L'enregistrement a échoué": "Opslaan mislukt",
+    "Aucune application de fichiers sur ce téléphone": "Geen bestanden-app op deze telefoon", "Le partage a échoué": "Delen mislukt", "Aucun navigateur sur ce téléphone": "Geen browser op deze telefoon",
+    "Ouvre les réglages d'Android, puis Applications, Abonaute, Notifications": "Open de Android-instellingen, dan Apps, Abonaute, Meldingen",
+    " augmente": " wordt duurder", " baisse": " wordt goedkoper", "Le prix public passe de ": "De openbare prijs gaat van ", " à ": " naar ", ". Touche pour voir.": ". Tik om te bekijken.",
+    "Mise à jour disponible": "Update beschikbaar", "Touche pour ouvrir Abonaute et l'installer": "Tik om Abonaute te openen en de update te installeren", "Abonaute est à jour": "Abonaute is bijgewerkt", "Touche pour voir les nouveautés": "Tik om te zien wat er nieuw is",
+    "Noté : résilié": "Genoteerd: opgezegd", "Noté : à résilier": "Genoteerd: op te zeggen", "Je te le redis demain": "Ik herinner je morgen", "C'est résilié": "Het is opgezegd", "Je veux le résilier": "Ik wil opzeggen", "Me le redire demain": "Herinner mij morgen",
+    "Prélèvements à venir": "Komende afschrijvingen", "Mises à jour": "Updates", "Changements de prix": "Prijswijzigingen",
+    "Pour voir tes abonnements": "Om je abonnementen te zien", "Abonaute est verrouillé": "Abonaute is vergrendeld", "Déverrouiller": "Ontgrendelen", "Déverrouiller Abonaute": "Abonaute ontgrendelen", "La sauvegarde a échoué": "De back-up is mislukt",
+    "Touche pour ouvrir l'appli": "Tik om de app te openen", "Ajouter un abonnement": "Abonnement toevoegen", "Constellation : ": "Sterrenbeeld: ", ", à résilier": ", op te zeggen",
+    "Aujourd'hui": "Vandaag", "Demain": "Morgen", "Rien à venir": "Niets op komst", "Ton total et tes prochains prélèvements.": "Je totaal en je volgende afschrijvingen.",
+    "Ouvrir Abonaute": "Abonaute openen", "Quitter": "Afsluiten"
+  }
+}

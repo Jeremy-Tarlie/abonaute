@@ -27,7 +27,13 @@
     ],
     "electronLanguages": [
       "fr",
-      "en-US"
+      "en-US",
+      "es",
+      "de",
+      "it",
+      "pt-PT",
+      "pt-BR",
+      "nl"
     ],
     "win": {
       "target": "nsis",
@@ -36,7 +42,13 @@
     "nsis": {
       "artifactName": "abonaute-windows.exe",
       "installerLanguages": [
-        "fr_FR"
+        "fr_FR",
+        "en_US",
+        "es_ES",
+        "de_DE",
+        "it_IT",
+        "pt_PT",
+        "nl_NL"
       ]
     },
     "electronFuses": {

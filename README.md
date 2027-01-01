@@ -11,7 +11,7 @@ Vois ce que coûtent tes abonnements chaque mois, et sois prévenu avant chaque 
 - **Partage, monnaies, budget** et suivi des résiliations
 - **Prix suivis** : l'appli lit elle-même les prix sur les sites officiels (sinon dans la liste `interface/js/prix.js`) et met les tiens à jour s'ils changent, avec un bouton pour annuler (France, Belgique, Suisse, Canada, Royaume-Uni, États-Unis)
 - **Pistes pour économiser** : services en double, paiement à l'année, coût de chaque utilisation, défi du mois et partage en famille
-- **En français et en anglais** : un nouveau texte s'ajoute aussi dans `interface/js/anglais.js`
+- **En 7 langues** (français, anglais, espagnol, allemand, italien, portugais, néerlandais) : un nouveau texte s'ajoute aussi dans chaque fichier de `interface/langues/` (les tests signalent les oublis)
 - **Vie privée** : pas de compte, tes données restent sur ton appareil. Seules la liste des prix et les mises à jour sont téléchargées
 
 ## Installer
