@@ -3,7 +3,7 @@
 const NOUVEAUTES = [
   { version: '1.15', points: [
     "L'appli lit elle-même les prix sur les sites officiels : Netflix, Spotify, Disney+, Apple, PlayStation, Basic-Fit…",
-    "Nouvelles fenêtres : une couleur et un dessin par sujet, pour comprendre d'un coup d'œil.",
+    "Nouvelles fenêtres animées : l'abonaute joue chaque sujet, pour comprendre d'un coup d'œil.",
     "Tes prix se mettent à jour tout seuls quand un service change de tarif. L'accueil te le dit, et tu peux annuler.",
     "Abonnements en dollars, en livres… : le taux de change se met à jour tout seul, et leur prix est suivi dans le bon pays.",
     "Glisse un abonnement vers la gauche pour le modifier ou le résilier sans ouvrir sa page.",

@@ -748,19 +748,18 @@ dialog p.doux + .champ, dialog p.doux + form { margin-top: 14px; }
 
 /* Dessins en haut des fenêtres (scenes.js) : ils vont d'un bord à l'autre */
 .popup.petite > .popup-corps { height: auto; padding: 0; }
-.scene-haut { margin: -22px -20px 18px; overflow: hidden; }
-.popup-corps > .scene-haut { margin: 0 0 18px; }
+.scene-haut { margin: -22px -20px 16px; overflow: hidden; background: #0b0e27; }
+.popup-corps > .scene-haut { margin: 0 0 16px; }
 .scene-haut svg { width: 100%; height: auto; }
-.scene-haut text { font: 700 19px var(--titre); fill: #101433; }
-.scene-haut .geant { font-size: 104px; letter-spacing: -5px; }
-.scene-haut .encre, .scene-haut .encre * { fill: #101433; }
+.scene-haut svg { display: block; }
+.scene-haut text { font-family: var(--titre); font-weight: 700; }
+.scene-haut .flotte, .scene-haut .cligne { animation: none; }
 .popup.petite { border-radius: 18px; }
 .petite h2 { font-size: 22px; line-height: 27px; }
 .petite .bas .gros { border-radius: 12px; }
 .gros.accent.grave { background: #c4302b; color: #ffffff; }
 .formule { color: var(--doux); margin-top: -6px; }
 .compte-prix { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 12px 0; }
-.compte-prix .deux-prix { font-size: 24px; line-height: 30px; }
 .deux-prix { white-space: nowrap; }
 .deux-prix s { color: var(--doux); font-weight: 400; margin-right: 8px; }
 .deux-prix b { font-family: var(--titre); }
@@ -781,15 +780,9 @@ dialog p.doux + .champ, dialog p.doux + form { margin-top: 14px; }
 .billet.coffre .volet { background: #1f6f7d; }
 .billet.annee .volet { background: #ffd25e; color: #101433; font-size: 24px; }
 @media (prefers-reduced-motion: no-preference) {
-  .popup[open] .monte { animation: scene-monte .7s cubic-bezier(.2, .8, .3, 1); }
-  .popup[open] .descend { animation: scene-descend .8s cubic-bezier(.2, .8, .3, 1); }
-  .popup[open] .sonne { animation: scene-sonne .9s ease-out .15s; transform-origin: 190px 20px; }
-  .popup[open] .roue { animation: scene-roue .9s cubic-bezier(.3, .7, .3, 1); transform-origin: 190px 78px; }
+  .scene-haut .scintille { animation: scene-scintille 2.4s ease-in-out infinite alternate; }
 }
-@keyframes scene-monte { from { transform: translateY(70px); } }
-@keyframes scene-descend { from { transform: translateY(-90px); } }
-@keyframes scene-roue { from { transform: rotate(-200deg); } }
-@keyframes scene-sonne { 20% { transform: rotate(13deg); } 45% { transform: rotate(-10deg); } 70% { transform: rotate(5deg); } }
+@keyframes scene-scintille { from { opacity: .35; } }
 
 .source { margin-top: 8px; font-size: 14px; color: var(--doux); }
 .source::before { content: '✓ '; color: #5fd39b; font-weight: 700; }

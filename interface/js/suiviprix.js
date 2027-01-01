@@ -68,10 +68,10 @@ function montrerPrix(x, fait) {
   const fermer = faire => () => { faire(); enregistrer(); popup.close(); afficher(); };
   const choix = (cls, texte, faire) => h('button', { class: 'gros ' + cls, onclick: fermer(faire) }, texte);
   const oublier = () => { delete abo.tarif.maj; }, resilier = () => changerStatut(abo, 'resilier');
-  const popup = dialogue('petite', 'Prix changé', scene(sens, enDevise(apres, devise)),
+  const popup = dialogue('petite', 'Prix changé', scene(sens, { avant, apres, devise }),
     h('h2', {}, sens === 'hausse' ? `${abo.nom} augmente` : `${abo.nom} baisse`),
     h('p', { class: 'formule' }, x.nom),
-    h('p', { class: 'compte-prix' }, deuxPrix(avant, apres, devise), h('span', { class: 'par-an ' + sens }, `${sens === 'hausse' ? '+' : '−'} ${enDevise(ecartPrix * (EN_JOURS[abo.rythme] ? 364 / EN_JOURS[abo.rythme] : 12 / (EN_MOIS[abo.rythme] || 1)), devise)} par an`)),
+    h('p', { class: 'compte-prix' }, h('span', { class: 'par-an ' + sens }, `${sens === 'hausse' ? '+' : '−'} ${enDevise(ecartPrix * (EN_JOURS[abo.rythme] ? 364 / EN_JOURS[abo.rythme] : 12 / (EN_MOIS[abo.rythme] || 1)), devise)} par an`)),
     h('p', { class: 'doux' }, fait ? "Ton prix est déjà mis à jour. Les mois payés avant ne changent pas."
       : paye === apres ? "C'est déjà le prix que tu as noté."
         : `Dans l'appli, tu paies ${enDevise(paye, devise)}. On garde parfois son ancien prix quelque temps : vérifie sur ton compte ${(CONNUS[abo.tarif.cle.split('/')[0]] || [abo.nom])[0]}.`),

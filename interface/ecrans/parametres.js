@@ -118,7 +118,7 @@ function parametres() {
         interrupteur('Mettre à jour mes prix tout seul', 'prixAuto', comparerPrix),
         h('p', { class: 'doux' }, "Si tu payais l'ancien prix public, le nouveau le remplace et l'accueil te le dit : tu peux annuler. Un prix que tu as choisi toi-même n'est jamais changé."),
         liste('Prix de quel pays ?', 'pays', [['auto', 'Selon la monnaie'], ...Object.entries(PAYS).map(([cle, [nom]]) => [cle, nom])], () => { if (lierTarifs(abos)) enregistrer(); }),
-        h('p', { class: 'doux' }, peut('lirePage') ? `L'appli ouvre elle-même la page de prix officielle de tes services, une fois par jour${peut('suivrePrix') ? ', même fermée' : ''}. Un nouveau prix compte quand elle l'a vu deux jours de suite. Tes abonnements ne sont jamais envoyés.`
+        h('p', { class: 'doux' }, peut('lirePage') ? `L'appli ouvre elle-même la page de prix officielle de tes services, une fois par jour${peut('suivrePrix') ? ', même fermée' : ''}. Un nouveau prix compte quand elle l'a vu deux jours différents. Tes abonnements ne sont jamais envoyés.`
           : "L'appli compare les prix publics aux tiens sur ton appareil. Tes abonnements ne sont jamais envoyés."),
         sourcesDesPrix()]),
       rubrique('langue', 'languages', 'Langue', () => ({ auto: `Celle de l'appareil`, fr: 'Français', en: 'English' })[reglages.langue], [

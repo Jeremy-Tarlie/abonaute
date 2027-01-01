@@ -77,7 +77,7 @@ function dialogue(cls, titre, ...contenu) {
 }
 // Petite fenêtre de message ; avec faire, demande une confirmation. genre : son dessin (voir scenes.js)
 function message(titre, texte, action, faire, genre = faire ? 'question' : 'erreur', mot) {
-  const popup = dialogue('petite', titre, scene(genre, mot),
+  const popup = dialogue('petite', titre, scene(genre, { mot }),
     h('h2', {}, titre), h('p', { class: 'doux' }, texte),
     h('div', { class: 'bas' },
       h('button', { class: 'gros accent' + (genre === 'danger' ? ' grave' : ''), onclick: () => { popup.close(); if (faire) faire(); } }, action),

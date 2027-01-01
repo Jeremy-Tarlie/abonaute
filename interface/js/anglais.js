@@ -204,8 +204,8 @@ const ANGLAIS = {
   "Prix suivis : Canal+ et ChatGPT en plus, et le nouveau tarif Navigo.": 'Tracked prices: Canal+ and ChatGPT added, and the new Navigo fare.',
   "Abonnements en dollars, en livres… : le taux de change se met à jour tout seul, et leur prix est suivi dans le bon pays.": 'Subscriptions in dollars, pounds…: the exchange rate updates by itself, and their price is tracked in the right country.',
   // Prix lus par l'appli, annonces et fenêtres de prix
-  "L'appli ouvre elle-même la page de prix officielle de tes services, une fois par jour. Un nouveau prix compte quand elle l'a vu deux jours de suite. Tes abonnements ne sont jamais envoyés.": "The app opens your services' official price page by itself, once a day. A new price counts once it has been seen two days in a row. Your subscriptions are never sent.",
-  "L'appli ouvre elle-même la page de prix officielle de tes services, une fois par jour, même fermée. Un nouveau prix compte quand elle l'a vu deux jours de suite. Tes abonnements ne sont jamais envoyés.": "The app opens your services' official price page by itself, once a day, even when closed. A new price counts once it has been seen two days in a row. Your subscriptions are never sent.",
+  "L'appli ouvre elle-même la page de prix officielle de tes services, une fois par jour. Un nouveau prix compte quand elle l'a vu deux jours différents. Tes abonnements ne sont jamais envoyés.": "The app opens your services' official price page by itself, once a day. A new price counts once it has been seen on two different days. Your subscriptions are never sent.",
+  "L'appli ouvre elle-même la page de prix officielle de tes services, une fois par jour, même fermée. Un nouveau prix compte quand elle l'a vu deux jours différents. Tes abonnements ne sont jamais envoyés.": "The app opens your services' official price page by itself, once a day, even when closed. A new price counts once it has been seen on two different days. Your subscriptions are never sent.",
   "L'appli compare les prix publics aux tiens sur ton appareil. Tes abonnements ne sont jamais envoyés.": "The app compares public prices with yours on your device. Your subscriptions are never sent.",
   "Aucun abonnement suivi pour l'instant : choisis un service connu et sa formule en l'ajoutant.": "No subscription tracked yet: pick a known service and its plan when adding one.",
   "Liste d'Abonaute": "Abonaute's list",
@@ -227,5 +227,5 @@ const ANGLAIS = {
   "Mets tes abonnements à l'abri": "Keep your subscriptions safe",
   "Touche pour choisir à nouveau le dossier": "Tap to choose the folder again",
   "L'appli lit elle-même les prix sur les sites officiels : Netflix, Spotify, Disney+, Apple, PlayStation, Basic-Fit…": "The app reads prices by itself on the official websites: Netflix, Spotify, Disney+, Apple, PlayStation, Basic-Fit…",
-  "Nouvelles fenêtres : une couleur et un dessin par sujet, pour comprendre d'un coup d'œil.": "New windows: one colour and one drawing per topic, so you get it at a glance.",
+  "Nouvelles fenêtres animées : l'abonaute joue chaque sujet, pour comprendre d'un coup d'œil.": "New animated windows: the abonaut acts out each topic, so you get it at a glance.",
 };
