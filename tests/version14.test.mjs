@@ -65,3 +65,14 @@ test('trophées : niveaux, sans perdre ceux déjà gagnés', () => {
   assert.equal(app('totalTrophees'), 23);
   assert.equal(app('TENUES.every(t => !t[0] || TENUE_DESSINS[t[0]]) && TENUES.every((t, i) => !i || t[2] >= TENUES[i - 1][2]) && TENUES[TENUES.length - 1][2] <= totalTrophees'), true);
 });
+
+test('chaque combinaison se débloque avec les trophées, et se dessine en garçon et en fille', () => {
+  const app = charger('2026-12-01');
+  assert.equal(app('COMBINAISONS.every((c, i) => COSTUMES[c[0]] && (!i || c[2] > COMBINAISONS[i - 1][2]) && c[2] <= totalTrophees)'), true);
+  assert.equal(app("globalThis.leger = false, reglages.combinaison = 'futuriste', combinaisonDe()"), ''); // pas encore gagnée
+  for (const cle of app('COMBINAISONS.map(c => c[0])')) for (const fille of [false, true]) for (const leger of [false, true]) {
+    const dessin = app(`globalThis.leger = ${leger}, abonaute('', SALUE, { combinaison: '${cle}', fille: ${fille} })`);
+    assert.doesNotMatch(dessin, /undefined|NaN|null/, `${cle} ${fille}`);
+    for (const p of ['corps', 'tete', 'visage', 'yeux', 'sourire', 'joie', 'dodo', 'oh', 'feu', 'epauleG', 'epauleD', 'coudeG', 'coudeD', 'jambeG', 'jambeD']) assert.equal(dessin.split(`data-p="${p}"`).length, 2, p);
+  }
+});

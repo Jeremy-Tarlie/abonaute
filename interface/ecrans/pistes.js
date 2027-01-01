@@ -79,22 +79,50 @@ function copain() {
   };
   montrer();
   const h_ = humeur();
-  sous.textContent = h_ === 'inquiet' ? 'Il est inquiet : ton budget est dépassé' : h_ === 'content' ? (reglages.budget ? 'Il est content : tu tiens ton budget' : 'Il est content de tes économies') : reglages.budget ? 'Il surveille ton budget' : 'Donne-lui un budget à surveiller dans les Paramètres';
+  // Un garçon ou une fille : ses phrases s'accordent
+  const direHumeur = () => {
+    const f = reglages.fille;
+    sous.textContent = h_ === 'inquiet' ? (f ? 'Elle est inquiète : ton budget est dépassé' : 'Il est inquiet : ton budget est dépassé')
+      : h_ === 'content' ? (reglages.budget ? (f ? 'Elle est contente : tu tiens ton budget' : 'Il est content : tu tiens ton budget') : f ? 'Elle est contente de tes économies' : 'Il est content de tes économies')
+      : reglages.budget ? (f ? 'Elle surveille ton budget' : 'Il surveille ton budget') : 'Donne-lui un budget à surveiller dans les Paramètres';
+  };
+  direHumeur();
   const prenom = h('input', { autocomplete: 'off', maxlength: 15, placeholder: 'Ex. : Léo', value: reglages.prenom || null, oninput: () => { reglages.prenom = prenom.value.trim(); enregistrerReglages(); } });
   const e = evenement(), fetesTenues = EVENEMENTS.filter(x => chasseFinie(x.cle) || (e && e.cle === x.cle)).map(x => [x.cle, x.tenue, 0, chasseFinie(x.cle) ? 'Gagnée' : `Prêtée : ${x.nom}`]);
-  const boutons = [...TENUES, ...fetesTenues].map(([cle, nom, faut, mot]) => {
-    const libre = n >= faut, b = h('button', { 'aria-pressed': String(tenueDe() === cle), disabled: !libre && '', onclick: () => {
-      reglages.tenue = cle || (e ? 'simple' : '');
-      enregistrerReglages();
-      boutons.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-      montrer();
-    } }, svg(100, 100, abonaute('translate(8 14) scale(.84)', SALUE, { tenue: cle, fige: true }), '', ''), h('b', {}, nom), h('small', {}, mot || (libre ? (faut ? 'Débloquée' : 'Au départ') : `Encore ${pluriel(faut - n, 'trophée')}`)));
-    return b;
-  });
+  const etat = (faut, mot) => mot || (n >= faut ? (faut ? 'Débloquée' : 'Au départ') : `Encore ${pluriel(faut - n, 'trophée')}`);
+  // Une grille de vignettes à choisir. regler change le réglage ; options dit ce que porte chaque vignette.
+  const grille = (liste, choisie, regler, options) => {
+    const boutons = liste.map(([cle, nom, faut, mot]) => {
+      const b = h('button', { 'aria-pressed': String(choisie === cle), disabled: n < faut && '', onclick: () => {
+        regler(cle);
+        enregistrerReglages();
+        boutons.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+        montrer();
+        habiller();
+      } }, h('span', { class: 'vignette' }), h('b', {}, nom), h('small', {}, etat(faut, mot)));
+      b.vignette = () => b.firstChild.replaceChildren(svg(100, 100, abonaute('translate(8 14) scale(.84)', SALUE, { ...options(cle), fige: true }), '', ''));
+      return b;
+    });
+    return boutons;
+  };
+  const combinaisons = grille(COMBINAISONS, combinaisonDe(), cle => { reglages.combinaison = cle; }, cle => ({ combinaison: cle, tenue: '' }));
+  const tenues = grille([...TENUES, ...fetesTenues], tenueDe(), cle => { reglages.tenue = cle || (e ? 'simple' : ''); }, cle => ({ tenue: cle }));
+  const habiller = () => [...combinaisons, ...tenues].forEach(b => b.vignette());
+  habiller();
+  const genres = [['Garçon', false], ['Fille', true]].map(([nom, fille]) => h('button', { 'aria-pressed': String(reglages.fille === fille), onclick: ev => {
+    reglages.fille = fille;
+    enregistrerReglages();
+    genres.forEach(x => x.setAttribute('aria-pressed', String(x === ev.currentTarget)));
+    direHumeur();
+    montrer();
+    habiller();
+  } }, nom));
   const bascule = h('button', { class: 'bascule', role: 'switch', 'aria-checked': String(reglages.conseils), onclick: () => { reglages.conseils = !reglages.conseils; bascule.setAttribute('aria-checked', String(reglages.conseils)); enregistrerReglages(); } }, "Donner des conseils sur l'accueil", h('i'));
   return [enTete('Mon abonaute'), scene, sous,
+    h('div', { class: 'choix' }, genres),
     h('div', { class: 'reglages' }, h('label', { class: 'champ' }, 'Son prénom', prenom), bascule),
-    h('h2', {}, 'Tenues'), h('div', { class: 'tenues' }, boutons),
+    h('h2', {}, 'Combinaisons'), h('div', { class: 'tenues' }, combinaisons),
+    h('h2', {}, 'Tenues'), h('div', { class: 'tenues' }, tenues),
     reglages.fetes && h('button', { class: 'lien', onclick: () => ouvrir('fetes') }, 'Tenues des évènements'),
     h('button', { class: 'lien', onclick: () => ouvrir('trophees') }, `Gagner des trophées (${n} sur ${totalTrophees})`)];
 }

@@ -106,7 +106,7 @@ test('sauvegarde : tout est gardé, le reste est refusé', () => {
 test('les réglages enregistrés sont tous relus au démarrage', () => {
   const choisis = { version: 3, pays: 'ch', budgetVu: 'depasse', theme: 'clair', accent: 'rose', demarrage: 'analyse', total: 'an', tri: 'nom', finis: false, masquer: true, devise: 'CHF', budget: 80, taux: { 'USD>EUR': .9 }, rythme: 'Par an', rappelNouveau: false,
     rappels: false, jours: 7, heure: 18, prixRappel: false, suivrePrix: false, prixAuto: false, tauxAuto: false, sauvegardeLe: '2026-11-02', sauvegardeRappel: '2027-01-02', glisseVu: true, vibrations: false, saisons: false, fetes: false, chasses: { 'noel-2026': ['accueil', 'analyse'] }, compagnon: false, placeAbonaute: { x: 40, y: 300 }, objectif: 120, question: '2026-12-01', bilanVu: 2026, filantes: 4, rares: 1, trophees: { premiere: '2026-12-01' }, majAuto: false,
-    prenom: 'Léo', tenue: 'cape', conseils: false, langue: 'en', budgets: { Maison: 40 }, famille: ['Tom'], resume: false, defi: { mois: '2026-12', id: 'x', etat: 'accepte' }, voulus: ['video3'] };
+    prenom: 'Léo', tenue: 'cape', combinaison: 'retro', fille: true, conseils: false, langue: 'en', budgets: { Maison: 40 }, famille: ['Tom'], resume: false, defi: { mois: '2026-12', id: 'x', etat: 'accepte' }, voulus: ['video3'] };
   const app = charger('2026-12-27', { reglages: JSON.stringify(choisis) });
   assert.deepEqual(app('reglages'), choisis);
   assert.deepEqual(app('Object.keys(REGLAGES).sort()'), Object.keys(choisis).sort()); // un nouveau réglage doit être ajouté ici

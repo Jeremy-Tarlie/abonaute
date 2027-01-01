@@ -143,7 +143,7 @@ function parametres() {
         h('button', { class: 'gros', onclick: sauvegarder }, 'Sauvegarder dans un fichier'),
         h('button', { class: 'gros', onclick: choisirSauvegarde }, 'Restaurer une sauvegarde'),
         h('button', { class: 'gros', onclick: () => message('Réinitialiser ?', "Les paramètres reviendront à leur valeur d'origine. Tes abonnements, ta monnaie et tes taux de change sont gardés.", 'Réinitialiser', () => {
-          reglages = Object.assign({}, REGLAGES, { devise: reglages.devise, pays: reglages.pays, taux: reglages.taux, langue: reglages.langue, prenom: reglages.prenom, tenue: reglages.tenue, famille: reglages.famille, defi: reglages.defi, objectif: reglages.objectif, trophees: reglages.trophees, sauvegardeLe: reglages.sauvegardeLe, sauvegardeRappel: reglages.sauvegardeRappel, glisseVu: reglages.glisseVu, chasses: reglages.chasses, filantes: reglages.filantes, rares: reglages.rares, bilanVu: reglages.bilanVu }); // sans eux, les prix changeraient de sens
+          reglages = Object.assign({}, REGLAGES, { devise: reglages.devise, pays: reglages.pays, taux: reglages.taux, langue: reglages.langue, prenom: reglages.prenom, tenue: reglages.tenue, combinaison: reglages.combinaison, fille: reglages.fille, famille: reglages.famille, defi: reglages.defi, objectif: reglages.objectif, trophees: reglages.trophees, sauvegardeLe: reglages.sauvegardeLe, sauvegardeRappel: reglages.sauvegardeRappel, glisseVu: reglages.glisseVu, chasses: reglages.chasses, filantes: reglages.filantes, rares: reglages.rares, bilanVu: reglages.bilanVu }); // sans eux, les prix changeraient de sens
           enregistrerReglages();
           afficher();
         }) }, 'Réinitialiser les paramètres'),

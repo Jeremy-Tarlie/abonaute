@@ -54,7 +54,7 @@ function lireReglages(r) {
     taux: t => t && typeof t === 'object' && Object.entries(t).every(([cle, n]) => /^[A-Z]{3}>[A-Z]{3}$/.test(cle) && Number.isFinite(n) && n > 0),
     pays: parmi('auto', ...Object.keys(PAYS)), budgetVu: parmi('', 'tenu', 'depasse'),
     suivrePrix: ouiNon, prixAuto: ouiNon, tauxAuto: ouiNon, sauvegardeLe: v => v === '' || estDate(v), sauvegardeRappel: v => v === '' || estDate(v), glisseVu: ouiNon, vibrations: ouiNon, saisons: ouiNon, fetes: ouiNon, chasses: c => c && typeof c === 'object' && !Array.isArray(c) && Object.values(c).every(L => Array.isArray(L) && L.every(x => typeof x === 'string')), compagnon: ouiNon, placeAbonaute: v => v === null || (!!v && Number.isFinite(v.x) && Number.isFinite(v.y)), conseils: ouiNon, resume: ouiNon,
-    prenom: v => typeof v === 'string' && v.length <= 15, tenue: v => typeof v === 'string' && /^[a-z]{0,12}$/.test(v), langue: parmi('auto', ...Object.keys(LANGUES)),
+    prenom: v => typeof v === 'string' && v.length <= 15, tenue: v => typeof v === 'string' && /^[a-z]{0,12}$/.test(v), combinaison: parmi(...COMBINAISONS.map(c => c[0])), fille: ouiNon, langue: parmi('auto', ...Object.keys(LANGUES)),
     budgets: t => t && typeof t === 'object' && !Array.isArray(t) && Object.entries(t).every(([g, n]) => Object.keys(GROUPES).includes(g) && Number.isFinite(n) && n > 0 && n < 1e7),
     famille: t => Array.isArray(t) && t.length <= 9 && t.every(n => typeof n === 'string' && n.trim() && n.length <= 30),
     defi: t => t && typeof t === 'object' && !Array.isArray(t) && (!t.mois || (/^\d{4}-\d\d$/.test(t.mois) && typeof t.id === 'string' && ['', 'accepte', 'passe'].includes(t.etat))),

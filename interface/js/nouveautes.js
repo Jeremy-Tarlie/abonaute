@@ -1,6 +1,11 @@
 // Ce qui change à chaque version, de la plus récente à la plus ancienne. À compléter avant de publier un tag.
 
 const NOUVEAUTES = [
+  { version: '1.16', points: [
+    "L'abonaute est redessiné, avec bien plus de détails : des doigts, de vraies bottes, des ombres…",
+    'Garçon ou fille ? Choisis dans Espace, « Mon abonaute ».',
+    'Cinq combinaisons à débloquer avec tes trophées : Explorateur, Casque bulle, Rétro, Sortie dans l\'espace et Futuriste. Elles vont avec toutes les tenues.'
+  ] },
   { version: '1.15', points: [
     "Abonaute parle aussi espagnol, allemand, italien, portugais et néerlandais : Paramètres, « Langue ».",
     "L'appli lit elle-même les prix sur les sites officiels : Netflix, Spotify, Disney+, Apple, PlayStation, Basic-Fit…",

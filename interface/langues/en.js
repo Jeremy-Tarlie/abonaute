@@ -67,7 +67,7 @@ const DICTIONNAIRE = {
   // Famille
   'Note qui paie chaque abonnement de la maison, pour voir si le partage est juste. Tout reste sur cet appareil.': 'Note who pays for each subscription at home, to see if the split is fair. Everything stays on this device.', 'Qui paie aussi, en plus de toi ?': 'Who else pays, besides you?', 'Pile la moyenne': 'Exactly average', '{} de plus que la moyenne': '{} more than average', '{} de moins que la moyenne': '{} less than average', "Total de la maison : {} par mois. L'accueil compte les abonnements de tout le monde.": 'Household total: {} per month. The home screen counts everyone\'s subscriptions.', 'Qui paie quoi': 'Who pays for what', 'Qui paie {} ?': 'Who pays for {}?',
   // Mon abonaute
-  'Il est inquiet : ton budget est dépassé': 'He\'s worried: you\'re over budget', 'Il est content : tu tiens ton budget': 'He\'s happy: you\'re on budget', 'Il est content de tes économies': 'He\'s happy with your savings', 'Il surveille ton budget': 'He\'s watching your budget', 'Donne-lui un budget à surveiller dans les Paramètres': 'Give him a budget to watch in Settings', 'Son prénom': 'His name', "Donner des conseils sur l'accueil": 'Give tips on the home screen', 'Tenues': 'Outfits', 'Combinaison': 'Spacesuit', 'Bonnet': 'Beanie', 'Écharpe': 'Scarf', 'Antennes': 'Antennae', 'Cape': 'Cape', 'Casque doré': 'Gold helmet', 'Couronne': 'Crown', 'Débloquée': 'Unlocked', 'Au départ': 'Default', 'Encore {}': '{} to go', 'Encore {} trophée': '{} trophy to go', 'Encore {} trophées': '{} trophies to go', 'Gagner des trophées ({} sur {})': 'Win trophies ({} of {})', 'Prénom, tenues et conseils': 'Name, outfits and tips',
+  'Il est inquiet : ton budget est dépassé': 'He\'s worried: you\'re over budget', 'Il est content : tu tiens ton budget': 'He\'s happy: you\'re on budget', 'Il est content de tes économies': 'He\'s happy with your savings', 'Il surveille ton budget': 'He\'s watching your budget', 'Donne-lui un budget à surveiller dans les Paramètres': 'Give him a budget to watch in Settings', 'Son prénom': 'Name', "Donner des conseils sur l'accueil": 'Give tips on the home screen', 'Tenues': 'Outfits', 'Bonnet': 'Beanie', 'Écharpe': 'Scarf', 'Antennes': 'Antennae', 'Cape': 'Cape', 'Casque doré': 'Gold helmet', 'Couronne': 'Crown', 'Débloquée': 'Unlocked', 'Au départ': 'Default', 'Encore {}': '{} to go', 'Encore {} trophée': '{} trophy to go', 'Encore {} trophées': '{} trophies to go', 'Gagner des trophées ({} sur {})': 'Win trophies ({} of {})', 'Prénom, tenues et conseils': 'Name, outfits and tips',
   // Ses bulles
   "Moi, c'est {} !": 'I\'m {}!', 'Oh !': 'Oh!', 'Toc toc ?': 'Knock knock?', 'Bouh !': 'Boo!', 'Coucou !': 'Peekaboo!', 'Qui est là ?': 'Who\'s there?', 'Hmm…': 'Hmm…', 'Hihi !': 'Hee hee!', 'Ça chatouille !': 'That tickles!', 'Arrête, hihi !': 'Stop, hee hee!', 'En rythme !': 'Feel the beat!', 'Et hop !': 'Whee!', 'Tope là !': 'High five!', 'Salut !': 'Hi!', 'Regarde ça !': 'Watch this!', 'Tagada !': 'Tap tap tap!', 'Youpi !': 'Yippee!', 'Hop !': 'Hop!', 'En route !': 'Off we go!', 'Hein ? Quoi ?': 'Huh? What?', 'Je dormais pas !': 'I wasn\'t asleep!', 'Ça tourne…': 'I\'m dizzy…', 'Oh là là…': 'Oh dear…', '3, 2, 1…': '3, 2, 1…', 'Hé !': 'Hey!', 'Repose-moi !': 'Put me down!', 'Waaah !': 'Waaah!', 'Ouf !': 'Phew!', 'Encore !': 'Again!', 'Je vais lâcher !': 'I\'ll let go!', 'Je vole !': 'I\'m flying!', 'Elle est belle !': 'It\'s beautiful!', 'Tadaa !': 'Ta-da!', 'Quelle vue !': 'What a view!',
   'Résilie {} ! Il passe {}': 'Cancel {}! It\'s due {}', 'Aïe, {} de trop ce mois-ci !': 'Ouch, {} over this month!', '{} passe {} : {}': '{} is due {}: {}', 'Trop de dépenses en « {} » !': 'Overspending on "{}"!', '{} : tu es libre de partir !': '{}: you\'re free to leave!', '{} : engagement bientôt fini': '{}: commitment ending soon', 'Tu as {} services {}…': 'You have {1} {2} services…', "{} à l'année : {} de gagnés !": '{} paid yearly: save {}!', 'Notre défi : couper {} !': 'Our challenge: cut {}!', 'Il te reste {} ce mois-ci. Bravo !': '{} left this month. Well done!', '{} économisés cette année !': '{} saved this year!',
@@ -235,4 +235,22 @@ const DICTIONNAIRE = {
   "Essaie aussi un fichier « abonaute-auto » : les sauvegardes automatiques n'ont pas de mot de passe.": 'Also try an "abonaute-auto" file: automatic backups have no password.',
   'Reste {}': '{} left',
   'Abonaute parle aussi espagnol, allemand, italien, portugais et néerlandais : Paramètres, « Langue ».': 'Abonaute also speaks Spanish, German, Italian, Portuguese and Dutch: Settings, "Language".',
+  'Elle est inquiète : ton budget est dépassé': 'She\'s worried: you\'re over budget',
+  'Elle est contente : tu tiens ton budget': 'She\'s happy: you\'re on budget',
+  'Elle est contente de tes économies': 'She\'s happy with your savings',
+  'Elle surveille ton budget': 'She\'s watching your budget',
+  'Garçon': 'Boy',
+  'Fille': 'Girl',
+  'Combinaisons': 'Spacesuits',
+  'Aucune': 'None',
+  'Classique': 'Classic',
+  'Explorateur': 'Explorer',
+  'Casque bulle': 'Bubble helmet',
+  'Rétro': 'Retro',
+  'Sortie dans l\'espace': 'Spacewalk',
+  'Futuriste': 'Futuristic',
+  'Nouvelle combinaison : {}': 'New spacesuit: {}',
+  'L\'abonaute est redessiné, avec bien plus de détails : des doigts, de vraies bottes, des ombres…': 'The abonaut has been redrawn with far more detail: fingers, real boots, shadows…',
+  'Garçon ou fille ? Choisis dans Espace, « Mon abonaute ».': 'Boy or girl? Choose in Space, "My abonaut".',
+  'Cinq combinaisons à débloquer avec tes trophées : Explorateur, Casque bulle, Rétro, Sortie dans l\'espace et Futuriste. Elles vont avec toutes les tenues.': 'Five spacesuits to unlock with your trophies: Explorer, Bubble helmet, Retro, Spacewalk and Futuristic. They go with every outfit.',
 };

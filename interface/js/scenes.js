@@ -52,7 +52,7 @@ function poser(perso, o, t) {
   for (const p of ['joie', 'oh', 'dodo']) partie(p).setAttribute('opacity', v === p ? 1 : 0);
   partie('yeux').setAttribute('opacity', v === 'joie' || v === 'dodo' ? 0 : 1);
   partie('sourire').setAttribute('opacity', v === 'oh' ? 0 : 1);
-  partie('sourire').setAttribute('d', v === 'triste' ? 'M47 41q3-3 6 0' : 'M47 39q3 3 6 0');
+  partie('sourire').setAttribute('d', v === 'triste' ? TRISTE : SOURIRE);
 }
 // Petits sauts de joie à partir d'un moment : hauteur, et bras levés
 const sauts = (t, de, n = 2) => t < de || t > de + n * 620 ? 0 : Math.sin((t - de) % 620 / 620 * Math.PI);

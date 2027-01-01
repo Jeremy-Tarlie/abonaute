@@ -96,7 +96,7 @@ function humeur() {
   return economies(abos) > 0 ? 'content' : '';
 }
 // Tenues : [clé, nom, trophées à avoir]
-const TENUES = [['', 'Combinaison', 0], ['bonnet', 'Bonnet', 1], ['echarpe', 'Écharpe', 2], ['antennes', 'Antennes', 3], ['lunettes', 'Lunettes de star', 4], ['cape', 'Cape', 5], ['toque', 'Toque de chef', 6],
+const TENUES = [['', 'Aucune', 0], ['bonnet', 'Bonnet', 1], ['echarpe', 'Écharpe', 2], ['antennes', 'Antennes', 3], ['lunettes', 'Lunettes de star', 4], ['cape', 'Cape', 5], ['toque', 'Toque de chef', 6],
   ['dore', 'Casque doré', 7], ['cowboy', 'Cow-boy', 8], ['couronne', 'Couronne', 9], ['pirate', 'Pirate', 11], ['detective', 'Détective', 14]];
 // Pendant un évènement, sa tenue est prêtée, et portée d'office si aucune n'est choisie ('simple' : la combinaison, choisie exprès)
 function tenueDe() {

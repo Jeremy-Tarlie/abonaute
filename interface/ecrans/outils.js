@@ -10,11 +10,13 @@ function bulle(texte, icone = 'trophy') {
   setTimeout(() => b.remove(), 4200);
 }
 function feterTrophees() {
-  const neufs = gagnerTrophees(abos);
+  const avant = nombreTrophees(), neufs = gagnerTrophees(abos);
   if (!neufs.length) return;
   vibrer('victoire');
   enregistrerReglages();
   bulle(neufs.length > 1 ? `${neufs.length} trophées gagnés` : `Trophée gagné : ${neufs[0][1]}`);
+  const gagnee = COMBINAISONS.filter(c => c[2] > avant && c[2] <= nombreTrophees()).pop();
+  if (gagnee) setTimeout(() => bulle(`Nouvelle combinaison : ${gagnee[1]}`, 'rocket'), 4300);
 }
 
 // Boutons en bas de l'analyse
