@@ -199,7 +199,7 @@ const ANGLAIS = {
   "Tes prix se mettent à jour tout seuls quand un service change de tarif. L'accueil te le dit, et tu peux annuler.": 'Your prices update by themselves when a service changes its rates. The home screen tells you, and you can undo it.',
   "Glisse un abonnement vers la gauche pour le modifier ou le résilier sans ouvrir sa page.": 'Swipe a subscription to the left to edit or cancel it without opening its page.',
   "Paramètres : une recherche, et le décor rangé à part.": 'Settings: a search box, and scenery in its own section.',
-  "Sauvegarde : un mot de passe si tu veux, et un petit rappel quand la dernière est trop vieille.": 'Backup: a password if you want, and a gentle reminder when the last one is too old.',
+  "Sauvegarde : un mot de passe si tu veux, avec un indice pour t'en souvenir, et un petit rappel quand la dernière est trop vieille.": "Backup: a password if you like, with a hint to help you remember it, and a gentle nudge when the last one is too old.",
   "« Essayer un rappel », dans les Paramètres, pour vérifier que tes notifications arrivent.": '"Try a reminder", in Settings, to check that your notifications arrive.',
   "Prix suivis : Canal+ et ChatGPT en plus, et le nouveau tarif Navigo.": 'Tracked prices: Canal+ and ChatGPT added, and the new Navigo fare.',
   "Abonnements en dollars, en livres… : le taux de change se met à jour tout seul, et leur prix est suivi dans le bon pays.": 'Subscriptions in dollars, pounds…: the exchange rate updates by itself, and their price is tracked in the right country.',
@@ -228,4 +228,9 @@ const ANGLAIS = {
   "Touche pour choisir à nouveau le dossier": "Tap to choose the folder again",
   "L'appli lit elle-même les prix sur les sites officiels : Netflix, Spotify, Disney+, Apple, PlayStation, Basic-Fit…": "The app reads prices by itself on the official websites: Netflix, Spotify, Disney+, Apple, PlayStation, Basic-Fit…",
   "Nouvelles fenêtres animées : l'abonaute joue chaque sujet, pour comprendre d'un coup d'œil.": "New animated windows: the abonaut acts out each topic, so you get it at a glance.",
+  'Indice, si tu oublies (facultatif)': 'Hint, in case you forget (optional)', 'Ex. : le chat de mamie': "E.g. grandma's cat", "L'indice se lit sans mot de passe : ne l'écris pas dedans.": "The hint can be read without the password: don't write it there.",
+  "L'indice ne doit pas contenir le mot de passe.": 'The hint must not contain the password.', 'Ton indice : {}': 'Your hint: {}', 'Mot de passe oublié ?': 'Forgot your password?',
+  "Personne ne peut le retrouver, pas même l'appli : c'est ce qui protège ton fichier.": "Nobody can recover it, not even the app: that's what protects your file.",
+  "Si tes abonnements sont encore dans l'appli, ici ou sur un autre appareil, ils ne sont pas perdus : refais une sauvegarde avec un nouveau mot de passe.": "If your subscriptions are still in the app, here or on another device, they aren't lost: make a new backup with a new password.",
+  "Essaie aussi un fichier « abonaute-auto » : les sauvegardes automatiques n'ont pas de mot de passe.": 'Also try an “abonaute-auto” file: automatic backups have no password.',
 };

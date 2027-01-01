@@ -11,14 +11,17 @@ function ecrireSauvegarde(contenu) {
 }
 // Demande un mot de passe, facultatif, puis donne le contenu du fichier à « suite »
 function preparerSauvegarde(titre, texte, suite, plusTard) {
-  const champ = h('input', { type: 'text', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', maxlength: 100, placeholder: 'Aucun', oninput: () => { erreur.textContent = ''; } });
+  const champ = h('input', { type: 'text', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', maxlength: 100, placeholder: 'Aucun', oninput: () => { erreur.textContent = ''; aide.hidden = !champ.value.trim(); } });
+  const indice = h('input', { type: 'text', autocomplete: 'off', maxlength: 80, placeholder: 'Ex. : le chat de mamie', oninput: () => { erreur.textContent = ''; } });
+  const aide = h('div', { class: 'champ-indice', hidden: '' }, h('label', { class: 'champ' }, 'Indice, si tu oublies (facultatif)', indice), h('p', { class: 'doux' }, "L'indice se lit sans mot de passe : ne l'écris pas dedans."));
   const erreur = h('p', { class: 'erreur', role: 'alert' });
   const bouton = h('button', { class: 'gros accent', onclick: async () => {
     const passe = chiffrementPossible() ? champ.value.trim() : '';
     if (passe && passe.length < 8) { erreur.textContent = 'Au moins 8 caractères.'; champ.focus(); return; }
+    if (passe && indice.value.toLowerCase().includes(passe.toLowerCase())) { erreur.textContent = "L'indice ne doit pas contenir le mot de passe."; indice.focus(); return; }
     bouton.disabled = true;
     try {
-      const contenu = passe ? await chiffrer(contenuSauvegarde(), passe) : contenuSauvegarde();
+      const contenu = passe ? await chiffrer(contenuSauvegarde(), passe, indice.value.trim()) : contenuSauvegarde();
       popup.close();
       suite(contenu);
     } catch (e) {
@@ -30,7 +33,7 @@ function preparerSauvegarde(titre, texte, suite, plusTard) {
   const popup = dialogue('petite', titre, scene('sauvegarde'), h('h2', {}, titre), h('p', { class: 'doux' }, texte),
     chiffrementPossible() && [
       h('label', { class: 'champ' }, 'Mot de passe (facultatif)', champ),
-      erreur,
+      aide, erreur,
       h('p', { class: 'doux' }, "Avec un mot de passe, personne d'autre ne peut lire le fichier. Note-le bien : si tu l'oublies, le fichier est perdu.")],
     h('div', { class: 'bas' }, bouton, plusTard
       ? h('button', { class: 'gros', onclick: () => { popup.close(); plusTard(); } }, 'Plus tard')
@@ -48,10 +51,11 @@ async function cleDe(passe, sel, tours) {
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(passe.normalize('NFC')), 'PBKDF2', false, ['deriveKey']);
   return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: sel, iterations: tours }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
 }
-async function chiffrer(texte, passe) {
+// indice : lisible sans le mot de passe
+async function chiffrer(texte, passe, indice = '') {
   const sel = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
   const donnees = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await cleDe(passe, sel, TOURS), new TextEncoder().encode(texte));
-  return JSON.stringify({ appli: 'mes-abos', version: 3, protege: { sel: enBase64(sel), iv: enBase64(iv), tours: TOURS, donnees: enBase64(donnees) } });
+  return JSON.stringify({ appli: 'mes-abos', version: 3, protege: { sel: enBase64(sel), iv: enBase64(iv), tours: TOURS, donnees: enBase64(donnees), ...(indice && { indice }) } });
 }
 async function dechiffrer({ sel, iv, tours, donnees }, passe) {
   if (!Number.isInteger(tours) || tours < 1 || tours > 5e6) throw new Error('fichier abîmé'); // un faux fichier pourrait bloquer l'appli
@@ -62,7 +66,14 @@ function demanderMotDePasse(protege) {
   const champ = h('input', { type: 'text', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', maxlength: 100, autofocus: '' });
   const erreur = h('p', { class: 'erreur', role: 'alert' });
   const ouvre = h('button', { class: 'gros accent', type: 'submit' }, 'Ouvrir');
+  const indice = typeof protege.indice === 'string' && protege.indice.slice(0, 80);
+  const secours = h('div', { class: 'secours', hidden: '', role: 'status' },
+    h('p', {}, "Personne ne peut le retrouver, pas même l'appli : c'est ce qui protège ton fichier."),
+    h('p', {}, "Si tes abonnements sont encore dans l'appli, ici ou sur un autre appareil, ils ne sont pas perdus : refais une sauvegarde avec un nouveau mot de passe."),
+    peut('dossierSauvegarde') && h('p', {}, "Essaie aussi un fichier « abonaute-auto » : les sauvegardes automatiques n'ont pas de mot de passe."));
+  const oubli = h('button', { class: 'gros discret neutre', type: 'button', onclick: () => { secours.hidden = false; oubli.remove(); secours.scrollIntoView({ block: 'nearest' }); } }, 'Mot de passe oublié ?');
   const popup = dialogue('petite', 'Fichier protégé', scene('cadenas'), h('h2', {}, 'Fichier protégé'), h('p', { class: 'doux' }, 'Écris le mot de passe choisi lors de la sauvegarde.'),
+    indice && h('p', { class: 'indice' }, `Ton indice : ${indice}`),
     h('form', { onsubmit: async e => {
       e.preventDefault();
       if (ouvre.disabled || !champ.value.trim()) return;
@@ -75,7 +86,7 @@ function demanderMotDePasse(protege) {
       popup.close();
       restaurer(clair);
     } }, h('label', { class: 'champ' }, 'Mot de passe', champ), erreur,
-    h('div', { class: 'bas' }, ouvre, h('button', { class: 'gros', onclick: () => popup.close() }, 'Annuler'))));
+    h('div', { class: 'bas' }, ouvre, h('button', { class: 'gros', type: 'button', onclick: () => popup.close() }, 'Annuler'), oubli), secours));
 }
 
 // --- Y repenser de temps en temps ------------------------------------------

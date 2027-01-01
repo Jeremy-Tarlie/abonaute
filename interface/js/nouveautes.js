@@ -8,7 +8,7 @@ const NOUVEAUTES = [
     "Abonnements en dollars, en livres… : le taux de change se met à jour tout seul, et leur prix est suivi dans le bon pays.",
     "Glisse un abonnement vers la gauche pour le modifier ou le résilier sans ouvrir sa page.",
     "Paramètres : une recherche, et le décor rangé à part.",
-    "Sauvegarde : un mot de passe si tu veux, et un petit rappel quand la dernière est trop vieille.",
+    "Sauvegarde : un mot de passe si tu veux, avec un indice pour t'en souvenir, et un petit rappel quand la dernière est trop vieille.",
     "« Essayer un rappel », dans les Paramètres, pour vérifier que tes notifications arrivent.",
     "Prix suivis : Canal+ et ChatGPT en plus, et le nouveau tarif Navigo.",
     "Zoom sur une étoile plus fluide, à l'aller comme au retour.",

@@ -57,12 +57,26 @@ function poser(perso, o, t) {
 // Petits sauts de joie à partir d'un moment : hauteur, et bras levés
 const sauts = (t, de, n = 2) => t < de || t > de + n * 620 ? 0 : Math.sin((t - de) % 620 / 620 * Math.PI);
 const solEn = x => { const u = (x + 2) / 312; return 153 - 44 * u * (1 - u); };
-const SOL = `<path d="M-2 170V150Q154 128 310 150V170z" fill="${TERRE}"/><circle cx="86" cy="157" r="5" fill="#1f2760"/><circle cx="222" cy="160" r="6" fill="#1f2760"/>`;
+const SOL = `<path d="M-2 170V150Q154 128 310 150V170z" fill="${TERRE}"/><circle cx="86" cy="157" r="5" fill="#1f2760"/><circle cx="282" cy="159" r="6" fill="#1f2760"/>`;
 const uneEtoile = (cls, r, c = OR, l = 1, h = 1) => `<path data-s="${cls}" d="${formeEtoile(r, l, h)}" fill="${c}"/>`;
 const gerbe = (t, x, y, n = 9) => [...Array(n)].map((_, i) => { const a = Math.PI * (1 + (i + .5) / n); return { t, x, y, vx: Math.cos(a) * (70 + i * 37 % 60), vy: Math.sin(a) * (60 + i * 53 % 70), r: 3 + i % 3 }; });
-const COFFRE = { fond: `<path d="M196 108h62v38h-62z" fill="#101433"/>`, devant: `<rect x="196" y="112" width="62" height="37" rx="4" fill="#6677e8"/><path d="M196 124h62" stroke="#4a58c4" stroke-width="3"/><rect x="219" y="116" width="16" height="17" rx="3" fill="${OR}"/><circle cx="227" cy="123" r="2.500" fill="${NUIT}"/><path d="M227 124v5" stroke="${NUIT}" stroke-width="2"/>`,
-  couvercle: '<g data-s="couvercle"><path d="M0 0H-66V-6Q-66 -22 -50 -22H-16Q0 -22 0 -6z" fill="#8291f5"/><path d="M0 -3H-66" stroke="#4a58c4" stroke-width="3"/></g>' };
-const ouvrirCoffre = (q, angle, dx = 0) => q('couvercle').setAttribute('transform', `translate(${260 + dx} 113) rotate(${angle})`);
+// Coffre vu de face, charnière au fond : ouvert, on voit l'intérieur du couvercle et la cuve
+const BOIS = '#b5603c', BOIS_SOMBRE = '#8f4529', CREUX = '#3d1c1a';
+const COFFRE = {
+  fond: `<ellipse cx="227" cy="151" rx="46" ry="5" fill="#1f2760"/><g data-s="arriere"><path d="M-35 102H35L40 113H-40z" fill="${CREUX}"/><path data-s="lueur" d="M-33 103H33L37 113H-37z" fill="${OR}" opacity="0"/><path data-s="dome" fill="${BOIS}" stroke="${BOIS_SOMBRE}" stroke-width="1.500" stroke-linejoin="round"/><path data-s="ferrures" stroke="${OR}" stroke-width="6" fill="none"/><path data-s="dedans" fill="${CREUX}" stroke="${BOIS_SOMBRE}" stroke-width="4" stroke-linejoin="round"/><path data-s="bord" stroke="${OR}" stroke-width="4" stroke-linecap="round" fill="none"/></g>`,
+  devant: `<g data-s="avant"><path d="M-40 112H40L37 147Q36.500 151 33 151H-33Q-36.500 151 -37 147z" fill="${BOIS}"/><path d="M-38.500 131H38.500" stroke="${BOIS_SOMBRE}" stroke-width="2"/><path d="M-25 112L-23 151M25 112L23 151" stroke="${OR}" stroke-width="6"/><path d="M-40 113H40" stroke="${OR}" stroke-width="4" stroke-linecap="round"/><path d="M-9 110H9V122Q9 129 0 130Q-9 129 -9 122z" fill="${OR}" stroke="${BOIS_SOMBRE}" stroke-width="1.500"/><g data-s="serrure"><circle cy="118" r="2.600" fill="${NUIT}"/><path d="M0 118v6" stroke="${NUIT}" stroke-width="2.400" stroke-linecap="round"/></g></g>`
+};
+// angle du couvercle : 0 fermé, 100 grand ouvert ; lueur : lumière de l'étoile dans la cuve
+function ouvrirCoffre(q, angle, dx = 0, lueur = 0) {
+  const c = Math.cos(angle * Math.PI / 180), s = Math.sin(angle * Math.PI / 180), n = chiffre;
+  const bas = 102 + 10 * c - 34 * s, l = 35 + 5 * c, haut = Math.min((bas + 102) / 2 - 19 * (c + .3 * s), bas - 4), r = Math.min(9, bas - haut);
+  q('dome').setAttribute('d', `M${n(-l)} ${n(bas)}V${n(haut + r)}Q${n(-l)} ${n(haut)} ${n(-l + 11)} ${n(haut)}H${n(l - 11)}Q${n(l)} ${n(haut)} ${n(l)} ${n(haut + r)}V${n(bas)}z`);
+  q('ferrures').setAttribute('d', [-25, 25].map(x => `M${n(x * l / 40)} ${n(bas)}V${n(haut + .8)}`).join(''));
+  q('dedans').setAttribute('d', bas < 101 ? `M-35 102L${n(-l)} ${n(bas)}H${n(l)}L35 102z` : '');
+  q('bord').setAttribute('d', `M${n(-l)} ${n(bas)}H${n(l)}`);
+  q('lueur').setAttribute('opacity', lueur);
+  for (const p of ['arriere', 'avant']) q(p).setAttribute('transform', `translate(${227 + dx} 0)`);
+}
 const mettre = (e, x, y, angle = 0, k = 1, k2 = k) => e.setAttribute('transform', `translate(${x} ${y}) rotate(${angle}) scale(${Math.max(k, .001)} ${Math.max(k2, .001)})`);
 
 // Une scène : { h, fond, devant, etincelles, pose(t), image(t, q) }. q('nom') donne l'élément data-s="nom".
@@ -107,33 +121,33 @@ const SCENES = {
   // Il range son étoile au coffre
   sauvegarde() {
     const lance = 1750, X = etapes([250, 40], [1550, 148, 'droit']), marche = t => t > 250 && t < 1550 ? 1 : 0;
-    return { fond: SOL + COFFRE.fond + uneEtoile('etoile', 21), devant: COFFRE.devant + COFFRE.couvercle, etincelles: gerbe(2480, 227, 100, 9),
+    return { fond: SOL + COFFRE.fond + uneEtoile('etoile', 21), devant: COFFRE.devant, etincelles: [...gerbe(2330, 227, 104, 6), ...gerbe(2680, 227, 92, 9)],
       pose(t) {
-        const p = marche(t), s = sauts(t, 2750), b = etapes([lance - 200, 0], [lance, -12], [lance + 140, 16], [lance + 420, 0])(t);
-        return { x: X(t), y: solEn(X(t)) - Math.abs(balance(t, 420, 4 * p)) - s * 13, rot: b + p * 3, epauleG: etapes([lance, 250], [lance + 140, 300], [2450, 140], [2700, 235, 'rebond'])(t), epauleD: etapes([lance, -70], [lance + 140, 0], [2450, 40], [2700, -55, 'rebond'])(t), coudeG: 0, coudeD: 0, jambeG: 108 + balance(t, 420, 30 * p), jambeD: 72 - balance(t, 420, 30 * p), regard: [3, t < lance ? -1 : 1], visage: t > 2450 ? 'joie' : '', haut: t > 2750 ? 1 + (s - .5) * .08 : 1 };
+        const p = marche(t), s = sauts(t, 2900), b = etapes([lance - 200, 0], [lance, -12], [lance + 140, 16], [lance + 420, 0])(t);
+        return { x: X(t), y: solEn(X(t)) - Math.abs(balance(t, 420, 4 * p)) - s * 13, rot: b + p * 3, epauleG: etapes([lance, 250], [lance + 140, 300], [2450, 140], [2700, 235, 'rebond'])(t), epauleD: etapes([lance, -70], [lance + 140, 0], [2450, 40], [2700, -55, 'rebond'])(t), coudeG: 0, coudeD: 0, jambeG: 108 + balance(t, 420, 30 * p), jambeD: 72 - balance(t, 420, 30 * p), regard: [3, t < lance ? -1 : 1], visage: t > 2450 ? 'joie' : '', haut: t > 2900 ? 1 + (s - .5) * .08 : 1 };
       },
       image(t, q) {
-        const u = borne((t - lance - 90) / 480), x0 = X(t) + 3, y0 = solEn(X(t)) - 82 - Math.abs(balance(t, 420, 4 * marche(t)));
-        mettre(q('etoile'), melange(x0, 227, u), melange(y0, 128, u * u) - Math.sin(u * Math.PI) * 34, u * 360, 1 - .25 * u);
-        ouvrirCoffre(q, etapes([2250, 100], [2480, 0, 'tombe'], [2570, 9, 'freine'], [2680, 0, 'tombe'])(t));
+        const u = borne((t - lance - 90) / 480), x0 = X(t) + 3, y0 = solEn(X(t)) - 86 - Math.abs(balance(t, 420, 4 * marche(t)));
+        mettre(q('etoile'), melange(x0, 227, u), melange(y0, 136, u * u) - Math.sin(u * Math.PI) * 40, u * 360, u < 1 ? 1 - .35 * u : 0);
+        ouvrirCoffre(q, etapes([2420, 100], [2680, 0, 'tombe'], [2780, 14, 'freine'], [2900, 0, 'tombe'])(t), t > 2680 && t < 2950 ? balance(t, 90, 1.2) : 0, etapes([2200, 0], [2330, .85], [2680, .5])(t));
       } };
   },
   // Le coffre s'ouvre et l'étoile en jaillit
   ouverture() {
-    return { fond: SOL + COFFRE.fond + uneEtoile('etoile', 26), devant: COFFRE.devant + COFFRE.couvercle, etincelles: [...gerbe(1250, 227, 104, 12), ...gerbe(1340, 227, 90, 8)],
+    return { fond: SOL + COFFRE.fond + uneEtoile('etoile', 26), devant: COFFRE.devant, etincelles: [...gerbe(1250, 227, 104, 12), ...gerbe(1340, 227, 90, 8)],
       pose(t) { const s = sauts(t, 1750); return { x: 112, y: solEn(112) - s * 15, haut: t < 1100 ? 1 - .06 * borne((t - 300) / 500) : t < 1500 ? etapes([1100, .94], [1280, 1.1], [1500, 1])(t) : 1, tete: t < 1200 ? 8 : -4 + balance(t, 1600, 4), regard: [3.5, t < 1200 ? 1.5 : -2.5], visage: t < 1200 ? '' : t < 1650 ? 'oh' : 'joie', epauleG: etapes([1150, 120], [1400, 215], [1750, 238])(t) + balance(t, 1300, 6), epauleD: etapes([1150, 50], [1400, -20], [1750, -58])(t) + balance(t, 1300, 6, 1) }; },
       image(t, q) {
-        const secoue = t > 450 && t < 1200 ? balance(t, 110, 1.6) : 0, y = etapes([1200, 128], [1650, 40, 'rebond'])(t);
-        mettre(q('etoile'), 227, y + (t > 1650 ? balance(t - 1650, 2200, 4) : 0), etapes([1200, -180], [1900, 0, 'freine'])(t), etapes([1200, .6], [1650, 1, 'rebond'])(t));
-        ouvrirCoffre(q, etapes([1180, 0], [1380, 112, 'freine'], [1600, 98])(t) + (secoue > 0 ? 3 : 0), secoue);
+        const secoue = t > 450 && t < 1200 ? balance(t, 110, 1.6) : 0, y = etapes([1200, 136], [1650, 36, 'rebond'])(t);
+        mettre(q('etoile'), 227, y + (t > 1650 ? balance(t - 1650, 2200, 4) : 0), etapes([1200, -180], [1900, 0, 'freine'])(t), etapes([1200, 0], [1230, .55], [1650, 1, 'rebond'])(t));
+        ouvrirCoffre(q, etapes([1180, 0], [1380, 112, 'freine'], [1600, 98])(t) + (secoue > 0 ? 7 : 0), secoue, etapes([450, 0], [1200, .9], [1900, .55])(t) + balance(t, 1600, .1) * borne((t - 1900) / 500));
       } };
   },
   // Il tire sur un coffre verrouillé
   cadenas() {
     const force = t => t > 500 && t < 2300 ? etapes([0, 0], [330, 1], [480, 0], [600, 0])((t - 500) % 600) : 0;
-    return { fond: SOL + COFFRE.fond, devant: COFFRE.devant + COFFRE.couvercle + `<g data-s="cadenas"><path d="M-9 0V-9a9 9 0 0 1 18 0V0" fill="none" stroke="#ffffff" stroke-width="5"/><rect x="-15" y="-2" width="30" height="25" rx="5" fill="${OR}"/><circle cx="0" cy="8" r="3.500" fill="${NUIT}"/><path d="M0 9v7" stroke="${NUIT}" stroke-width="3"/></g>`,
+    return { fond: SOL + COFFRE.fond, devant: COFFRE.devant + `<g data-s="cadenas"><path d="M-9 0V-9a9 9 0 0 1 18 0V0" fill="none" stroke="#ffffff" stroke-width="5"/><rect x="-15" y="-2" width="30" height="25" rx="5" fill="${OR}" stroke="${BOIS_SOMBRE}" stroke-width="1.500"/><circle cx="0" cy="8" r="3.500" fill="${NUIT}"/><path d="M0 9v7" stroke="${NUIT}" stroke-width="3"/></g>`,
       pose(t) { const f = force(t), r = etapes([2300, 0], [2700, 1])(t); return { x: melange(177, 148, r), y: solEn(160), rot: -f * 13 * (1 - r), haut: 1 - f * .06, epauleD: melange(28, -14, r), coudeD: melange(-12, -98 + balance(t, 260, 9) * r, r), epauleG: melange(60, 128, r), coudeG: melange(-25, -12, r), jambeG: 112, jambeD: 72 - f * 18, tete: melange(-f * 8, 12, r), regard: [3, melange(1, -1, r)], visage: f > .2 ? 'oh' : '' }; },
-      image(t, q) { const f = force(t); ouvrirCoffre(q, f * 4); mettre(q('cadenas'), 227, 118 - f * 2, t > 500 && t < 3200 ? balance(t, 200, 9 * (t < 2300 ? f : borne((3200 - t) / 900))) : 0); } };
+      image(t, q) { const f = force(t); q('serrure').setAttribute('visibility', 'hidden'); ouvrirCoffre(q, f * 9, f * -1.5); mettre(q('cadenas'), 227 - f * 1.5, 120 - f * 2, t > 500 && t < 3200 ? balance(t, 200, 9 * (t < 2300 ? f : borne((3200 - t) / 900))) : 0); } };
   },
   // Il lance l'étoile sur le bon jour
   agenda() {

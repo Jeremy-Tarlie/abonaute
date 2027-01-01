@@ -768,6 +768,10 @@ dialog p.doux + .champ, dialog p.doux + form { margin-top: 14px; }
 .par-an.baisse { color: #5fd39b; }
 :root[data-theme=clair] .par-an.baisse { color: #1c7449; }
 
+.indice { margin-top: 10px; padding: 10px 14px; border-left: 3px solid var(--accent); overflow-wrap: anywhere; }
+.champ-indice { display: grid; gap: 8px; margin: 10px 0 12px; }
+.secours { margin-top: 14px; display: grid; gap: 8px; font-size: 15px; line-height: 21px; color: var(--doux); }
+
 /* Annonces de l'accueil : un volet de couleur par sujet */
 .billet { width: 100%; margin-top: 12px; display: flex; align-items: stretch; text-align: left; border-radius: 12px; overflow: hidden; background: var(--bloc); min-height: 68px; }
 .billet .volet { flex: none; width: 60px; display: grid; place-items: center; font: 700 30px var(--titre); color: #ffffff; }
