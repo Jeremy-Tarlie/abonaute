@@ -12,7 +12,7 @@ function bulle(texte, icone = 'trophy') {
 function feterTrophees() {
   const neufs = gagnerTrophees(abos);
   if (!neufs.length) return;
-  sonner('victoire');
+  vibrer('victoire');
   enregistrerReglages();
   bulle(neufs.length > 1 ? `${neufs.length} trophées gagnés` : `Trophée gagné : ${neufs[0][1]}`);
 }

@@ -178,7 +178,7 @@ function ajout(abo) {
     if (fini) { if (champFin.value) cible.fin = champFin.value; else delete cible.fin; }
     if (!abo) abos.push(cible);
     enregistrer();
-    if (!abo) sonner('etoile');
+    if (!abo) vibrer('etoile');
     if (choix.rappel && reglages.rappels && peut('demanderNotifications')) Android.demanderNotifications();
     if (abo) retour(); else ouvrir('accueil');
   };

@@ -27,7 +27,7 @@ function filer(zone) {
   e.onpointerdown = () => {
     e.onpointerdown = null;
     vol.pause();
-    sonner('bris');
+    vibrer('bris');
     sansRisque(() => briser(e));
     reglages.filantes++;
     if (rare) reglages.rares++;

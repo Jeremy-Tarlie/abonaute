@@ -1,8 +1,12 @@
 // Ce qui change à chaque version, de la plus récente à la plus ancienne. À compléter avant de publier un tag.
 
 const NOUVEAUTES = [
+  { version: '1.15', points: [
+    "Zoom sur une étoile plus fluide, à l'aller comme au retour.",
+    "Les petits sons s'en vont. Les vibrations restent, et se coupent dans les Paramètres."
+  ] },
   { version: '1.14', points: [
-    "Des sons de l'espace : la radio de la fusée quand tu joues avec l'abonaute, un chœur pour les grands moments. Avec des vibrations, et rien si ton téléphone est en silencieux.",
+    "De petites vibrations quand tu joues avec l'abonaute, et pour les grands moments.",
     "« Me le redire demain » : un bouton sous tes rappels, sur Android et iPhone.",
     "Plusieurs prélèvements le même jour ? Une seule notification, avec le total.",
     "Prix suivis : plus de services, et les prix en Belgique, en Suisse, au Canada, au Royaume-Uni et aux États-Unis.",

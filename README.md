@@ -42,8 +42,6 @@ GitHub Actions construit les applis à chaque envoi sur `main`. Le site n'est pu
 
 La clé `android/cle.keystore` signe l'APK. Garde-la en lieu sûr et ne la publie pas : sans elle, les mises à jour ne s'installent plus. GitHub la lit dans le secret `CLE_BASE64`.
 
-Les sons (`interface/js/enregistres.js`) : la radio de la fusée est fabriquée pour l'appli, le chœur et les cloches viennent de la banque Fluid de Frank Wen, sous licence MIT.
-
 Pour annoncer un changement de prix, modifie `interface/js/prix.js` (le prix et la date) sur `main` : les applis installées le lisent sans nouvelle version.
 
 ## Licence

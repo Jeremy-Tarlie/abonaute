@@ -135,7 +135,7 @@ function attraper(e, ici, objet) {
     }
   } else finir();
   const fini = L.length >= CACHETTES.length;
-  sonner(fini ? 'victoire' : 'trouve');
+  vibrer(fini ? 'victoire' : 'trouve');
   bulle(fini ? `Tout trouvé ! Tenue gagnée : ${e.tenue}` : `${L.length} sur ${CACHETTES.length} trouvés`, fini ? 'trophy' : 'gift');
   setTimeout(() => { if (!fenetre && CACHETTES.includes(vue.nom)) { if (vue.nom === 'espace') afficher(); else marquerOnglet(); } }, 900);
 }

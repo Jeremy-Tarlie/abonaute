@@ -172,7 +172,6 @@ final class Ecran: UIViewController, WKNavigationDelegate, WKScriptMessageHandle
 
         let reglages = WKWebViewConfiguration()
         reglages.userContentController.add(self, name: "pont")
-        reglages.mediaTypesRequiringUserActionForPlayback = [] // les sons répondent dès le premier toucher (voir sons.js)
         reglages.userContentController.addUserScript(WKUserScript(source: script, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         let web = WKWebView(frame: .zero, configuration: reglages)
         web.navigationDelegate = self

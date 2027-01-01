@@ -361,7 +361,17 @@ nav button[aria-current=page] { color: var(--lien); }
 /* Par-dessus l'écran pendant une animation, puis retiré */
 .passage { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 5; overflow: hidden; }
 .couche { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
-.trait-vitesse { position: absolute; border-radius: 2px; transform-origin: 0 50%; opacity: 0; }
+.traits-vitesse { position: absolute; width: 400px; height: 400px; opacity: 0; }
+.ciel-mobile { position: absolute; }
+.ciel-mobile > svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; margin: 0; overflow: visible; }
+/* Une image toute faite, que l'appareil déplace sans la redessiner */
+.ciel-mobile, .traits-vitesse, .lueur, .voyageuse { will-change: transform, opacity; }
+.couche * { animation: none !important; }
+.immobile * { animation-play-state: paused !important; }
+.noms-seuls > :not(text) { visibility: hidden; }
+/* Le ciel de l'accueil reste une nuit, même en thème clair */
+[data-theme=clair] .de-nuit .etoile { fill: #ffffff; }
+[data-theme=clair] .de-nuit .trait { stroke: #8290e6; }
 .onde { position: absolute; width: 100px; height: 100px; border: 3px solid; border-radius: 50%; opacity: 0; }
 .lueur { position: absolute; width: 600px; height: 600px; border-radius: 50%; opacity: 0; }
 .voyageuse { position: absolute; z-index: 2; width: 96px; height: 96px; }
@@ -647,14 +657,6 @@ h2 + .infos { margin-top: 0; }
 [data-theme=clair] .un-ciel .poussiere, [data-theme=clair] .cieux .poussiere { display: inline; }
 [data-theme=clair] .cieux .ciel { margin-bottom: 8px; }
 [data-theme=clair] .groupes .ciel { border-radius: 14px; }
-/* En plongeant vers une étoile, le ciel passe des couleurs de la nuit à celles du jour, et inversement au retour */
-[data-theme=clair] .nuit-jour .etoile { animation: nuit-etoile .5s both; }
-[data-theme=clair] .nuit-jour .trait { animation: nuit-trait .5s both; }
-[data-theme=clair] .jour-nuit .etoile { animation: nuit-etoile .5s .3s reverse both; }
-[data-theme=clair] .jour-nuit .trait { animation: nuit-trait .5s .3s reverse both; }
-[data-theme=clair] .nuit-jour, [data-theme=clair] .jour-nuit { --texte: #ffffff; --doux: #b4bbdf; --lien: var(--accent); } /* les noms ne se voient que sur la nuit */
-@keyframes nuit-etoile { from { fill: #ffffff; } }
-@keyframes nuit-trait { from { stroke: #8290e6; } }
 
 /* Respirations : jamais deux blocs collés */
 .usage + .choix, .alerte + .choix, .budget + .choix, .sous-total + .choix, .un-ciel + .choix, .planque + .choix { margin-top: 16px; }

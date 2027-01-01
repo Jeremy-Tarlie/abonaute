@@ -109,7 +109,7 @@ const ANGLAIS = {
   'Sport': 'Sport', 'Vélo': 'Bike', 'Marche': 'Walking', 'Santé': 'Health', 'Piscine': 'Swimming', 'Ballon': 'Ball', 'Montagne': 'Mountain', 'Médecin': 'Doctor', 'Médicaments': 'Medicine', 'Méditation': 'Meditation', 'Prise': 'Plug', 'Gaz': 'Gas', 'Eau': 'Water', 'Chauffage': 'Heating', 'Meubles': 'Furniture', 'Lit': 'Bed', 'Lave-linge': 'Washing machine', 'Réparation': 'Repairs', 'Déchets': 'Waste', 'Voiture': 'Car', 'Carburant': 'Fuel', 'Train': 'Train', 'Bus': 'Bus', 'Avion': 'Plane', 'Bateau': 'Boat', 'Stationnement': 'Parking', 'Lieu': 'Place', 'Valise': 'Suitcase', 'Courses': 'Groceries', 'Shopping': 'Shopping', 'Colis': 'Parcel', 'Cadeau': 'Gift', 'Vêtements': 'Clothes', 'Bijou': 'Jewel', 'Coiffeur': 'Hairdresser', 'Restaurant': 'Restaurant', 'Pizza': 'Pizza', 'Café': 'Coffee', 'Vin': 'Wine', 'Bière': 'Beer', 'Fruits': 'Fruit', 'Cuisine': 'Cooking', 'Glace': 'Ice cream', 'Portefeuille': 'Wallet', 'Carte bancaire': 'Bank card', 'Épargne': 'Savings', 'Banque': 'Bank', 'Facture': 'Bill', 'Pièces': 'Coins', 'Pourcentage': 'Percentage', 'Assurance': 'Insurance', 'Bébé': 'Baby', 'Chien': 'Dog', 'Chat': 'Cat', 'Animaux': 'Pets', 'Poisson': 'Fish', 'Fleur': 'Flower', 'Arbre': 'Tree', 'Feuille': 'Leaf', 'Autre': 'Other', 'Cœur': 'Heart', 'Don': 'Donation', 'Étoile': 'Star', 'Fusée': 'Rocket', 'Éclair': 'Lightning', 'Soleil': 'Sun', 'Lune': 'Moon', 'Sourire': 'Smile', 'Église': 'Church',
   "Cette date n'est pas possible : vérifie l'année.": 'That date isn\'t possible: check the year.',
   // Sons
-  'Petits sons': 'Little sounds', 'Vibrations': 'Vibration',
+  'Vibrations': 'Vibration',
   // Mise à jour
   'Installation…': 'Installing…', 'Réessayer': 'Try again',
   "Laisse l'appli ouverte : ça peut prendre une minute ou deux. Elle se fermera toute seule quand ce sera prêt, et tu pourras la rouvrir.": 'Keep the app open: this can take a minute or two. It will close by itself when it\'s ready, and you can open it again.',
@@ -171,7 +171,9 @@ const ANGLAIS = {
   "Individuel, 1 an": "Individual, 1 year",
   "Familial, 1 an": "Family, 1 year",
   "Mois, toutes zones": "Monthly, all zones",
-  "Des sons de l'espace : la radio de la fusée quand tu joues avec l'abonaute, un chœur pour les grands moments. Avec des vibrations, et rien si ton téléphone est en silencieux.": "Sounds from space: the rocket radio when you play with the astronaut, a choir for the big moments. With vibrations, and nothing if your phone is on silent.",
+  "De petites vibrations quand tu joues avec l'abonaute, et pour les grands moments.": "Small vibrations when you play with the astronaut, and for the big moments.",
+  "Zoom sur une étoile plus fluide, à l'aller comme au retour.": "Smoother zoom on a star, both ways.",
+  "Les petits sons s'en vont. Les vibrations restent, et se coupent dans les Paramètres.": "The little sounds are gone. Vibration stays, and can be turned off in Settings.",
   "« Me le redire demain » : un bouton sous tes rappels, sur Android et iPhone.": "\"Remind me tomorrow\": a button under your reminders, on Android and iPhone.",
   "Plusieurs prélèvements le même jour ? Une seule notification, avec le total.": "Several payments on the same day? A single notification, with the total.",
   "Prix suivis : plus de services, et les prix en Belgique, en Suisse, au Canada, au Royaume-Uni et aux États-Unis.": "Tracked prices: more services, plus prices in Belgium, Switzerland, Canada, the UK and the US.",

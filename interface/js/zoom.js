@@ -63,13 +63,16 @@ const lisse = (a, b, u) => { u = Math.min(1, Math.max(0, (u - a) / (b - a))); re
 // Montre ou cache d'un coup, à la fin de l'animation
 const coupure = visible => [{ opacity: 1 - visible, easing: 'steps(1, end)' }, { opacity: visible }];
 
+// Traits de vitesse : deux dessins qui grandissent, plutôt qu'une couche par trait
 function traits(boite, x, y, couleurs) {
-  for (let i = 0; i < 46; i++) {
-    const a = i * 137.5 % 360, d = 50 + i * 53 % 130;
-    const t = h('div', { class: 'trait-vitesse', style: `left:${x}px;top:${y}px;width:${40 + i * 29 % 90}px;height:${1.5 + i % 3 * .7}px;background:linear-gradient(90deg,transparent,${couleurs[i % couleurs.length]})` });
+  for (const k of [0, 1]) {
+    const s = Array.from({ length: 16 }, (_, i) => {
+      const a = (i * 2 + k) * 137.5 % 360, d = 46 + i * 53 % 70, l = 26 + i * 29 % 50;
+      return `<path transform="rotate(${a.toFixed(1)})" d="M${d} 0L${d + l} ${-.5 - i % 3 * .25}V${.5 + i % 3 * .25}z" fill="${couleurs[i % couleurs.length]}"/>`;
+    }).join('');
+    const t = h('div', { class: 'traits-vitesse', style: `left:${x - 200}px;top:${y - 200}px` }, svg(400, 400, `<g transform="translate(200 200)">${s}</g>`, '', ''));
     boite.append(t);
-    t.animate([{ transform: `rotate(${a}deg) translateX(${d * .5}px) scaleX(.05)`, opacity: 0 }, { opacity: .95, offset: .35 }, { transform: `rotate(${a}deg) translateX(${d + 520}px) scaleX(2.4)`, opacity: 0 }],
-      option(760 * (.75 + i % 5 * .06), 260 + i % 7 * 22, 'cubic-bezier(.5,0,.8,.5)'));
+    t.animate([{ transform: 'scale(.35)', opacity: 0 }, { opacity: .95, offset: .35 }, { transform: 'scale(4)', opacity: 0 }], option(620, 260 + k * 110, 'cubic-bezier(.5,0,.8,.5)'));
   }
 }
 function onde(boite, x, y, couleur, debut, taille, duree = 520) {
@@ -78,14 +81,33 @@ function onde(boite, x, y, couleur, debut, taille, duree = 520) {
   o.animate([{ transform: 'scale(.2)', opacity: 0 }, { opacity: .9, offset: .08 }, { transform: `scale(${taille})`, opacity: 0 }], option(duree, debut, 'ease-out'));
 }
 
-// Copie du ciel, qui grandit autour de l'étoile p ; celle-ci est remplacée par la « voyageuse »
-function copierCiel(p, cadre, sens) {
-  const copie = p.dessin.cloneNode(true);
-  copie.classList.add(sens); // thème clair : voir style.css
-  copie.style.cssText = `position:absolute;left:${cadre.left}px;top:${cadre.top}px;width:${cadre.width}px;height:${cadre.height}px;overflow:visible;transform-origin:${p.x - cadre.left}px ${p.y - cadre.top}px`;
-  copie.querySelectorAll('.astre-ciel')[p.i].style.display = 'none';
-  return copie;
+// Le ciel vu de loin et le ciel vu de près, l'un sur l'autre : ils grandissent ensemble et se remplacent en fondu.
+// L'appareil dessine chacun une seule fois, puis ne fait que le déplacer : rien à redessiner à chaque image.
+function deuxCiels(p, cadre, bx, by, pres, zoom, avance, T, loinVisible, presVisible) {
+  const loin = p.dessin.cloneNode(true), place = pres.getBoundingClientRect(), proche = pres.cloneNode(true);
+  loin.classList.remove('noms-seuls');
+  loin.classList.add('de-nuit'); // thème clair : voir style.css
+  loin.querySelectorAll('text').forEach(e => e.remove());
+  loin.querySelectorAll('.astre-ciel')[p.i].remove(); // remplacée par la « voyageuse »
+  const poser = (e, r, x, y) => h('div', { class: 'ciel-mobile', style: `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;transform-origin:${x - r.left}px ${y - r.top}px` }, e);
+  const A = poser(loin, cadre, p.x, p.y), B = poser(proche, place, bx, by), pasA = [], pasB = [];
+  for (let i = 0; i <= 60; i++) {
+    const m = avance(i / 60), dx = (bx - p.x) * m, dy = (by - p.y) * m;
+    pasA.push({ transform: `translate(${dx}px,${dy}px) scale(${Math.pow(zoom, m)})` });
+    pasB.push({ transform: `translate(${dx - bx + p.x}px,${dy - by + p.y}px) scale(${Math.pow(zoom, m - 1)})` });
+  }
+  const bouger = option(T, 0, 'linear');
+  A.animate(pasA, bouger); B.animate(pasB, bouger);
+  A.animate(loinVisible, bouger); B.animate(presVisible, bouger);
+  return h('div', { class: 'couche' }, A, B);
 }
+// Fond uni qui cache l'écran d'arrivée, puis s'efface
+function fondUni(duree, debut) {
+  const fond = h('div', { class: 'couche', style: 'background:' + getComputedStyle(document.body).backgroundColor });
+  fond.animate([{ opacity: 1 }, { opacity: 0 }], option(duree, debut, 'linear'));
+  return fond;
+}
+const effacer = (voile, duree) => { voile.animate([{ opacity: 1 }, { opacity: 0 }], option(duree, 0, 'linear')).onfinish = () => voile.remove(); };
 // Copie de l'écran affiché, posée exactement au même endroit
 function copierEcran() {
   const avant = $('ecran').cloneNode(true), voile = h('div', { class: 'couche' }, avant, $('onglets').cloneNode(true));
@@ -103,30 +125,30 @@ function plonger(abo, p) {
 // Appareil lent : plus courte, et rien que des déplacements que l'écran sait faire sans tout redessiner
 function animerPlongee(abo, p) {
   const principale = estPrincipale(abo), c = principale ? 'var(--accent)' : vive(abo);
-  const cadre = p.dessin.getBoundingClientRect(), copie = copierCiel(p, cadre, 'nuit-jour'), ciel = h('div', { class: 'couche' }, copie), { avant, voile } = copierEcran();
-  avant.querySelector('.un-ciel > svg').style.visibility = 'hidden';
+  const cadre = p.dessin.getBoundingClientRect(), { avant, voile } = copierEcran();
+  avant.querySelector('.un-ciel > svg').classList.add('noms-seuls');
 
   ouvrir('detail', abo.id);
   $('ecran').classList.remove('entree', 'avant');
   $('onglets').className = '';
   const fiche = $('ecran').querySelector('.fiche'), vrai = fiche.querySelector('.astre'), but = vrai.getBoundingClientRect(), bx = but.left + 48, by = but.top + 48;
-  const boite = h('div', { class: 'passage' }, voile, ciel);
-  document.body.append(boite);
-
   // Le ciel et l'étoile avancent ensemble et s'arrêtent sur la fiche, exactement là où elle les dessine
-  const T = leger ? 750 : 1300, k = cielProche(abo).echelle / p.e, zoom = k * p.l / cadre.width, e0 = p.r / 48, pasCiel = [], pasEtoile = [];
+  const T = leger ? 750 : 1300, k = cielProche(abo).echelle / p.e, zoom = k * p.l / cadre.width, e0 = p.r / 48, pasEtoile = [], avance = u => lisse(.08, .92, u);
   for (let i = 0; i <= 60; i++) {
-    const u = i / 60, m = lisse(.08, .92, u), dx = (bx - p.x) * m, dy = (by - p.y) * m, battement = u < .12 ? .7 * Math.sin(Math.PI * u / .12) : 0;
-    pasCiel.push({ transform: `translate(${dx}px,${dy}px) scale(${Math.pow(zoom, m)})` });
-    pasEtoile.push({ transform: `translate(${dx - bx + p.x}px,${dy - by + p.y}px) scale(${Math.pow(e0, 1 - m) * (1 + battement)})` });
+    const u = i / 60, m = avance(u), battement = u < .12 ? .7 * Math.sin(Math.PI * u / .12) : 0;
+    pasEtoile.push({ transform: `translate(${(bx - p.x) * (m - 1)}px,${(by - p.y) * (m - 1)}px) scale(${Math.pow(e0, 1 - m) * (1 + battement)})` });
   }
-  voile.animate([{ opacity: 1 }, { opacity: 0 }], option(320, 0, 'linear'));
-  copie.animate(pasCiel, option(T, 0, 'linear'));
-  if (!leger) copie.querySelectorAll('.trait').forEach(e => e.animate([{ strokeWidth: 2 }, { strokeWidth: 3 / k }], option(T - 200, 100)));
-  if (!leger) copie.querySelectorAll('.astre-ciel').forEach(e => e.animate([{ transform: 'none' }, { transform: `scale(${(e.matches('.prochaine') ? 1.3 : 1.5) / k})` }], option(T - 200, 100)));
-  copie.querySelectorAll('text').forEach(t => t.animate([{ opacity: 1 }, { opacity: 0 }], option(180, 0)));
+  const ciel = deuxCiels(p, cadre, bx, by, fiche.querySelector('.ciel-proche svg'), zoom, avance, T,
+    [{ opacity: 1 }, { opacity: 1, offset: .22 }, { opacity: 0, offset: .52 }, { opacity: 0 }], [{ opacity: 0 }, { opacity: 0, offset: .14 }, { opacity: 1, offset: .42 }, { opacity: 1 }]);
+  const boite = h('div', { class: 'passage' }, fondUni(200, T - 330), voile, ciel);
+  document.body.append(boite);
+  // Ce qui tourne sur la fiche attend d'être visible
+  const planetes = [...fiche.querySelectorAll('.autour')].filter(e => e.pauseAnimations);
+  planetes.forEach(e => e.pauseAnimations());
+  setTimeout(() => planetes.forEach(e => e.unpauseAnimations()), T + 60);
+
+  effacer(voile, 320);
   ciel.animate([{ opacity: 1 }, { opacity: 0 }], option(240, T - 190, 'linear'));
-  boite.animate([{ backgroundColor: getComputedStyle(document.body).backgroundColor }, { backgroundColor: 'transparent' }], option(200, T - 330, 'linear'));
   onde(boite, p.x, p.y, c, 0, 1.3, 420);
   if (!leger) traits(boite, bx, by, ['var(--etoile)', c, 'var(--liaison)']);
   const lueur = h('div', { class: 'lueur', style: `left:${bx - 300}px;top:${by - 300}px;background:radial-gradient(circle,${c} 0,transparent 65%)` });
@@ -165,39 +187,41 @@ function remonter(abo, revenir) {
   if (i < 0 || !vrai || !mouvementPossible()) return false;
   const but = vrai.getBoundingClientRect();
   if (but.bottom < 0) return false; // la fiche a défilé : son étoile n'est plus visible
-  const { avant, voile } = copierEcran(), coeur = vrai.cloneNode(true);
+  const { avant, voile } = copierEcran(), coeur = vrai.cloneNode(true), ciel = $('ecran').querySelector('.ciel-proche svg');
+  if (!ciel) return false;
+  const place = ciel.getBoundingClientRect(), pres = { cloneNode: () => ciel, getBoundingClientRect: () => place };
   revenir();
   const dessin = $('ecran').querySelector('.un-ciel > svg');
-  sansRisque(() => animerRemontee(abo, dessin.place(i), but, avant, voile, coeur), () => { dessin.style.visibility = ''; });
+  sansRisque(() => animerRemontee(abo, dessin.place(i), but, avant, voile, coeur, pres), () => { dessin.classList.remove('noms-seuls'); $('ecran').style.visibility = ''; $('ecran').classList.remove('immobile'); });
   mesurerFluidite();
   return true;
 }
-function animerRemontee(abo, p, but, avant, voile, coeur) {
+function animerRemontee(abo, p, but, avant, voile, coeur, pres) {
   const principale = estPrincipale(abo), cadre = p.dessin.getBoundingClientRect(), bx = but.left + 48, by = but.top + 48;
-  const T = leger ? 600 : 1000, k = cielProche(abo).echelle / p.e, zoom = k * p.l / cadre.width, e0 = p.r / 48, pasCiel = [], pasEtoile = [];
+  const T = leger ? 600 : 1000, k = cielProche(abo).echelle / p.e, zoom = k * p.l / cadre.width, e0 = p.r / 48, pasEtoile = [], avance = u => 1 - lisse(0, .94, u);
   for (let j = 0; j <= 60; j++) {
-    const m = 1 - lisse(0, .94, j / 60), dx = (bx - p.x) * m, dy = (by - p.y) * m;
-    pasCiel.push({ transform: `translate(${dx}px,${dy}px) scale(${Math.pow(zoom, m)})` });
-    pasEtoile.push({ transform: `translate(${dx - bx + p.x}px,${dy - by + p.y}px) scale(${Math.pow(e0, 1 - m)})` });
+    const m = avance(j / 60);
+    pasEtoile.push({ transform: `translate(${(bx - p.x) * (m - 1)}px,${(by - p.y) * (m - 1)}px) scale(${Math.pow(e0, 1 - m)})` });
   }
-  const copie = copierCiel(p, cadre, 'jour-nuit'), astre = h('div', { class: 'voyageuse', style: `left:${bx - 48}px;top:${by - 48}px` }, principale && branches(), coeur);
+  const astre = h('div', { class: 'voyageuse', style: `left:${bx - 48}px;top:${by - 48}px` }, principale && branches(), coeur);
   avant.querySelectorAll('.astre, .branches').forEach(e => { e.style.visibility = 'hidden'; });
-  const boite = h('div', { class: 'passage' }, h('div', { class: 'couche' }, copie), voile, astre);
-  p.dessin.style.visibility = 'hidden'; // sinon on verrait deux ciels, le temps que la copie arrive
+  const jour = themeActuel() === 'clair' ? .16 : 0; // les étoiles blanches attendent que la nuit revienne derrière elles
+  // pres : le ciel de la fiche quittée, mesuré avant de partir (voir remonter)
+  const ciel = deuxCiels(p, cadre, bx, by, pres, zoom, avance, T,
+    [{ opacity: 0 }, { opacity: 0, offset: .42 + jour }, { opacity: 1, offset: .72 + jour }, { opacity: 1 }], [{ opacity: 1 }, { opacity: 1, offset: .52 + jour }, { opacity: 0, offset: .82 + jour }, { opacity: 0 }]);
+  // L'écran d'arrivée attend son tour : caché derrière le fond, et immobile jusqu'à la fin
+  const ecran = $('ecran');
+  ecran.style.visibility = 'hidden';
+  ecran.classList.add('immobile');
+  setTimeout(() => { ecran.style.visibility = ''; }, T - 360);
+  const boite = h('div', { class: 'passage' }, fondUni(320, T - 320), ciel, voile, astre);
+  p.dessin.classList.add('noms-seuls'); // sinon on verrait deux ciels, le temps que la copie arrive
   document.body.append(boite);
-  voile.animate([{ opacity: 1 }, { opacity: 0 }], option(260, 0, 'linear'));
-  copie.animate(pasCiel, option(T, 0, 'linear'));
+  effacer(voile, 260);
   astre.animate(pasEtoile, option(T, 0, 'linear'));
-  if (!leger) {
-    copie.querySelectorAll('.trait').forEach(e => e.animate([{ strokeWidth: 3 / k }, { strokeWidth: 2 }], option(T - 150, 0)));
-    copie.querySelectorAll('.astre-ciel').forEach(e => e.animate([{ transform: `scale(${(e.matches('.prochaine') ? 1.3 : 1.5) / k})` }, { transform: 'none' }], option(T - 150, 0)));
-  }
-  copie.querySelectorAll('text').forEach(t => t.animate([{ opacity: 0 }, { opacity: 1 }], option(260, T - 260, 'linear')));
   coeur.querySelector('svg, b').animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.3)' }], option(260, T * .25, 'ease-in'));
   if (principale) coeur.animate([{ transform: 'none' }, { transform: 'scale(0)' }], option(320, T * .35, 'ease-in')); // redevient une étoile jaune
-  // Le reste de l'écran réapparaît autour du ciel, déjà exactement à sa place
-  boite.animate([{ backgroundColor: getComputedStyle(document.body).backgroundColor }, { backgroundColor: 'transparent' }], option(320, T - 320, 'linear'));
   onde(boite, p.x, p.y, principale ? 'var(--accent)' : vive(abo), T - 60, 1, 420);
-  setTimeout(() => { p.dessin.style.visibility = ''; copie.remove(); astre.remove(); boite.style.pointerEvents = 'none'; }, T + 20);
+  setTimeout(() => { p.dessin.classList.remove('noms-seuls'); $('ecran').classList.remove('immobile'); ciel.remove(); astre.remove(); boite.style.pointerEvents = 'none'; }, T + 20);
   setTimeout(() => boite.remove(), T + 400);
 }
