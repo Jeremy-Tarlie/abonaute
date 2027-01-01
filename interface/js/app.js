@@ -125,6 +125,8 @@ const ECRANS = {
 traduirePage();
 actionsLues();
 appliquerPrixPrevus(abos) && enregistrer();
+lirePrixGardes();
+preparerRappelSauvegarde();
 appliquerTheme();
 if (!guideVu()) vue = { nom: 'guide', id: 0 };
 afficher('fondu');
@@ -136,7 +138,7 @@ if (peut('lireReleve')) releveLu();
 if (peut('lireOuverture')) ouvrirDepuisAndroid();
 if (peut('demanderNotifications') && guideVu() && reglages.rappels && actifs().some(a => a.rappel !== false)) Android.demanderNotifications();
 chercherMiseAJour();
-demarrerPrix();
+chercherPrix();
 // Au retour dans l'appli, les dates peuvent avoir changé (sauf pendant une saisie)
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {

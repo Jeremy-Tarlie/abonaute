@@ -1,7 +1,7 @@
 {
   "name": "abonaute",
   "productName": "Abonaute",
-  "version": "1.14.0",
+  "version": "1.15.0",
   "description": "Vois ce que coûtent tes abonnements chaque mois.",
   "author": "Jeremy Tarlie",
   "license": "MIT",
@@ -38,10 +38,27 @@
       "installerLanguages": [
         "fr_FR"
       ]
+    },
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "onlyLoadAppFromAsar": true,
+      "enableEmbeddedAsarIntegrityValidation": true
     }
   },
   "devDependencies": {
     "electron": "^45.8.2",
     "electron-builder": "^26.18.0"
+  },
+  "overrides": {
+    "tar": "^8.2.1",
+    "app-builder-lib": {
+      "minimatch": "^11.0.8",
+      "semver": "^7.8.6"
+    },
+    "@electron/universal": {
+      "minimatch": "^11.0.8"
+    }
   }
 }

@@ -2,6 +2,12 @@
 
 const NOUVEAUTES = [
   { version: '1.15', points: [
+    "Tes prix se mettent à jour tout seuls quand un service change de tarif. L'accueil te le dit, et tu peux annuler.",
+    "Glisse un abonnement vers la gauche pour le modifier ou le résilier sans ouvrir sa page.",
+    "Paramètres : une recherche, et le décor rangé à part.",
+    "Sauvegarde : un mot de passe si tu veux, et un petit rappel quand la dernière est trop vieille.",
+    "« Essayer un rappel », dans les Paramètres, pour vérifier que tes notifications arrivent.",
+    "Prix suivis : Canal+ et ChatGPT en plus, et le nouveau tarif Navigo.",
     "Zoom sur une étoile plus fluide, à l'aller comme au retour.",
     "Les petits sons s'en vont. Les vibrations restent, et se coupent dans les Paramètres."
   ] },

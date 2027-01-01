@@ -85,7 +85,7 @@ function detail(abo) {
       info('État', fini ? 'Résilié' : resilier ? 'À résilier' : pause ? 'En pause' : 'Actif', resilier && 'rouge'),
       payeurDe(abo) && info('Payé par', abo.payeur),
       abo.compte && info('Compte', abo.compte)),
-    reglages.suivrePrix && nouveauxPrix([abo]).map(x => h('div', { class: 'alerte info' }, dessin('coins'), h('span', {}, phrasePrix(x)), h('button', { onclick: () => montrerPrix(x) }, 'Voir'))),
+    alertePrix([abo]),
     !fini && !pause && prix(abo) > 0 && suiviUsage(abo),
     courbePrix(abo), amisDe(abo),
     abo.notes && h('p', { class: 'notes' }, abo.notes),

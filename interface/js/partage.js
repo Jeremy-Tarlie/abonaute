@@ -17,8 +17,8 @@ function partagerFichier(nom, type, contenu) {
   if (navigator.canShare && navigator.canShare({ files: [fichier] })) navigator.share({ files: [fichier] }).catch(e => { if (e.name !== 'AbortError') telecharger(); });
   else telecharger();
 }
-const envoyerSauvegarde = () => message("Vers un autre téléphone", "Installe Abonaute sur l'autre téléphone, puis envoie-toi ce fichier (Quick Share, AirDrop, e-mail…). Là-bas, ouvre-le avec Abonaute, ou passe par « Restaurer une sauvegarde ». Il contient tous tes abonnements : ne l'envoie qu'à toi.", 'Envoyer le fichier',
-  () => partagerFichier(`abonaute-${iso(aujourdhui())}.json`, 'application/json', contenuSauvegarde()));
+const envoyerSauvegarde = () => preparerSauvegarde("Envoyer le fichier", "Installe Abonaute sur l'autre téléphone, puis envoie-toi ce fichier (Quick Share, AirDrop, e-mail…). Là-bas, ouvre-le avec Abonaute, ou passe par « Restaurer une sauvegarde ». Il contient tous tes abonnements : ne l'envoie qu'à toi.",
+  contenu => { partagerFichier(nomSauvegarde(), 'application/json', contenu); sauvegardeFaite(); });
 
 // Dessine le ciel dans une image. Sans les prix, rien n'indique ce que l'on dépense.
 function imageDuCiel(avecPrix, avecNoms) {

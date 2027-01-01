@@ -16,18 +16,35 @@ function prixLus(texte) {
   if (!lu || lu.date <= publics.date) return;
   localStorage.setItem('prix', JSON.stringify(lu));
   garderPublics(lu);
-  if (lierTarifs(abos)) enregistrer();
-  if (!fenetre && ['accueil', 'detail'].includes(vue.nom) && nouveauxPrix(abos).length) afficher();
+  comparerPrix();
+  if (!fenetre && ['accueil', 'detail', 'liste'].includes(vue.nom) && (nouveauxPrix(abos).length || prixAppliques(abos).length)) afficher();
 }
-function demarrerPrix() {
+function comparerPrix() {
+  const lies = lierTarifs(abos), changes = appliquerNouveauxPrix(abos);
+  if (lies || changes) enregistrer();
+}
+// Au démarrage, avant le premier affichage : les prix téléchargés la dernière fois
+function lirePrixGardes() {
   garderPublics(lirePrixPublics(localStorage.getItem('prix') || ''));
-  if (lierTarifs(abos)) enregistrer();
-  chercherPrix();
+  comparerPrix();
 }
 
 const phrasePrix = x => `${x.abo.nom} (${x.nom}) passe de ${enDevise(x.avant, deviseTarif(x.abo.tarif))} à ${enDevise(x.apres, deviseTarif(x.abo.tarif))}`;
-const alertePrix = () => reglages.suivrePrix && nouveauxPrix(abos).slice(0, 2).map(x => h('div', { class: 'alerte info' }, dessin('coins'),
-  h('span', {}, phrasePrix(x)), h('button', { onclick: () => montrerPrix(x) }, 'Voir')));
+const alertePrix = (ceux = abos) => reglages.suivrePrix && [
+  prixAppliques(ceux).slice(0, 2).map(x => h('div', { class: 'alerte info' }, dessin('coins'),
+    h('span', {}, `${phrasePrix(x)}. C'est mis à jour.`), h('button', { onclick: () => montrerPrixApplique(x) }, 'Voir'))),
+  nouveauxPrix(ceux).slice(0, 2).map(x => h('div', { class: 'alerte info' }, dessin('coins'),
+    h('span', {}, phrasePrix(x)), h('button', { onclick: () => montrerPrix(x) }, 'Voir')))];
+// Le prix a déjà été changé tout seul : rien à faire, sauf s'il ne correspond pas
+function montrerPrixApplique({ abo, avant, apres }) {
+  const devise = deviseTarif(abo.tarif), fermer = faire => () => { faire(); enregistrer(); popup.close(); afficher(); }, vu = () => { delete abo.tarif.maj; };
+  const popup = dialogue('petite', 'Prix mis à jour', h('h2', {}, apres > avant ? 'Le prix a augmenté' : 'Le prix a baissé'),
+    h('p', { class: 'doux' }, `${abo.nom} coûte maintenant ${enDevise(apres, devise)} au lieu de ${enDevise(avant, devise)}. L'appli a changé ton prix toute seule. Les mois déjà payés gardent l'ancien.`),
+    h('div', { class: 'bas' },
+      h('button', { class: 'gros accent', onclick: fermer(vu) }, "C'est noté"),
+      h('button', { class: 'gros', onclick: fermer(() => annulerPrix(abo)) }, `Je paie toujours ${enDevise(avant, devise)}`),
+      h('button', { class: 'gros discret', onclick: fermer(() => { vu(); changerStatut(abo, 'resilier'); }) }, 'Trop cher, je veux le résilier')));
+}
 function montrerPrix(x) {
   const { abo } = x, devise = deviseTarif(abo.tarif), paye = prix(abo), change = paye !== x.apres;
   const repondre = accepter => () => { repondrePrix(x, accepter); enregistrer(); popup.close(); afficher(); };

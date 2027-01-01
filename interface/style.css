@@ -55,6 +55,14 @@ svg { display: block; flex: none; }
 .ligne .nom { flex: 1; min-width: 0; font-size: 17px; line-height: 22px; font-weight: 600; overflow-wrap: anywhere; }
 .ligne .nom small, .ligne .prix small { display: block; font-size: 14px; line-height: 19px; font-weight: 400; color: var(--doux); }
 .ligne .nom small.rouge { color: var(--alerte); }
+.glisse { position: relative; overflow: hidden; }
+.glisse .ligne { touch-action: pan-y; }
+.glisse-actions { position: absolute; top: 0; bottom: 0; left: 100%; display: flex; visibility: hidden; }
+.tire .glisse-actions { visibility: visible; }
+.pose .ligne, .pose .glisse-actions { transition: transform .22s ease-out; }
+.glisse-actions button { min-width: 84px; padding: 0 10px; white-space: nowrap; margin-left: 6px; border-radius: 16px; background: var(--bloc); font-size: 14px; line-height: 18px; font-weight: 600; display: grid; justify-items: center; align-content: center; grid-gap: 3px; }
+.glisse-actions .rouge { background: var(--fond-alerte); color: var(--alerte); }
+.astuce { margin-top: 8px; font-size: 14px; line-height: 19px; color: var(--doux); }
 .ligne .prix { font-size: 17px; line-height: 22px; font-weight: 600; text-align: right; white-space: nowrap; }
 .eteint { opacity: .6; }
 .tuile { width: 42px; height: 42px; border-radius: 21px; background: var(--puce); color: var(--teinte); display: grid; place-items: center; flex: none; }
@@ -377,6 +385,7 @@ nav button[aria-current=page] { color: var(--lien); }
 .voyageuse { position: absolute; z-index: 2; width: 96px; height: 96px; }
 .voyageuse .astre { display: block; margin: 0; }
 .voyageuse .autour { top: -37px; }
+.passage.depart { z-index: 6; pointer-events: none; }
 .passage.copie { background: var(--fond); color: var(--texte); }
 .passage.dessus { z-index: 6; }
 .passage.bord { top: auto; right: auto; bottom: auto; left: auto; z-index: 7; border-radius: 50%; box-shadow: 0 0 0 5px var(--accent), 0 0 60px 20px var(--accent); pointer-events: none; }
@@ -440,6 +449,12 @@ nav button[aria-current=page] { color: var(--lien); }
 .rubrique-titre > svg { color: var(--doux); transition: transform .3s; }
 .ouverte .rubrique-titre > svg { transform: rotate(90deg); }
 .rubrique-icone { width: 44px; height: 44px; border-radius: 22px; display: grid; place-items: center; flex: none; background: var(--fond); color: var(--lien); }
+dialog .champ + .erreur:not(:empty) { margin: 8px 0; }
+dialog .erreur + .doux { margin-top: 10px; }
+.avec-loupe { position: relative; padding-left: 50px; margin-bottom: 14px; }
+.avec-loupe > svg { position: absolute; left: 16px; top: 50%; margin-top: -10px; }
+.trouve { box-shadow: 0 0 0 2px var(--accent); border-radius: 14px; }
+p.trouve { box-shadow: none; color: var(--lien); font-weight: 600; }
 .rubrique-corps { display: none; padding: 2px 14px 16px; }
 .ouverte .rubrique-corps { display: flex; }
 .rubrique-corps .champ, .rubrique-corps .champ select, .rubrique-corps .bascule, .rubrique-corps .choix, .rubrique-corps .gros:not(.discret) { background: var(--fond); }
@@ -448,6 +463,7 @@ nav button[aria-current=page] { color: var(--lien); }
 @media (prefers-reduced-motion: no-preference) {
   @keyframes depuis-droite { from { opacity: 0; transform: translateX(28px); } }
   @keyframes depuis-gauche { from { opacity: 0; transform: translateX(-28px); } }
+  @keyframes depuis-haut { from { opacity: 0; transform: translateY(-28px); } }
   @keyframes depuis-bas { from { opacity: 0; transform: translateY(12px); } }
   @keyframes monter { from { opacity: 0; transform: translateY(60px); } }
   @keyframes grandir { from { opacity: 0; transform: scale(.94); } }
@@ -560,7 +576,7 @@ h2 + .infos { margin-top: 0; }
 .un-ciel.essai { min-height: 210px; }
 .trace-prix { fill: none; stroke: var(--lien); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
 .point-prix { fill: var(--lien); }
-.bulle { position: fixed; z-index: 30; left: 0; right: 0; bottom: 104px; margin: auto; width: -moz-fit-content; width: fit-content; max-width: calc(100% - 32px); padding: 14px 22px; border-radius: 20px; background: var(--accent); color: var(--sur-accent); font-weight: 600; display: flex; align-items: center; pointer-events: none; }
+.bulle { position: fixed; z-index: 30; left: 0; right: 0; top: 14px; margin: 0 auto; width: -moz-fit-content; width: fit-content; max-width: calc(100% - 32px); padding: 14px 22px; border-radius: 20px; background: var(--accent); color: var(--sur-accent); font-weight: 600; display: flex; align-items: center; pointer-events: none; box-shadow: 0 0 0 5px var(--fond); }
 .bulle svg { flex: none; margin-right: 12px; }
 .filante-ciel.rare .jaune { fill: var(--rare); }
 
@@ -571,7 +587,7 @@ h2 + .infos { margin-top: 0; }
 .aurore i:nth-child(3) { top: -20%; opacity: .12; }
 @keyframes onduler { from { transform: translateX(-12%) rotate(-7deg) scaleY(.7); } to { transform: translateX(12%) rotate(5deg) scaleY(1.1); } }
 @media (prefers-reduced-motion: no-preference) {
-  .bulle { animation: depuis-bas .35s ease-out; }
+  .bulle { animation: depuis-haut .35s ease-out; }
   .entree .vitrine > div { animation: depuis-bas .35s ease-out calc(var(--i) * .04s) backwards; }
 }
 

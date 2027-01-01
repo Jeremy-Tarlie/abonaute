@@ -119,8 +119,18 @@ function copierEcran() {
 // p : étoile touchée, voir dessin.place dans constellation
 function plonger(abo, p) {
   if (!mouvementPossible()) { ouvrir('detail', abo.id); return; }
-  sansRisque(() => animerPlongee(abo, p), () => { if (vue.nom !== 'detail') ouvrir('detail', abo.id); });
-  mesurerFluidite();
+  if (document.querySelector('.depart')) return; // déjà parti
+  // L'onde répond tout de suite au doigt ; la fiche se prépare pendant qu'elle grandit, et cela ne se voit pas
+  const depart = h('div', { class: 'passage depart' });
+  document.body.append(depart);
+  onde(depart, p.x, p.y, estPrincipale(abo) ? 'var(--accent)' : vive(abo), 0, 1.3, 420);
+  setTimeout(() => depart.remove(), 440);
+  const ecran = vue;
+  requestAnimationFrame(() => setTimeout(() => {
+    if (vue !== ecran || fenetre || !p.dessin.isConnected) return; // on est parti ailleurs entre-temps
+    sansRisque(() => animerPlongee(abo, p), () => { if (vue.nom !== 'detail') ouvrir('detail', abo.id); });
+    mesurerFluidite();
+  }, 0));
 }
 // Appareil lent : plus courte, et rien que des déplacements que l'écran sait faire sans tout redessiner
 function animerPlongee(abo, p) {
@@ -149,7 +159,6 @@ function animerPlongee(abo, p) {
 
   effacer(voile, 320);
   ciel.animate([{ opacity: 1 }, { opacity: 0 }], option(240, T - 190, 'linear'));
-  onde(boite, p.x, p.y, c, 0, 1.3, 420);
   if (!leger) traits(boite, bx, by, ['var(--etoile)', c, 'var(--liaison)']);
   const lueur = h('div', { class: 'lueur', style: `left:${bx - 300}px;top:${by - 300}px;background:radial-gradient(circle,${c} 0,transparent 65%)` });
   boite.append(lueur);

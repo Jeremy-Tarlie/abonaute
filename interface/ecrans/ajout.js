@@ -168,6 +168,7 @@ function ajout(abo) {
     // Le suivi tient tant que le service reste le même
     if (tarif && (serviceDe(nom) !== tarif.cle.split('/')[0] || choix.rythme !== (formuleDe(tarif) || {}).rythme && choix.rythme !== 'Par mois')) tarif = null;
     if (tarif && formuleDe(tarif) && formuleDe(tarif).prix === Number(texte)) tarif = { ...tarif, prix: texte };
+    if (tarif) { tarif = { ...tarif }; delete tarif.maj; } // le prix vient d'être revu à la main
     const facultatifs = { payeur: champPayeur.value, tarif, amis, devise: choix.devise, partage: partage(), lien, compte: champCompte.value.trim(), notes: champNotes.value.trim() };
     if (!fini) Object.assign(facultatifs, {
       essai: champEssai.value, engagement: champEngagement.value, jours: champJours.value && Number(champJours.value),

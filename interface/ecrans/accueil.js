@@ -21,7 +21,7 @@ function sousPrix(abo) {
 function ligneProchaine(abo) {
   const d = prochaine(abo);
   const essai = abo.essai && lire(abo.essai) > aujourdhui();
-  return ligne(abo, h('small', {}, (d ? dans(d) : 'Date à compléter') + (essai ? ', essai gratuit' : '')), montantDe(abo), sousPrix(abo));
+  return avecActions(ligne(abo, h('small', {}, (d ? dans(d) : 'Date à compléter') + (essai ? ', essai gratuit' : '')), montantDe(abo), sousPrix(abo)), abo);
 }
 
 // Notifications bloquées par le téléphone alors que des rappels sont attendus
@@ -52,6 +52,7 @@ function accueil() {
   const parAn = reglages.total === 'an';
   const reste = reglages.budget - total;
   const semaine = liste.filter(a => prochaine(a) && ecart(prochaine(a)) <= 7);
+  const calme = !urgent[0] && !nouveauxPrix(abos).length && !prixAppliques(abos).length;
   const basculer = oui => () => { parGroupe = oui; afficher('surplace'); };
   return [haut,
     h('p', { class: 'total' }, montant(parAn ? total * 12 : total)),
@@ -66,14 +67,15 @@ function accueil() {
       h('button', { onclick: () => ouvrir('detail', urgent[0].id) }, 'Voir')),
     alertePrix(),
     alerteEngagement(),
-    inviterBilan(),
+    inviterBilan() || (calme && alerteSauvegarde()), // une seule demande à la fois
     liste.length > 0 && !parGroupe && ciel(),
     liste.length > 0 && h('div', { class: 'choix' }, [['Constellation', false], ['Par groupe', true]]
       .map(([texte, oui]) => h('button', { 'aria-pressed': String(parGroupe === oui), onclick: basculer(oui) }, texte))),
     liste.length > 0 && parGroupe && groupes(liste),
     liste.length > 0 && !parGroupe && [
       h('h2', {}, semaine.length ? 'Cette semaine' : 'Prochains prélèvements'),
-      h('ul', { class: 'traits' }, (semaine.length ? semaine : liste).slice(0, 3).map(ligneProchaine))],
+      h('ul', { class: 'traits' }, (semaine.length ? semaine : liste).slice(0, 3).map(ligneProchaine)),
+      astuceGlisser()],
     !nouveauxPrix(abos).length && questionUsage(),
     !liste.length && h('p', { class: 'vide' }, 'Toutes tes étoiles sont éteintes : aucun abonnement en cours.'),
     h('button', { class: 'lien', onclick: () => ouvrir('liste') }, liste.length > 1 ? `Voir les ${liste.length} abonnements` : 'Voir la liste')

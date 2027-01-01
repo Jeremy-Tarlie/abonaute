@@ -1,0 +1,49 @@
+# Vérifie chaque proposition de changement, dont celles de Renovate (renovate.json) : il ne les accepte que si tout passe ici.
+# Aucun secret n'est utilisé : l'APK est signé avec une clé jetable.
+name: Vérifier
+
+on: pull_request
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verifier-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Vérifier le JavaScript
+        run: for f in interface/*/*.js iphone/pont.js ordinateur/*.js site/site.js; do node --check "$f" || exit 1; done
+      - name: Tester les calculs et la lecture des relevés
+        run: node --test tests/*.test.mjs
+        env:
+          TZ: Europe/Paris
+      - name: Installer les outils Android
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"'
+      - name: Construire l'APK
+        run: sh android/build.sh
+
+  ordinateur:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: ordinateur
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: npm ci
+      - name: Chercher les failles connues
+        run: npm audit
+        continue-on-error: true # pour information : une autre faille ne doit pas bloquer la correction de celle-ci
+      - name: Construire l'installateur
+        run: npm run build

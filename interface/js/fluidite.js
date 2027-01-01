@@ -38,7 +38,7 @@ function mesurerFluidite(duree = 1200) {
 
 const mouvementPossible = () => !ancien && !mouvementsReduits.matches;
 const grandMouvement = () => mouvementPossible() && !leger;
-const retirerPassages = () => document.querySelectorAll('.passage').forEach(e => e.remove());
+const retirerPassages = () => document.querySelectorAll('.passage:not(.depart)').forEach(e => e.remove());
 // Une animation ne doit jamais empêcher de se servir de l'appli
 function sansRisque(animer, sinon) {
   try { animer(); } catch (erreur) {

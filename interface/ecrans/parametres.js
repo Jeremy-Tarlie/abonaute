@@ -1,6 +1,7 @@
 // Écran Paramètres.
 
 function parametres() {
+  const cherche = $('chercher-reglage') ? $('chercher-reglage').value : ''; // gardée quand l'écran se redessine
   const bascule = (texte, etat, changer) => {
     const b = h('button', { class: 'bascule', role: 'switch', 'aria-checked': String(etat), onclick: () => {
       etat = !etat;
@@ -66,22 +67,18 @@ function parametres() {
     return h('label', { class: 'champ' }, g, saisie);
   });
   const quandRappel = () => `${(DELAIS.find(d => d[0] === reglages.jours) || [0, ''])[1]}, à ${reglages.heure} h`;
-  return [
-    h('div', { class: 'haut' }, h('h1', {}, 'Paramètres')),
-    paysage,
-    h('div', { class: 'choix ambiance', role: 'group', 'aria-label': 'Thème' }, themes),
-    h('div', { class: 'couleurs', role: 'group', 'aria-label': "Couleur de l'étoile et des boutons" }, pastilles),
-    h('div', { class: 'rubriques' },
+  const rubriques = h('div', { class: 'rubriques' },
       rubrique('accueil', 'maison', 'Affichage', () => (reglages.total === 'an' ? 'Total par an' : 'Total par mois') + (reglages.masquer ? ', montants masqués' : ''), [
         liste("À l'ouverture, afficher", 'demarrage', [['accueil', 'Accueil'], ['calendrier', 'Calendrier'], ['analyse', 'Analyse'], ['espace', 'Espace']]),
         choix('Total affiché en grand', 'total', [['mois', 'Par mois'], ['an', 'Par an']]),
         choix('Trier la liste par', 'tri', [['date', 'Date'], ['prix', 'Prix'], ['nom', 'Nom']]),
-        vibrationsPossibles() && interrupteur('Vibrations', 'vibrations'),
-        interrupteur("Aurores les nuits d'hiver", 'saisons'),
-        interrupteur('Évènements : décor et objets cachés', 'fetes'),
-        interrupteur("L'abonaute dans le ciel de l'accueil", 'compagnon'),
         interrupteur('Afficher les étoiles éteintes', 'finis'),
         interrupteur('Masquer les montants', 'masquer')]),
+      rubrique('decor', 'sparkles', 'Décor et animations', () => ['compagnon', 'fetes', 'saisons'].some(c => reglages[c]) ? 'Ton ciel est décoré' : 'Ciel tout simple', [
+        interrupteur("L'abonaute dans le ciel de l'accueil", 'compagnon'),
+        interrupteur('Évènements : décor et objets cachés', 'fetes'),
+        interrupteur("Aurores les nuits d'hiver", 'saisons'),
+        vibrationsPossibles() && interrupteur('Vibrations', 'vibrations')]),
       rubrique('argent', 'piggy-bank', 'Argent et budget', () => reglages.budget ? `Maximum ${enDevise(reglages.budget)} par mois` : 'Pas de maximum', [
         liste('Monnaie principale', 'devise', DEVISES, afficher),
         taux,
@@ -101,12 +98,15 @@ function parametres() {
           liste('Quand me prévenir', 'jours', DELAIS),
           liste('Heure du rappel', 'heure', Array.from({ length: 24 }, (_, n) => [n, `${n} h`])),
           interrupteur('Résumé au début de chaque mois', 'resume'),
-          interrupteur('Prix dans les notifications', 'prixRappel')],
+          interrupteur('Prix dans les notifications', 'prixRappel'),
+          h('button', { class: 'gros', onclick: essayerRappel }, 'Essayer un rappel')],
         peut('demarrageAuto') && [
           demarrage,
           h('p', { class: 'doux' }, "Sans cela, les rappels n'arrivent que quand Abonaute est ouvert. Avec, il reste près de l'horloge quand tu fermes sa fenêtre.")]]),
       rubrique('prix', 'coins', 'Prix des services', () => reglages.suivrePrix ? `Relevés le ${lire(publics.date).toLocaleDateString(LOCALE)}` : 'Non suivis', [
         interrupteur('Suivre les prix sur internet', 'suivrePrix', () => { prixCherches = 0; chercherPrix(); }),
+        interrupteur('Mettre à jour mes prix tout seul', 'prixAuto', comparerPrix),
+        h('p', { class: 'doux' }, "Si tu payais l'ancien prix public, le nouveau le remplace et l'accueil te le dit : tu peux annuler. Un prix que tu as choisi toi-même n'est jamais changé."),
         liste('Prix de quel pays ?', 'pays', [['auto', 'Selon ta monnaie'], ...Object.entries(PAYS).map(([cle, [nom]]) => [cle, nom])], () => { if (lierTarifs(abos)) enregistrer(); }),
         h('p', { class: 'doux' }, `L'appli télécharge la liste des prix publics (Netflix, Spotify…) et la compare aux tiens sur ton appareil${peut('suivrePrix') ? ', même fermée, pour te prévenir' : " à chaque ouverture"}. Tes abonnements ne sont jamais envoyés.`),
         h('p', { class: 'doux' }, `${compter(prixSuivis(abos).length, 'abonnement')} suivi${prixSuivis(abos).length > 1 ? 's' : ''}. La liste ne contient que les services les plus connus : elle peut avoir du retard.`)]),
@@ -132,7 +132,7 @@ function parametres() {
         h('button', { class: 'gros', onclick: sauvegarder }, 'Sauvegarder dans un fichier'),
         h('button', { class: 'gros', onclick: choisirSauvegarde }, 'Restaurer une sauvegarde'),
         h('button', { class: 'gros', onclick: () => message('Réinitialiser ?', "Les paramètres reviendront à leur valeur d'origine. Tes abonnements, ta monnaie et tes taux de change sont gardés.", 'Réinitialiser', () => {
-          reglages = Object.assign({}, REGLAGES, { devise: reglages.devise, pays: reglages.pays, taux: reglages.taux, langue: reglages.langue, prenom: reglages.prenom, tenue: reglages.tenue, famille: reglages.famille, defi: reglages.defi, objectif: reglages.objectif, trophees: reglages.trophees, chasses: reglages.chasses, filantes: reglages.filantes, rares: reglages.rares, bilanVu: reglages.bilanVu }); // sans eux, les prix changeraient de sens
+          reglages = Object.assign({}, REGLAGES, { devise: reglages.devise, pays: reglages.pays, taux: reglages.taux, langue: reglages.langue, prenom: reglages.prenom, tenue: reglages.tenue, famille: reglages.famille, defi: reglages.defi, objectif: reglages.objectif, trophees: reglages.trophees, sauvegardeLe: reglages.sauvegardeLe, sauvegardeRappel: reglages.sauvegardeRappel, glisseVu: reglages.glisseVu, chasses: reglages.chasses, filantes: reglages.filantes, rares: reglages.rares, bilanVu: reglages.bilanVu }); // sans eux, les prix changeraient de sens
           enregistrerReglages();
           afficher();
         }) }, 'Réinitialiser les paramètres'),
@@ -146,7 +146,34 @@ function parametres() {
         h('p', { class: 'doux' }, "Si c'est désactivé, l'appli te prévient et attend ton accord.")]),
       rubrique('aide', 'rocket', 'Aide', () => 'Nouveautés et guide', [
         h('button', { class: 'gros', onclick: () => montrerNouveautes() }, 'Voir les nouveautés'),
-        h('button', { class: 'gros', onclick: () => ouvrir('guide', 0) }, 'Revoir le guide')]))
+        h('button', { class: 'gros', onclick: () => ouvrir('guide', 0) }, 'Revoir le guide')]));
+  const apparence = [
+    h('div', { class: 'choix ambiance', role: 'group', 'aria-label': 'Thème' }, themes),
+    h('div', { class: 'couleurs', role: 'group', 'aria-label': "Couleur de l'étoile et des boutons" }, pastilles)];
+  const rien = h('p', { class: 'note', role: 'status', hidden: '' }, 'Aucun réglage à ce nom.');
+  const champ = h('input', { id: 'chercher-reglage', type: 'search', autocomplete: 'off', placeholder: 'Rappel, thème…', value: cherche, oninput: () => filtrer() });
+  const filtrer = () => {
+    const mot = sansAccent(champ.value), dit = texte => sansAccent(T(texte)).includes(mot) || sansAccent(texte).includes(mot);
+    let trouves = 0;
+    [...rubriques.children].forEach(r => {
+      const lignes = [...r.lastChild.children].filter(c => mot && dit(c.textContent));
+      r.lastChild.querySelectorAll('.trouve').forEach(c => c.classList.remove('trouve'));
+      lignes.forEach(c => c.classList.add('trouve'));
+      r.hidden = !!mot && !lignes.length && !dit(r.querySelector('.nom').textContent);
+      r.classList.toggle('ouverte', mot ? !r.hidden : rubriquesOuvertes.has(r.dataset.cle));
+      r.firstChild.setAttribute('aria-expanded', String(r.classList.contains('ouverte')));
+      if (!r.hidden) trouves++;
+    });
+    const aspect = !mot || ['Thème clair sombre nuit jour', 'Couleur'].some(dit);
+    paysage.hidden = !!mot;
+    apparence.forEach(e => { e.hidden = !aspect; });
+    rien.hidden = trouves > 0 || aspect;
+  };
+  if (cherche) filtrer();
+  return [
+    h('div', { class: 'haut' }, h('h1', {}, 'Paramètres')),
+    h('label', { class: 'champ avec-loupe' }, dessin('loupe', 20), h('span', {}, 'Chercher un réglage'), champ),
+    paysage, apparence, rien, rubriques
   ];
 }
 
@@ -158,7 +185,7 @@ const rubriquesOuvertes = new Set();
 function rubrique(cle, icone, titre, resume, contenu) {
   const petit = h('small', {}, resume()), suivre = () => { petit.textContent = resume(); };
   const corps = h('div', { class: 'reglages rubrique-corps', onclick: suivre, oninput: suivre, onchange: suivre }, contenu);
-  const bloc = h('section', { class: 'rubrique' + (rubriquesOuvertes.has(cle) ? ' ouverte' : '') },
+  const bloc = h('section', { 'data-cle': cle, class: 'rubrique' + (rubriquesOuvertes.has(cle) ? ' ouverte' : '') },
     h('button', { class: 'rubrique-titre', 'aria-expanded': String(rubriquesOuvertes.has(cle)), onclick: e => {
       const ouvre = !bloc.classList.contains('ouverte'), avant = bloc.offsetHeight;
       rubriquesOuvertes[ouvre ? 'add' : 'delete'](cle);

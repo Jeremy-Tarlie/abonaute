@@ -9,7 +9,7 @@ Vois ce que coûtent tes abonnements chaque mois, et sois prévenu avant chaque 
 - **Rappels** avant un prélèvement, la fin d'un essai gratuit ou d'un engagement
 - **Import d'un relevé bancaire** (CSV ou OFX) pour trouver tes abonnements
 - **Partage, monnaies, budget** et suivi des résiliations
-- **Prix suivis** : l'appli compare tes prix à la liste publique `interface/js/prix.js` et te prévient d'un changement (France, Belgique, Suisse, Canada, Royaume-Uni, États-Unis)
+- **Prix suivis** : l'appli compare tes prix à la liste publique `interface/js/prix.js` et met les tiens à jour s'ils changent, avec un bouton pour annuler (France, Belgique, Suisse, Canada, Royaume-Uni, États-Unis)
 - **Pistes pour économiser** : services en double, paiement à l'année, coût de chaque utilisation, défi du mois et partage en famille
 - **En français et en anglais** : un nouveau texte s'ajoute aussi dans `interface/js/anglais.js`
 - **Vie privée** : pas de compte, tes données restent sur ton appareil. Seules la liste des prix et les mises à jour sont téléchargées
@@ -39,6 +39,8 @@ L'interface est en HTML, CSS et JavaScript, sans dépendance. Chaque plateforme 
 | `tests/` | Calculs et lecture des relevés | `node --test tests/*.test.mjs` |
 
 GitHub Actions construit les applis à chaque envoi sur `main`. Le site n'est publié nulle part. Pour publier une version, complète `interface/js/nouveautes.js`, puis envoie un tag comme `v1.4`.
+
+[Renovate](https://github.com/apps/renovate) met à jour les outils (`renovate.json`) : une faille corrigée entre dans `main` toute seule si `.github/workflows/verifier.yml` réussit, les petites mises à jour attendent une semaine, les grandes attendent un accord. Il faut installer son appli GitHub sur le dépôt et activer « Dependabot alerts » (Settings > Advanced Security). Les versions publiées restent décidées à la main, avec un tag.
 
 La clé `android/cle.keystore` signe l'APK. Garde-la en lieu sûr et ne la publie pas : sans elle, les mises à jour ne s'installent plus. GitHub la lit dans le secret `CLE_BASE64`.
 

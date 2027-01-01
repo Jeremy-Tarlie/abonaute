@@ -190,6 +190,7 @@ public class MainActivity extends Activity {
                 }
                 aEcrire = null;
                 avertir("Fichier enregistré", "File saved");
+                dansLaPage("fichierEcrit()");
             } else if (demande == LIRE || demande == RELEVE) {
                 byte[] contenu = lireFichier(retour.getData());
                 if (demande == LIRE) lu = new String(contenu, "UTF-8");

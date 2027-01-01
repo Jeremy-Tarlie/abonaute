@@ -5,7 +5,7 @@ const CONNUS = {
   netflix: ['Netflix', 'video', '#e50914', 'N'], spotify: ['Spotify', 'musique', '#1db954', ''], disney: ['Disney+', 'video', '#3f7bff', 'D+', 'disney plus'],
   prime: ['Amazon Prime', 'package', '#2b9fd9', '', 'prime video'], youtube: ['YouTube Premium', 'video', '#ff3d3d', '', 'youtube'], canal: ['Canal+', 'tv', '#9aa0b5', 'C+', 'canal plus'],
   basicfit: ['Basic-Fit', 'sport', '#ff8a1f', '', 'basic fit'], deezer: ['Deezer', 'headphones', '#a238ff', ''], applemusic: ['Apple Music', 'musique', '#fa3c55', ''],
-  icloud: ['iCloud+', 'cloud', '#4aa3ff', '', 'icloud'], googleone: ['Google One', 'cloud', '#34a853', ''], chatgpt: ['ChatGPT Plus', 'bot', '#19a37f', '', 'chatgpt', 'openai'],
+  icloud: ['iCloud+', 'cloud', '#4aa3ff', '', 'icloud'], googleone: ['Google One', 'cloud', '#34a853', ''], chatgpt: ['ChatGPT', 'bot', '#19a37f', '', 'chatgpt plus', 'chatgpt go', 'openai'],
   hbomax: ['HBO Max', 'film', '#8a5cff', 'HBO', 'max'], paramount: ['Paramount+', 'mountain', '#2f7bff', '', 'paramount'], appletv: ['Apple TV', 'tv', '#9aa0b5', 'TV', 'apple tv+'],
   crunchyroll: ['Crunchyroll', 'tv', '#f47521', ''], playstation: ['PlayStation Plus', 'jeux', '#2f6fe0', '', 'ps plus', 'playstation'], xbox: ['Xbox Game Pass', 'joystick', '#2ca02c', '', 'game pass', 'xbox'],
   nintendo: ['Nintendo Switch Online', 'jeux', '#e4283a', '', 'nintendo'], free: ['Free', 'wifi', '#e0343c', '', 'free mobile'], orange: ['Orange', 'telephone', '#ff7900', ''],
@@ -81,6 +81,27 @@ function repondrePrix({ abo, apres }, accepter) {
     if (abo.prochainPrix && Number(abo.prochainPrix.prix) === apres) delete abo.prochainPrix;
   }
   abo.tarif = { ...abo.tarif, prix: String(apres) };
+}
+// Le nouveau prix est appliqué tout seul si l'utilisateur payait exactement l'ancien prix public ; sinon il doit répondre.
+// abo.tarif.maj : { avant, le }, gardé jusqu'à ce qu'il l'ait vu, pour pouvoir annuler
+function appliquerNouveauxPrix(abos) {
+  if (!reglages.suivrePrix || !reglages.prixAuto) return false;
+  const L = nouveauxPrix(abos).filter(x => prix(x.abo) === x.avant);
+  L.forEach(x => {
+    repondrePrix(x, true);
+    x.abo.tarif.maj = { avant: String(x.avant), le: iso(aujourdhui()) };
+  });
+  return L.length > 0;
+}
+const prixAppliques = abos => abos.filter(a => suivable(a) && a.tarif.maj).map(abo => ({ abo, nom: (formuleDe(abo.tarif) || { nom: 'ancienne formule' }).nom, avant: Number(abo.tarif.maj.avant), apres: prix(abo) }));
+function annulerPrix(abo) {
+  const { avant, le } = abo.tarif.maj, versions = abo.avant || [], derniere = versions[versions.length - 1];
+  if (derniere && derniere.jusqua === le) {
+    abo.avant = versions.slice(0, -1);
+    if (!abo.avant.length) delete abo.avant;
+  }
+  abo.prix = avant;
+  delete abo.tarif.maj;
 }
 // Ce que l'appli Android compare quand elle est fermée
 const prixSuivis = abos => !reglages.suivrePrix ? [] : abos.filter(suivable).map(a => ({ id: a.id, nom: a.nom, cle: a.tarif.cle, prix: Number(a.tarif.prix), pays: paysDe(a.tarif), devise: deviseTarif(a.tarif) }));

@@ -11,6 +11,9 @@ const REGLAGES = {
   rythme: 'Par mois', rappelNouveau: true, // pour les nouveaux abonnements
   rappels: true, jours: 2, heure: 9, prixRappel: true,
   suivrePrix: true, // comparer avec les prix publics téléchargés
+  prixAuto: true, // appliquer seul un nouveau prix public à qui payait l'ancien
+  sauvegardeLe: '', sauvegardeRappel: '', // dernière sauvegarde à la main ; jour à partir duquel y repenser
+  glisseVu: false, // a déjà fait glisser un abonnement : plus besoin de l'expliquer
   pays: 'auto', // pays des prix publics ; 'auto' : d'après la monnaie principale
   saisons: true, // aurores les nuits d'hiver
   fetes: true, chasses: {}, // évènements (voir evenements.js) ; { 'noel-2026': [onglets où l'objet a été trouvé] }

@@ -24,7 +24,7 @@ test('un nouveau prix public est signalé une fois, et garde le passé', () => {
   app(`abos = [${JSON.stringify(net)}, ${JSON.stringify({ ...net, id: 'p', prix: '9.99' })}]; lierTarifs(abos)`);
   assert.equal(app('abos[1].tarif'), undefined); // prix inconnu : pas suivi
   assert.equal(app('nouveauxPrix(abos).length'), 0);
-  app(`garderPublics(lirePrixPublics(${JSON.stringify(fichier.replace('14.99', '16.99').replace(/2026-\d\d-\d\d/, '2027-01-02'))}))`);
+  app(`garderPublics(lirePrixPublics(${JSON.stringify(fichier.replace('14.99', '16.99').replace(/\d{4}-\d\d-\d\d/, '2027-01-02'))}))`);
   assert.equal(app('nouveauxPrix(abos)[0].apres'), 16.99);
   app('repondrePrix(nouveauxPrix(abos)[0], true)');
   assert.equal(app('nouveauxPrix(abos).length'), 0);

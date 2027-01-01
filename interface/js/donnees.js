@@ -52,7 +52,7 @@ function lireReglages(r) {
     rythme: parmi(...RYTHMES.map(x => x[0])), rappelNouveau: ouiNon,
     taux: t => t && typeof t === 'object' && Object.entries(t).every(([cle, n]) => /^[A-Z]{3}>[A-Z]{3}$/.test(cle) && Number.isFinite(n) && n > 0),
     pays: parmi('auto', ...Object.keys(PAYS)), budgetVu: parmi('', 'tenu', 'depasse'),
-    suivrePrix: ouiNon, vibrations: ouiNon, saisons: ouiNon, fetes: ouiNon, chasses: c => c && typeof c === 'object' && !Array.isArray(c) && Object.values(c).every(L => Array.isArray(L) && L.every(x => typeof x === 'string')), compagnon: ouiNon, placeAbonaute: v => v === null || (!!v && Number.isFinite(v.x) && Number.isFinite(v.y)), conseils: ouiNon, resume: ouiNon,
+    suivrePrix: ouiNon, prixAuto: ouiNon, sauvegardeLe: v => v === '' || estDate(v), sauvegardeRappel: v => v === '' || estDate(v), glisseVu: ouiNon, vibrations: ouiNon, saisons: ouiNon, fetes: ouiNon, chasses: c => c && typeof c === 'object' && !Array.isArray(c) && Object.values(c).every(L => Array.isArray(L) && L.every(x => typeof x === 'string')), compagnon: ouiNon, placeAbonaute: v => v === null || (!!v && Number.isFinite(v.x) && Number.isFinite(v.y)), conseils: ouiNon, resume: ouiNon,
     prenom: v => typeof v === 'string' && v.length <= 15, tenue: v => typeof v === 'string' && /^[a-z]{0,12}$/.test(v), langue: parmi('auto', 'fr', 'en'),
     budgets: t => t && typeof t === 'object' && !Array.isArray(t) && Object.entries(t).every(([g, n]) => Object.keys(GROUPES).includes(g) && Number.isFinite(n) && n > 0 && n < 1e7),
     famille: t => Array.isArray(t) && t.length <= 9 && t.every(n => typeof n === 'string' && n.trim() && n.length <= 30),
@@ -95,8 +95,17 @@ function enregistrer() {
   planifier();
   sauvegarderBientot();
 }
+// Un faux rappel, quelques secondes plus tard : il suit exactement le même chemin qu'un vrai
+let rappelEssaye = null;
+function essayerRappel() {
+  const abo = actifs()[0];
+  if (!abo) return message('Essayer un rappel', "Ajoute d'abord un abonnement.", 'OK');
+  rappelEssaye = { id: abo.id, quand: Date.now() + 10000, jusqua: Date.now() + 3 * 86400000, titre: 'Essai : tes rappels marchent', texte: `Un vrai rappel de ${abo.nom} arrivera comme celui-ci.` };
+  planifier();
+  message('Rappel en route', "Quitte l'appli ou éteins ton écran : la notification arrive dans 10 à 60 secondes. Si rien ne vient, regarde les réglages de notification et de batterie de ton appareil.", 'OK');
+}
 function planifier() {
-  if (rappelsPossibles) Android.planifier(JSON.stringify(rappels(abos).map(r => ({ ...r, titre: T(r.titre), texte: T(r.texte) }))));
+  if (rappelsPossibles) Android.planifier(JSON.stringify(rappels(abos).concat(rappelEssaye && rappelEssaye.quand > Date.now() ? rappelEssaye : []).map(r => ({ ...r, titre: T(r.titre), texte: T(r.texte) }))));
   if (peut('suivrePrix')) Android.suivrePrix(JSON.stringify(prixSuivis(abos)));
   if (peut('widget')) Android.widget(JSON.stringify(pourWidget()));
 }
@@ -164,7 +173,8 @@ function verifierAbo(a, i) {
   Object.assign(plus, variantes(a));
   const p = a.prochainPrix;
   if (p && estDate(p.le) && estPrix(String(p.prix))) plus.prochainPrix = { le: p.le, prix: String(p.prix) };
-  if (a.tarif && /^[a-z0-9]+\/[a-z0-9]+$/.test(a.tarif.cle) && estPrix(String(a.tarif.prix))) plus.tarif = { cle: a.tarif.cle, prix: String(a.tarif.prix), ...(a.tarif.pays !== 'fr' && Object.keys(PAYS).includes(a.tarif.pays) && { pays: a.tarif.pays }) };
+  if (a.tarif && /^[a-z0-9]+\/[a-z0-9]+$/.test(a.tarif.cle) && estPrix(String(a.tarif.prix))) plus.tarif = { cle: a.tarif.cle, prix: String(a.tarif.prix), ...(a.tarif.pays !== 'fr' && Object.keys(PAYS).includes(a.tarif.pays) && { pays: a.tarif.pays }),
+    ...(a.tarif.maj && estPrix(String(a.tarif.maj.avant)) && estDate(a.tarif.maj.le) && { maj: { avant: String(a.tarif.maj.avant), le: a.tarif.maj.le } }) };
   if (estDate(a.utilise)) plus.utilise = a.utilise;
   if (Array.isArray(a.usages)) plus.usages = a.usages.filter(estDate).slice(-400);
   if (estPrix(String(a.annuel || ''))) plus.annuel = String(a.annuel);

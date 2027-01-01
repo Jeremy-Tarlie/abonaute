@@ -2,7 +2,7 @@
 
 const enTete = titre => h('div', { class: 'haut' }, rond('retour', 'Retour', retour), h('h1', {}, titre));
 
-// Petit message qui passe en bas de l'écran
+// Petit message qui passe en haut de l'écran, pour ne cacher aucun bouton
 function bulle(texte, icone = 'trophy') {
   document.querySelectorAll('.bulle').forEach(b => b.remove());
   const b = h('div', { class: 'bulle', role: 'status' }, dessin(icone, 22), h('span', {}, texte));
