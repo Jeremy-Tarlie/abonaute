@@ -2,6 +2,8 @@
 
 const NOUVEAUTES = [
   { version: '1.15', points: [
+    "L'appli lit elle-même les prix sur les sites officiels : Netflix, Spotify, Disney+, Apple, PlayStation, Basic-Fit…",
+    "Nouvelles fenêtres : une couleur et un dessin par sujet, pour comprendre d'un coup d'œil.",
     "Tes prix se mettent à jour tout seuls quand un service change de tarif. L'accueil te le dit, et tu peux annuler.",
     "Abonnements en dollars, en livres… : le taux de change se met à jour tout seul, et leur prix est suivi dans le bon pays.",
     "Glisse un abonnement vers la gauche pour le modifier ou le résilier sans ouvrir sa page.",
@@ -107,7 +109,7 @@ const NOUVEAUTES = [
 function montrerNouveautes(depuis) {
   const vue = NOUVEAUTES.findIndex(n => n.version === depuis), L = NOUVEAUTES.slice(0, vue > 0 ? Math.min(vue, 3) : 1);
   localStorage.setItem('nouveautes', L[0].version);
-  message(`Nouveautés de la version ${L[0].version}`, h('div', {}, L.map((n, i) => [i > 0 && h('h3', {}, `Version ${n.version}`), h('ul', { class: 'puces-texte' }, n.points.map(p => h('li', {}, p)))])), 'OK');
+  message(`Nouveautés de la version ${L[0].version}`, h('div', {}, L.map((n, i) => [i > 0 && h('h3', {}, `Version ${n.version}`), h('ul', { class: 'puces-texte' }, n.points.map(p => h('li', {}, p)))])), 'OK', null, 'nouveau', L[0].version);
 }
 // Une seule fois après une mise à jour
 function annoncerNouveautes() {

@@ -31,10 +31,15 @@ import java.io.OutputStream;
 import java.nio.ByteBuffer;
 import java.nio.charset.CharacterCodingException;
 import java.nio.charset.Charset;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
 
 /** Affiche l'application web embarquée dans assets/. La page n'a pas accès à Internet ; seuls MiseAJour et Prix s'en servent. */
 public class MainActivity extends Activity {
+    private static final ExecutorService LECTEUR = Executors.newSingleThreadExecutor(); // une page de prix à la fois
     private static final String NOTIFICATIONS = "android.permission.POST_NOTIFICATIONS";
     private static final int ECRIRE = 2, LIRE = 3, RELEVE = 4, DOSSIER = 5;
     private static final int TAILLE_MAX = 5 * 1024 * 1024;
@@ -354,6 +359,24 @@ public class MainActivity extends Activity {
             Prix.suivre(getApplicationContext(), json);
         }
 
+        /** Ouvre une page officielle et rend les prix demandés (voir lecteur.js). */
+        @JavascriptInterface
+        public void lirePage(final String url, final String demandes) {
+            LECTEUR.execute(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        dansLaPage("prixTrouves(" + Pages.chercher(Pages.lire(MainActivity.this, url), new JSONArray(demandes)) + ")");
+                    } catch (IOException | JSONException | RuntimeException e) {
+                        Log.w("MesAbos", "Page de prix illisible", e);
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public String lecturesFond() { return Pages.lectures(MainActivity.this); }
+
         /** Télécharge les prix publics et les taux de change puis les rend à la page. Sans connexion, rien ne se passe. */
         @JavascriptInterface
         public void chercherPrix() {
@@ -362,6 +385,7 @@ public class MainActivity extends Activity {
                 public void run() {
                     try {
                         dansLaPage("prixLus(" + JSONObject.quote(Prix.telecharger("prix.js")) + ")");
+                        dansLaPage("reglesLues(" + JSONObject.quote(Prix.telecharger("pages.js")) + ")");
                         dansLaPage("tauxLus(" + JSONObject.quote(Prix.telecharger("taux.js")) + ")");
                     } catch (IOException | RuntimeException e) {
                         Log.w("MesAbos", "Prix publics inaccessibles", e);

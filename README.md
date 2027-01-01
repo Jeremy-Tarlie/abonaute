@@ -9,7 +9,7 @@ Vois ce que coûtent tes abonnements chaque mois, et sois prévenu avant chaque 
 - **Rappels** avant un prélèvement, la fin d'un essai gratuit ou d'un engagement
 - **Import d'un relevé bancaire** (CSV ou OFX) pour trouver tes abonnements
 - **Partage, monnaies, budget** et suivi des résiliations
-- **Prix suivis** : l'appli compare tes prix à la liste publique `interface/js/prix.js` et met les tiens à jour s'ils changent, avec un bouton pour annuler (France, Belgique, Suisse, Canada, Royaume-Uni, États-Unis)
+- **Prix suivis** : l'appli lit elle-même les prix sur les sites officiels (sinon dans la liste `interface/js/prix.js`) et met les tiens à jour s'ils changent, avec un bouton pour annuler (France, Belgique, Suisse, Canada, Royaume-Uni, États-Unis)
 - **Pistes pour économiser** : services en double, paiement à l'année, coût de chaque utilisation, défi du mois et partage en famille
 - **En français et en anglais** : un nouveau texte s'ajoute aussi dans `interface/js/anglais.js`
 - **Vie privée** : pas de compte, tes données restent sur ton appareil. Seules la liste des prix et les mises à jour sont téléchargées
@@ -44,7 +44,9 @@ GitHub Actions construit les applis à chaque envoi sur `main`. Le site n'est pu
 
 La clé `android/cle.keystore` signe l'APK. Garde-la en lieu sûr et ne la publie pas : sans elle, les mises à jour ne s'installent plus. GitHub la lit dans le secret `CLE_BASE64`.
 
-Pour annoncer un changement de prix, modifie `interface/js/prix.js` (le prix et la date) sur `main` : les applis installées le lisent sans nouvelle version. Les taux de change (`interface/js/taux.js`) se mettent à jour de la même façon, chaque lundi, par `.github/workflows/taux.yml`.
+L'appli ouvre une fois par jour la page officielle des services suivis (`interface/js/lecteur.js`, et `Pages.java` sur Android). Si un site change sa page, corrige les repères de `interface/js/pages.js` et sa date sur `main`. Un nouveau site demande une nouvelle version : chaque appli n'ouvre que les sites livrés avec elle.
+
+Pour les services sans page lisible, modifie `interface/js/prix.js` (le prix et la date) sur `main` : les applis installées le lisent sans nouvelle version. Les taux de change (`interface/js/taux.js`) se mettent à jour de la même façon, chaque lundi, par `.github/workflows/taux.yml`.
 
 ## Licence
 

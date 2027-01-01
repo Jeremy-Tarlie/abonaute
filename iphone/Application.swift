@@ -275,6 +275,8 @@ final class Ecran: UIViewController, WKNavigationDelegate, WKScriptMessageHandle
             }
         case "ouvrirLien":
             if let texte = textes.first, let lien = URL(string: texte), ["http", "https"].contains(lien.scheme) { UIApplication.shared.open(lien) }
+        case "lirePage":
+            if let adresse = textes.first { lirePage(adresse) }
         case "vibrer":
             if let motif = textes.first { vibrer(motif) }
         case "apparence":
@@ -285,6 +287,32 @@ final class Ecran: UIViewController, WKNavigationDelegate, WKScriptMessageHandle
         default:
             break
         }
+    }
+
+    /// Sites de pages.js : l'appli n'ouvre que ceux livrés avec elle.
+    private lazy var sites: Set<String> = {
+        let fichier = interface.appendingPathComponent("js/pages.js")
+        guard let texte = try? String(contentsOf: fichier, encoding: .utf8) else { return [] }
+        return Set(texte.components(separatedBy: "\"https://").dropFirst().compactMap { $0.components(separatedBy: "/").first })
+    }()
+
+    /// Télécharge une page officielle de prix, sans cookie, et la rend à lecteur.js.
+    private func lirePage(_ adresse: String) {
+        guard let url = URL(string: adresse), url.scheme == "https", let site = url.host, sites.contains(site) else { return }
+        var demande = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 30)
+        demande.setValue("Mozilla/5.0 (compatible; Abonaute)", forHTTPHeaderField: "User-Agent")
+        let permis = sites
+        let session = URLSession(configuration: .ephemeral)
+        session.dataTask(with: demande) { octets, reponse, _ in
+            guard let octets = octets, octets.count < 4_000_000, let http = reponse as? HTTPURLResponse, http.statusCode == 200,
+                  let fin = http.url?.host, permis.contains(fin) else { return }
+            let texte = String(decoding: octets, as: UTF8.self)
+            DispatchQueue.main.async {
+                let valeurs = self.json([adresse, texte])
+                self.dansLaPage("pageLue(...\(valeurs))")
+            }
+        }.resume()
+        session.finishTasksAndInvalidate()
     }
 
     /// motif : vibration, pause, vibration… en millisecondes. L'iPhone ne règle pas la durée d'un choc, mais sa force.

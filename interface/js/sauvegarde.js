@@ -27,7 +27,7 @@ function preparerSauvegarde(titre, texte, suite, plusTard) {
       erreur.textContent = 'La protection a échoué. Essaie sans mot de passe.';
     }
   } }, titre);
-  const popup = dialogue('petite', titre, h('h2', {}, titre), h('p', { class: 'doux' }, texte),
+  const popup = dialogue('petite', titre, scene('sauvegarde'), h('h2', {}, titre), h('p', { class: 'doux' }, texte),
     chiffrementPossible() && [
       h('label', { class: 'champ' }, 'Mot de passe (facultatif)', champ),
       erreur,
@@ -62,7 +62,7 @@ function demanderMotDePasse(protege) {
   const champ = h('input', { type: 'text', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', maxlength: 100, autofocus: '' });
   const erreur = h('p', { class: 'erreur', role: 'alert' });
   const ouvre = h('button', { class: 'gros accent', type: 'submit' }, 'Ouvrir');
-  const popup = dialogue('petite', 'Fichier protégé', h('h2', {}, 'Fichier protégé'), h('p', { class: 'doux' }, 'Écris le mot de passe choisi lors de la sauvegarde.'),
+  const popup = dialogue('petite', 'Fichier protégé', scene('cadenas'), h('h2', {}, 'Fichier protégé'), h('p', { class: 'doux' }, 'Écris le mot de passe choisi lors de la sauvegarde.'),
     h('form', { onsubmit: async e => {
       e.preventDefault();
       if (ouvre.disabled || !champ.value.trim()) return;
@@ -97,10 +97,10 @@ function preparerRappelSauvegarde() {
 }
 function alerteSauvegarde() {
   const auto = peut('dossierSauvegarde') ? JSON.parse(Android.dossierSauvegarde()) : {};
-  const alerte = (texte, bouton, faire) => h('div', { class: 'alerte info' }, dessin('shield'), h('span', {}, texte), h('button', { onclick: faire }, bouton));
-  if (auto.nom && auto.erreur) return alerte('La sauvegarde automatique ne marche plus.', 'Régler', () => { rubriquesOuvertes.add('donnees'); ouvrir('parametres'); });
+  const carte = (titre, sous, faire) => billet('coffre', dessin('shield', 24), titre, sous, faire);
+  if (auto.nom && auto.erreur) return carte('La sauvegarde automatique ne marche plus.', 'Touche pour choisir à nouveau le dossier', () => { rubriquesOuvertes.add('donnees'); ouvrir('parametres'); });
   if (auto.nom || !reglages.sauvegardeRappel || reglages.sauvegardeRappel > iso(aujourdhui())) return false;
-  return alerte(reglages.sauvegardeLe ? `Ta dernière sauvegarde date du ${dateLongue(lire(reglages.sauvegardeLe))}.` : "Tes abonnements n'ont pas encore de sauvegarde.", 'Voir', () =>
+  return carte(reglages.sauvegardeLe ? 'Sauvegarde trop vieille' : 'Aucune sauvegarde', reglages.sauvegardeLe ? `La dernière date du ${dateLongue(lire(reglages.sauvegardeLe))}` : 'Mets tes abonnements à l\'abri', () =>
     preparerSauvegarde('Sauvegarder', "Si tu perds ton appareil, tes abonnements partent avec. Garde un fichier ailleurs : e-mail, ordinateur, stockage en ligne…", ecrireSauvegarde, () => { reglages.sauvegardeRappel = dansJours(14); enregistrerReglages(); afficher(); }));
 }
 
@@ -166,5 +166,5 @@ function restaurer(texte) {
     enregistrerReglages();
     enregistrer();
     ouvrir('accueil');
-  });
+  }, 'ouverture');
 }

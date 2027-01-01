@@ -75,12 +75,12 @@ function dialogue(cls, titre, ...contenu) {
   popup.scrollTop = 0; // le bouton du bas, choisi par le navigateur, ferait défiler une longue fenêtre
   return popup;
 }
-// Petite fenêtre de message ; avec faire, demande une confirmation
-function message(titre, texte, action, faire) {
-  const popup = dialogue('petite', titre,
+// Petite fenêtre de message ; avec faire, demande une confirmation. genre : son dessin (voir scenes.js)
+function message(titre, texte, action, faire, genre = faire ? 'question' : 'erreur', mot) {
+  const popup = dialogue('petite', titre, scene(genre, mot),
     h('h2', {}, titre), h('p', { class: 'doux' }, texte),
     h('div', { class: 'bas' },
-      h('button', { class: 'gros accent', onclick: () => { popup.close(); if (faire) faire(); } }, action),
+      h('button', { class: 'gros accent' + (genre === 'danger' ? ' grave' : ''), onclick: () => { popup.close(); if (faire) faire(); } }, action),
       faire && h('button', { class: 'gros', onclick: () => popup.close() }, 'Annuler')));
 }
 

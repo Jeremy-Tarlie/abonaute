@@ -43,7 +43,7 @@ test('prix par pays : selon la monnaie ou le choix, et chaque suivi garde son pa
   assert.equal(app('nouveauxPrix(abos).length'), 0);
   app("publics = lirePrixPublics(JSON.stringify(PRIX)); publics.pays.ch['netflix/standard'].prix = 24.9");
   assert.equal(app('nouveauxPrix(abos)[0].apres'), 24.9);
-  assert.deepEqual(app('prixSuivis(abos)[0]'), { id: 'n', nom: 'Netflix', cle: 'netflix/standard', prix: 22.9, pays: 'ch', devise: 'CHF' });
+  assert.deepEqual(app('(({ url, page, ...x }) => x)(prixSuivis(abos)[0])'), { id: 'n', nom: 'Netflix', cle: 'netflix/standard', prix: 22.9, pays: 'ch', devise: 'CHF' });
   assert.equal(app("reglages.pays = 'ca'; formules('netflix')[0].prix"), 7.99);
 });
 

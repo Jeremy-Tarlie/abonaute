@@ -1,7 +1,7 @@
 // Le pont de l'iPhone (voir « peut » dans interface/js/donnees.js), exécuté avant la page.
 // Application.swift définit d'abord depart = { memoire, permis }.
 (() => {
-  const CLES = ['abos', 'reglages', 'guide', 'nouveautes', 'prix', 'taux'];
+  const CLES = ['abos', 'reglages', 'guide', 'nouveautes', 'prix', 'taux', 'pages', 'lectures'];
   const dire = (...quoi) => webkit.messageHandlers.pont.postMessage(quoi);
   const { memoire, permis, verrou, verrouPossible } = window.depart;
   window.pont = { permis, ouverture: null, actions: [], verrou }; // tenu à jour par Application.swift
@@ -26,6 +26,7 @@
     partagerFichier: (nom, type, contenu) => dire('partagerFichier', nom, contenu),
     partager: texte => dire('partager', texte),
     ouvrirLien: lien => dire('ouvrirLien', lien),
+    lirePage: url => dire('lirePage', url),
     vibrer: motif => dire('vibrer', motif),
     apparence: clair => dire('apparence', clair ? 'clair' : 'sombre')
   };

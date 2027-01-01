@@ -102,7 +102,7 @@ function essayerRappel() {
   if (!abo) return message('Essayer un rappel', "Ajoute d'abord un abonnement.", 'OK');
   rappelEssaye = { id: abo.id, quand: Date.now() + 10000, jusqua: Date.now() + 3 * 86400000, titre: 'Essai : tes rappels marchent', texte: `Un vrai rappel de ${abo.nom} arrivera comme celui-ci.` };
   planifier();
-  message('Rappel en route', "Quitte l'appli ou éteins ton écran : la notification arrive dans 10 à 60 secondes. Si rien ne vient, regarde les réglages de notification et de batterie de ton appareil.", 'OK');
+  message('Rappel en route', "Quitte l'appli ou éteins ton écran : la notification arrive dans 10 à 60 secondes. Si rien ne vient, regarde les réglages de notification et de batterie de ton appareil.", 'OK', null, 'rappel');
 }
 function planifier() {
   if (rappelsPossibles) Android.planifier(JSON.stringify(rappels(abos).concat(rappelEssaye && rappelEssaye.quand > Date.now() ? rappelEssaye : []).map(r => ({ ...r, titre: T(r.titre), texte: T(r.texte) }))));

@@ -118,8 +118,9 @@ function parametres() {
         interrupteur('Mettre à jour mes prix tout seul', 'prixAuto', comparerPrix),
         h('p', { class: 'doux' }, "Si tu payais l'ancien prix public, le nouveau le remplace et l'accueil te le dit : tu peux annuler. Un prix que tu as choisi toi-même n'est jamais changé."),
         liste('Prix de quel pays ?', 'pays', [['auto', 'Selon la monnaie'], ...Object.entries(PAYS).map(([cle, [nom]]) => [cle, nom])], () => { if (lierTarifs(abos)) enregistrer(); }),
-        h('p', { class: 'doux' }, `L'appli télécharge la liste des prix publics (Netflix, Spotify…) et la compare aux tiens sur ton appareil${peut('suivrePrix') ? ', même fermée, pour te prévenir' : " à chaque ouverture"}. Tes abonnements ne sont jamais envoyés.`),
-        h('p', { class: 'doux' }, `${compter(prixSuivis(abos).length, 'abonnement')} suivi${prixSuivis(abos).length > 1 ? 's' : ''}. Un abonnement en dollars est comparé aux prix des États-Unis, un autre en livres à ceux du Royaume-Uni… La liste ne contient que les services les plus connus : elle peut avoir du retard.`)]),
+        h('p', { class: 'doux' }, peut('lirePage') ? `L'appli ouvre elle-même la page de prix officielle de tes services, une fois par jour${peut('suivrePrix') ? ', même fermée' : ''}. Un nouveau prix compte quand elle l'a vu deux jours de suite. Tes abonnements ne sont jamais envoyés.`
+          : "L'appli compare les prix publics aux tiens sur ton appareil. Tes abonnements ne sont jamais envoyés."),
+        sourcesDesPrix()]),
       rubrique('langue', 'languages', 'Langue', () => ({ auto: `Celle de l'appareil`, fr: 'Français', en: 'English' })[reglages.langue], [
         liste("Langue de l'appli", 'langue', [['auto', "Celle de l'appareil"], ['fr', 'Français'], ['en', 'English']], () => location.reload())]),
       rubrique('nouveaux', 'plus', 'Nouveaux abonnements', () => reglages.rythme, [
@@ -150,7 +151,7 @@ function parametres() {
           abos = [];
           enregistrer();
           afficher();
-        }) }, 'Effacer tous les abonnements')]),
+        }, 'danger') }, 'Effacer tous les abonnements')]),
       peut('majAuto') && rubrique('maj', 'download', 'Mises à jour', () => reglages.majAuto ? 'Automatiques' : 'Avec ton accord', [
         interrupteur('Installer les nouvelles versions toutes seules', 'majAuto'),
         h('p', { class: 'doux' }, "Si c'est désactivé, l'appli te prévient et attend ton accord.")]),
@@ -192,6 +193,15 @@ const verrouChange = () => { if (vue.nom === 'parametres' && !fenetre) afficher(
 
 // Une rubrique repliée : icône, titre et réglage actuel (resume est une fonction : il suit les changements). Celles qu'on ouvre le restent.
 const rubriquesOuvertes = new Set();
+// Pour chaque abonnement suivi : d'où vient son prix
+function sourcesDesPrix() {
+  const L = abos.filter(suivable);
+  if (!L.length) return h('p', { class: 'doux' }, "Aucun abonnement suivi pour l'instant : choisis un service connu et sa formule en l'ajoutant.");
+  return h('ul', { class: 'infos sources' }, L.map(a => {
+    const regle = peut('lirePage') && regleDe(a.tarif), l = lectures[paysDe(a.tarif) + '/' + a.tarif.cle];
+    return h('li', {}, h('span', {}, a.nom), h('b', {}, regle ? l ? `${siteDe(regle.url)}, le ${new Date(lire(l.vu)).toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' })}` : siteDe(regle.url) : "Liste d'Abonaute"));
+  }));
+}
 function rubrique(cle, icone, titre, resume, contenu) {
   const petit = h('small', {}, resume()), suivre = () => { petit.textContent = resume(); };
   const corps = h('div', { class: 'reglages rubrique-corps', onclick: suivre, oninput: suivre, onchange: suivre }, contenu);

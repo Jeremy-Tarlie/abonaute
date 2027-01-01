@@ -5,15 +5,17 @@ import android.content.SharedPreferences;
 import java.io.IOException;
 import java.text.NumberFormat;
 import java.util.Currency;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
 /**
- * Télécharge la liste des prix publics (interface/js/prix.js, sur la branche main) et prévient si l'un d'eux a changé.
+ * Lit les prix officiels (Pages.java), ou la liste d'Abonaute (interface/js/prix.js, sur la branche main), et prévient si l'un d'eux a changé.
  * La comparaison se fait ici : rien n'est envoyé. La page décide ensuite avec l'utilisateur (voir catalogue.js).
  */
 final class Prix {
@@ -37,18 +39,23 @@ final class Prix {
         try {
             JSONArray suivis = new JSONArray(prefs(c).getString("suivis", "[]"));
             if (suivis.length() == 0) return;
-            String texte = telecharger("prix.js");
-            int debut = texte.indexOf('{'), fin = texte.lastIndexOf('}');
-            if (debut < 0 || fin < debut) throw new IOException("Liste de prix illisible");
-            JSONObject tout = new JSONObject(texte.substring(debut, fin + 1)), autres = tout.optJSONObject("pays");
+            JSONObject tout = new JSONObject();
+            try {
+                String texte = telecharger("prix.js");
+                int debut = texte.indexOf('{'), fin = texte.lastIndexOf('}');
+                if (debut >= 0 && fin > debut) tout = new JSONObject(texte.substring(debut, fin + 1));
+            } catch (IOException e) { /* la page officielle peut suffire */ }
+            JSONObject autres = tout.optJSONObject("pays");
+            Map<String, String> pages = new HashMap<>();
             Set<String> dits = new HashSet<>(prefs(c).getStringSet("dits", new HashSet<String>()));
             for (int i = 0; i < suivis.length(); i++) {
                 JSONObject s = suivis.getJSONObject(i);
                 String pays = s.optString("pays", "fr");
-                JSONObject liste = "fr".equals(pays) ? tout.getJSONObject("prix") : autres == null ? null : autres.optJSONObject(pays);
+                JSONObject liste = "fr".equals(pays) ? tout.optJSONObject("prix") : autres == null ? null : autres.optJSONObject(pays);
                 JSONObject formule = liste == null ? null : liste.optJSONObject(s.getString("cle"));
-                if (formule == null) continue;
-                double avant = s.getDouble("prix"), apres = formule.optDouble("prix", 0);
+                // Le site officiel d'abord, sinon la liste d'Abonaute
+                double avant = s.getDouble("prix"), apres = Pages.verifier(c, s, pages);
+                if (apres == 0 && formule != null) apres = formule.optDouble("prix", 0);
                 if (!(apres > 0 && apres < 10000) || Math.abs(apres - avant) < .005) continue;
                 if (!dits.add(s.getString("id") + " " + avant + " " + apres)) continue; // déjà annoncé
                 Rappels.notifierPrix(c, s.getString("nom") + (apres > avant ? Widget.dit(c, " augmente", " is going up") : Widget.dit(c, " baisse", " is going down")),

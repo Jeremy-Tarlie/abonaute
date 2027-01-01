@@ -60,7 +60,7 @@ function paysPour(devise) {
   const p = paysPrix();
   return PAYS[p][1] === devise ? p : Object.keys(PAYS).find(x => PAYS[x][1] === devise) || '';
 }
-const prixDe = pays => pays === 'fr' ? publics.prix : (publics.pays || {})[pays] || {};
+const prixDe = pays => avecLectures(pays); // la liste, corrigée par ce que l'appli a lu elle-même (voir lecteur.js)
 // Un abonnement suivi garde le pays de son prix ; sans pays, c'est la France
 const paysDe = tarif => tarif.pays || 'fr';
 const deviseTarif = tarif => PAYS[paysDe(tarif)][1];
@@ -123,7 +123,10 @@ function annulerPrix(abo) {
   delete abo.tarif.maj;
 }
 // Ce que l'appli Android compare quand elle est fermée
-const prixSuivis = abos => !reglages.suivrePrix ? [] : abos.filter(suivable).map(a => ({ id: a.id, nom: a.nom, cle: a.tarif.cle, prix: Number(a.tarif.prix), pays: paysDe(a.tarif), devise: deviseTarif(a.tarif) }));
+const prixSuivis = abos => !reglages.suivrePrix ? [] : abos.filter(suivable).map(a => {
+  const regle = regleDe(a.tarif), cle = paysDe(a.tarif) + '/' + a.tarif.cle;
+  return { id: a.id, nom: a.nom, cle: a.tarif.cle, prix: Number(a.tarif.prix), pays: paysDe(a.tarif), devise: deviseTarif(a.tarif), ...(regle && { url: regle.url, page: demandesDe(regle.url).find(d => d.cle === cle) }) };
+});
 
 // --- Usage, économies, partage, trophées ---------------------------------
 

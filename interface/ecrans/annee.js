@@ -6,7 +6,7 @@ const bilanDe = an => bilan(abos, new Date(an, 0, 1), new Date(Math.min(new Date
 const inviterBilan = () => {
   const m = aujourdhui().getMonth(), an = anneeRacontee();
   if (reglages.bilanVu === an || !(m === 0 || (m === 11 && aujourdhui().getDate() >= 20)) || !bilanDe(an).total) return null;
-  return h('div', { class: 'alerte info' }, dessin('sparkles'), h('span', {}, `Ton année ${an} est prête`), h('button', { onclick: () => ouvrir('annee') }, 'Voir'));
+  return billet('annee', `’${String(an).slice(2)}`, `Ton année ${an} est prête`, 'Touche pour la revivre', () => ouvrir('annee'));
 };
 
 function pagesAnnee(an) {

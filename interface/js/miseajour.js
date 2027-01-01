@@ -32,7 +32,7 @@ function proposerMiseAJour() {
     Android.installerMiseAJour(tag);
   } }, 'Mettre à jour');
   const reessayer = () => { clearTimeout(attente); installer.disabled = false; installer.textContent = 'Réessayer'; };
-  const popup = dialogue('petite mise-a-jour', 'Nouvelle version',
+  const popup = dialogue('petite mise-a-jour', 'Nouvelle version', scene('fusee'),
     h('h2', {}, 'Nouvelle version'),
     explication,
     h('div', { class: 'bas' }, installer, h('button', { class: 'gros', onclick: () => popup.close() }, 'Plus tard')));

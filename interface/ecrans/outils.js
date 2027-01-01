@@ -26,7 +26,7 @@ function outils() {
     actifs().length > 0 && o('coins', 'Économiser', 'Doublons, paiement à l\'année, défi du mois', () => ouvrir('pistes')),
     actifs().length > 0 && o('calendrier', 'Agenda', 'Mets tes prélèvements dans ton calendrier', () => message('Ajouter à ton agenda ?',
       "L'appli crée un fichier avec les prélèvements des 12 prochains mois. Ouvre-le ensuite pour les ajouter à ton agenda. Si un abonnement change, il faudra le refaire.", 'Créer le fichier',
-      () => enregistrerFichier('abonaute-agenda.ics', agenda(abos), 'text/calendar'))))];
+      () => enregistrerFichier('abonaute-agenda.ics', agenda(abos), 'text/calendar'), 'agenda')))];
 }
 
 // --- Et si… ? ---------------------------------------------------------------
@@ -43,7 +43,7 @@ function simulateur() {
       eteints.forEach(a => { a.statut = 'resilier'; });
       enregistrer();
       ouvrir('accueil');
-    }) }, `Marquer ${eteints.size > 1 ? `ces ${eteints.size} abonnements` : 'cet abonnement'} à résilier`)] : []));
+    }, 'rappel') }, `Marquer ${eteints.size > 1 ? `ces ${eteints.size} abonnements` : 'cet abonnement'} à résilier`)] : []));
   };
   montrer();
   return [enTete('Et si… ?'), ciel, total, sous,
@@ -65,7 +65,7 @@ function choisirObjectif() {
   const saisie = h('input', { inputmode: 'decimal', autocomplete: 'off', maxlength: 10, placeholder: 'Ex. : 200', value: reglages.objectif ? ecrire(reglages.objectif) : null });
   const erreur = h('p', { class: 'erreur', role: 'alert' });
   const garder = n => { reglages.objectif = n; enregistrerReglages(); popup.close(); afficher(); feterTrophees(); };
-  const popup = dialogue('petite', "Objectif d'économie", h('h2', {}, "Objectif d'économie"),
+  const popup = dialogue('petite', "Objectif d'économie", scene('objectif'), h('h2', {}, "Objectif d'économie"),
     h('p', { class: 'doux' }, `Chaque abonnement résilié en ${aujourdhui().getFullYear()} compte pour ce qu'il coûtait sur un an.`),
     h('label', { class: 'champ' }, 'Je veux économiser, par an', saisie), erreur,
     h('div', { class: 'bas' }, h('button', { class: 'gros accent', onclick: () => {
@@ -110,7 +110,7 @@ function questionUsage() {
 // --- Pause ------------------------------------------------------------------
 function mettreEnPause(abo) {
   const saisie = h('input', { type: 'date', min: iso(jour(aujourdhui(), 1)), value: iso(plusMois(aujourdhui(), 1)) }), erreur = h('p', { class: 'erreur', role: 'alert' });
-  const popup = dialogue('petite', 'Mettre en pause', h('h2', {}, 'Mettre en pause'),
+  const popup = dialogue('petite', 'Mettre en pause', scene('pause'), h('h2', {}, 'Mettre en pause'),
     h('p', { class: 'doux' }, `L'appli ne comptera plus ${abo.nom} et ne te préviendra plus jusqu'à la reprise. Pense à le mettre en pause aussi sur le site du service.`),
     h('label', { class: 'champ' }, 'Reprise le', saisie), erreur,
     h('div', { class: 'bas' }, h('button', { class: 'gros accent', onclick: () => {
@@ -177,7 +177,7 @@ function regler(ami, liste) {
   afficher('surplace');
 }
 const ligneDette = (nom, total, sous, liste) => h('li', { class: 'dette' }, h('span', { class: 'nom' }, nom, h('small', {}, sous)), h('b', {}, montant(total)),
-  total > .004 && h('button', { class: 'puce', onclick: () => message(`${nom} t'a remboursé ?`, `${enDevise(total)} seront remis à zéro.`, "Oui, c'est réglé", () => regler(nom, liste)) }, 'Réglé'));
+  total > .004 && h('button', { class: 'puce', onclick: () => message(`${nom} t'a remboursé ?`, `${enDevise(total)} seront remis à zéro.`, "Oui, c'est réglé", () => regler(nom, liste), 'rembourse') }, 'Réglé'));
 function onTeDoit() {
   const L = dettes(abos);
   return L.length > 0 && [h('h2', {}, 'On te doit'), h('ul', { class: 'infos' }, L.map(d => ligneDette(d.nom, d.total, d.abos.map(a => a.nom).join(', '), d.abos)))];

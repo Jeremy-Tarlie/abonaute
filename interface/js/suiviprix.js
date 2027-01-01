@@ -1,4 +1,4 @@
-// Lecture des prix publics et des taux de change sur internet. Seuls ces deux fichiers sont téléchargés : aucun abonnement n'est envoyé,
+// Lecture de la liste des prix publics et des taux de change sur internet, en plus des pages officielles (lecteur.js) : aucun abonnement n'est envoyé,
 // la comparaison se fait sur l'appareil (voir catalogue.js).
 
 const ADRESSE = 'https://raw.githubusercontent.com/Jeremy-Tarlie/abonaute/main/interface/js/';
@@ -7,10 +7,11 @@ let prixCherches = 0;
 function chercherPrix() {
   if (!(reglages.suivrePrix || reglages.tauxAuto) || Date.now() - prixCherches < 6 * 3600000) return;
   prixCherches = Date.now();
+  lirePagesOfficielles();
   if (peut('chercherPrix')) return Android.chercherPrix(); // la page Android n'a pas accès à internet
   const lire = (fichier, suite) => fetch(ADRESSE + fichier, { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' }).then(r => r.ok ? r.text() : '').then(suite).catch(() => {});
   if (!window.fetch) return;
-  if (reglages.suivrePrix) lire('prix.js', prixLus);
+  if (reglages.suivrePrix) { lire('prix.js', prixLus); lire('pages.js', reglesLues); }
   if (reglages.tauxAuto) lire('taux.js', tauxLus);
 }
 // Appelées aussi par Android avec les fichiers téléchargés
@@ -29,7 +30,16 @@ function prixLus(texte) {
   localStorage.setItem('prix', JSON.stringify(lu));
   garderPublics(lu);
   comparerPrix();
-  if (!fenetre && ['accueil', 'detail', 'liste'].includes(vue.nom) && (nouveauxPrix(abos).length || prixAppliques(abos).length)) afficher();
+  rafraichirPrix();
+}
+function reglesLues(texte) {
+  const lu = lireRegles(texte || '');
+  if (!lu || lu.date <= regles.date) return;
+  localStorage.setItem('pages', JSON.stringify(lu));
+  garderRegles(lu);
+}
+function rafraichirPrix() {
+  if (!fenetre && ['accueil', 'detail', 'liste'].includes(vue.nom) && !vue.cherche && (nouveauxPrix(abos).length || prixAppliques(abos).length)) afficher();
 }
 function comparerPrix() {
   const lies = lierTarifs(abos), changes = appliquerNouveauxPrix(abos);
@@ -39,34 +49,36 @@ function comparerPrix() {
 function lirePrixGardes() {
   garderPublics(lirePrixPublics(localStorage.getItem('prix') || ''));
   garderTaux(lireTauxPublics(localStorage.getItem('taux') || ''));
+  garderRegles(lireRegles(localStorage.getItem('pages') || ''));
+  lectures = lireLectures(localStorage.getItem('lectures') || '{}');
+  if (peut('lecturesFond')) joindreLectures(lireLectures(Android.lecturesFond()));
   comparerPrix();
 }
 
-const phrasePrix = x => `${x.abo.nom} (${x.nom}) passe de ${enDevise(x.avant, deviseTarif(x.abo.tarif))} à ${enDevise(x.apres, deviseTarif(x.abo.tarif))}`;
+const siteDe = url => url.split('/')[2].replace(/^www\./, '');
+const sensPrix = x => x.apres > x.avant ? 'hausse' : 'baisse';
+const cartePrix = (x, sous, faire) => billet(sensPrix(x), x.apres > x.avant ? '↑' : '↓', [x.abo.nom, deuxPrix(x.avant, x.apres, deviseTarif(x.abo.tarif))], sous, faire);
 const alertePrix = (ceux = abos) => reglages.suivrePrix && [
-  prixAppliques(ceux).slice(0, 2).map(x => h('div', { class: 'alerte info' }, dessin('coins'),
-    h('span', {}, `${phrasePrix(x)}. C'est mis à jour.`), h('button', { onclick: () => montrerPrixApplique(x) }, 'Voir'))),
-  nouveauxPrix(ceux).slice(0, 2).map(x => h('div', { class: 'alerte info' }, dessin('coins'),
-    h('span', {}, phrasePrix(x)), h('button', { onclick: () => montrerPrix(x) }, 'Voir')))];
-// Le prix a déjà été changé tout seul : rien à faire, sauf s'il ne correspond pas
-function montrerPrixApplique({ abo, avant, apres }) {
-  const devise = deviseTarif(abo.tarif), fermer = faire => () => { faire(); enregistrer(); popup.close(); afficher(); }, vu = () => { delete abo.tarif.maj; };
-  const popup = dialogue('petite', 'Prix mis à jour', h('h2', {}, apres > avant ? 'Le prix a augmenté' : 'Le prix a baissé'),
-    h('p', { class: 'doux' }, `${abo.nom} coûte maintenant ${enDevise(apres, devise)} au lieu de ${enDevise(avant, devise)}. L'appli a changé ton prix toute seule. Les mois déjà payés gardent l'ancien.`),
+  prixAppliques(ceux).slice(0, 2).map(x => cartePrix(x, "Ton prix est déjà mis à jour", () => montrerPrix(x, true))),
+  nouveauxPrix(ceux).slice(0, 2).map(x => cartePrix(x, 'Et toi, tu paies combien ?', () => montrerPrix(x, false)))];
+// fait : l'appli a déjà changé le prix, et l'utilisateur peut annuler. Sinon, il choisit.
+function montrerPrix(x, fait) {
+  const { abo, avant, apres } = x, devise = deviseTarif(abo.tarif), paye = prix(abo), sens = sensPrix(x), ecartPrix = Math.abs(apres - avant);
+  const lecture = prixLu(paysDe(abo.tarif) + '/' + abo.tarif.cle), lu = lecture && regleDe(abo.tarif) && [lecture, siteDe(regleDe(abo.tarif).url)];
+  const fermer = faire => () => { faire(); enregistrer(); popup.close(); afficher(); };
+  const choix = (cls, texte, faire) => h('button', { class: 'gros ' + cls, onclick: fermer(faire) }, texte);
+  const oublier = () => { delete abo.tarif.maj; }, resilier = () => changerStatut(abo, 'resilier');
+  const popup = dialogue('petite', 'Prix changé', scene(sens, enDevise(apres, devise)),
+    h('h2', {}, sens === 'hausse' ? `${abo.nom} augmente` : `${abo.nom} baisse`),
+    h('p', { class: 'formule' }, x.nom),
+    h('p', { class: 'compte-prix' }, deuxPrix(avant, apres, devise), h('span', { class: 'par-an ' + sens }, `${sens === 'hausse' ? '+' : '−'} ${enDevise(ecartPrix * (EN_JOURS[abo.rythme] ? 364 / EN_JOURS[abo.rythme] : 12 / (EN_MOIS[abo.rythme] || 1)), devise)} par an`)),
+    h('p', { class: 'doux' }, fait ? "Ton prix est déjà mis à jour. Les mois payés avant ne changent pas."
+      : paye === apres ? "C'est déjà le prix que tu as noté."
+        : `Dans l'appli, tu paies ${enDevise(paye, devise)}. On garde parfois son ancien prix quelque temps : vérifie sur ton compte ${(CONNUS[abo.tarif.cle.split('/')[0]] || [abo.nom])[0]}.`),
+    lu && h('p', { class: 'source' }, `Vu par l'appli sur ${lu[1]} le ${dateLongue(lire(lu[0].vu))}.`),
     h('div', { class: 'bas' },
-      h('button', { class: 'gros accent', onclick: fermer(vu) }, "C'est noté"),
-      h('button', { class: 'gros', onclick: fermer(() => annulerPrix(abo)) }, `Je paie toujours ${enDevise(avant, devise)}`),
-      h('button', { class: 'gros discret', onclick: fermer(() => { vu(); changerStatut(abo, 'resilier'); }) }, 'Trop cher, je veux le résilier')));
-}
-function montrerPrix(x) {
-  const { abo } = x, devise = deviseTarif(abo.tarif), paye = prix(abo), change = paye !== x.apres;
-  const repondre = accepter => () => { repondrePrix(x, accepter); enregistrer(); popup.close(); afficher(); };
-  const popup = dialogue('petite', 'Prix changé', h('h2', {}, x.apres > x.avant ? 'Le prix augmente' : 'Le prix baisse'),
-    h('p', { class: 'doux' }, `${phrasePrix(x)} par ${{ 'Par an': 'an' }[abo.rythme] || 'mois'}. `
-      + (change ? `Dans l'appli, tu paies ${enDevise(paye, devise)}. Vérifie sur ton compte ${(CONNUS[x.abo.tarif.cle.split('/')[0]] || [abo.nom])[0]} : tu gardes parfois ton ancien prix quelque temps.` : "C'est déjà le prix que tu as noté.")),
-    h('div', { class: 'bas' }, change ? [
-      h('button', { class: 'gros accent', onclick: repondre(true) }, `Mettre ${enDevise(x.apres, devise)}`),
-      h('button', { class: 'gros', onclick: repondre(false) }, `Je paie toujours ${enDevise(paye, devise)}`),
-      h('button', { class: 'gros discret', onclick: () => { repondrePrix(x, true); changerStatut(abo, 'resilier'); popup.close(); afficher(); } }, 'Trop cher, je veux le résilier')]
-      : h('button', { class: 'gros accent', onclick: repondre(false) }, 'OK')));
+      fait ? [choix('accent', "C'est noté", oublier), choix('', `Je paie toujours ${enDevise(avant, devise)}`, () => annulerPrix(abo))]
+        : paye === apres ? choix('accent', 'OK', () => repondrePrix(x, false))
+          : [choix('accent', `Mettre ${enDevise(apres, devise)}`, () => repondrePrix(x, true)), choix('', `Je paie toujours ${enDevise(paye, devise)}`, () => repondrePrix(x, false))],
+      (fait || paye !== apres) && choix('discret', sens === 'hausse' ? 'Trop cher, je veux le résilier' : 'Je veux le résilier', () => { if (fait) oublier(); else repondrePrix(x, true); resilier(); })));
 }

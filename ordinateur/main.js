@@ -5,7 +5,7 @@ const path = require('node:path');
 
 const PAGE = path.join(__dirname, app.isPackaged ? 'interface' : '../interface', 'index.html');
 const ICONE = path.join(__dirname, 'icone.png');
-const PUBLICS = ['prix.js', 'taux.js'].map(f => 'https://raw.githubusercontent.com/Jeremy-Tarlie/abonaute/main/interface/js/' + f);
+const PUBLICS = ['prix.js', 'taux.js', 'pages.js'].map(f => 'https://raw.githubusercontent.com/Jeremy-Tarlie/abonaute/main/interface/js/' + f);
 const RETARD_MAX = 2 * 24 * 60 * 60 * 1000;
 const CACHEE = '--cachee'; // lancée au démarrage de l'ordinateur, sans fenêtre
 
@@ -99,6 +99,28 @@ ipcMain.on('planifier', (_, json, l) => {
   traiter(); // d'abord ce qui est dû, avant de remplacer la liste
   rappels = JSON.parse(json);
   garder();
+});
+// Pages officielles de prix : seulement les sites livrés avec l'appli (pages.js), sans cookie, à la place de la page qui n'en a pas le droit
+const PAGE_MAX = 4 * 1024 * 1024;
+let sites;
+function permise(adresse) {
+  sites = sites || new Set((fs.readFileSync(path.join(path.dirname(PAGE), 'js', 'pages.js'), 'utf8').match(/https:\/\/[^/"]+(?=\/)/g) || []));
+  try { return sites.has(new URL(adresse).origin); } catch (e) { return false; }
+}
+async function telecharger(adresse) {
+  for (let i = 0; i < 4 && permise(adresse); i++) {
+    const r = await fetch(adresse, { redirect: 'manual', signal: AbortSignal.timeout(30000), headers: { 'User-Agent': 'Mozilla/5.0 (compatible; Abonaute)' } });
+    if (r.status >= 300 && r.status < 400 && r.headers.get('location')) { adresse = new URL(r.headers.get('location'), adresse).href; continue; }
+    if (!r.ok || Number(r.headers.get('content-length')) > PAGE_MAX) return '';
+    const texte = await r.text();
+    return texte.length > PAGE_MAX ? '' : texte;
+  }
+  return '';
+}
+ipcMain.on('lirePage', (_, adresse) => {
+  telecharger(String(adresse)).then(texte => {
+    if (texte && fenetre && !fenetre.isDestroyed()) fenetre.webContents.executeJavaScript(`pageLue(${JSON.stringify(adresse)}, ${JSON.stringify(texte)})`);
+  }).catch(() => { /* sans connexion : la prochaine fois */ });
 });
 ipcMain.on('lireOuverture', e => {
   e.returnValue = aOuvrir;
