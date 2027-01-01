@@ -8,7 +8,7 @@ function lancerFilantes() {
   const attendre = court => setTimeout(passer, (court ? 12000 : leger ? 90000 : 60000) + Math.random() * (court ? 18000 : 60000));
   const passer = () => {
     if (!zone.isConnected) return; // on a changé d'écran
-    if (!document.hidden && !mouvementsReduits.matches && !document.querySelector('.passage')) sansRisque(() => filer(zone));
+    if (!document.hidden && !calme() && !mouvementsReduits.matches && !document.querySelector('.passage')) sansRisque(() => filer(zone));
     attendre(false);
   };
   attendre(true);

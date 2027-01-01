@@ -128,6 +128,7 @@ appliquerPrixPrevus(abos) && enregistrer();
 lirePrixGardes();
 preparerRappelSauvegarde();
 appliquerTheme();
+jugerDemarrage();
 if (!guideVu()) vue = { nom: 'guide', id: 0 };
 afficher('fondu');
 planifier();
@@ -145,6 +146,7 @@ document.addEventListener('visibilitychange', () => {
     sauvegarderMaintenant();
     return;
   }
+  reveiller();
   if (!['ajout', 'releve'].includes(vue.nom)) actionsLues();
   if (!['ajout', 'releve'].includes(vue.nom) && appliquerPrixPrevus(abos)) enregistrer();
   planifier();

@@ -43,7 +43,17 @@ const EN_JOURS = { 'Par semaine': 7, 'Toutes les 4 semaines': 28 };
 const joursDe = abo => Number.isInteger(abo.jours) ? abo.jours : reglages.jours;
 const avant = (n = reglages.jours) => ({ 0: 'le jour même', 1: 'la veille', 7: '1 semaine avant', 14: '2 semaines avant', 30: '1 mois avant', 60: '2 mois avant', 90: '3 mois avant' })[n] || `${n} jours avant`;
 
-const enDevise = (n, devise = reglages.devise) => n.toLocaleString(LOCALE, { style: 'currency', currency: devise });
+// Préparer l'écriture d'un prix ou d'une date est lent sur un vieux téléphone : chaque forme n'est préparée qu'une fois
+const formes = new Map();
+function forme(Genre, options) {
+  const cle = LOCALE + JSON.stringify(options);
+  if (!formes.has(cle)) formes.set(cle, new Genre(LOCALE, options));
+  return formes.get(cle);
+}
+const enDevise = (n, devise = reglages.devise) => forme(Intl.NumberFormat, { style: 'currency', currency: devise }).format(n);
+const enDate = (d, options) => forme(Intl.DateTimeFormat, options).format(d);
+// Lundi en premier : le 1er janvier 2024 en était un
+const initialesJours = () => [1, 2, 3, 4, 5, 6, 7].map(n => enDate(new Date(2024, 0, n), { weekday: 'narrow' }));
 const jour = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 const aujourdhui = () => jour(new Date(), 0);
 const lire = s => new Date(s + 'T00:00');
@@ -53,7 +63,7 @@ const ecart = d => Math.round((d - aujourdhui()) / 864e5);
 function dateLongue(d) {
   const options = { day: 'numeric', month: 'long' };
   if (d.getFullYear() !== aujourdhui().getFullYear() && ecart(d) > 330) options.year = 'numeric';
-  return d.toLocaleDateString(LOCALE, options).replace(/^1 (?=\D)/, LANGUE === 'fr' ? '1er ' : '1 ');
+  return enDate(d, options).replace(/^1 (?=\D)/, LANGUE === 'fr' ? '1er ' : '1 ');
 }
 
 function quand(d) {
@@ -61,7 +71,7 @@ function quand(d) {
   if (n === 0) return "Aujourd'hui";
   if (n === 1) return 'Demain';
   if (n < 7) {
-    const nom = d.toLocaleDateString(LOCALE, { weekday: 'long' });
+    const nom = enDate(d, { weekday: 'long' });
     return nom[0].toUpperCase() + nom.slice(1) + (LANGUE === 'de' ? ', ' : ' ') + dateLongue(d);
   }
   return dateLongue(d);
@@ -203,7 +213,7 @@ function bilan(abos, du, au) {
 function resumes(abos) {
   const L = [], debut = new Date(aujourdhui().getFullYear(), aujourdhui().getMonth(), 1), tous = abos.flatMap(a => prelevements(a, debut, plusMois(debut, 13)));
   const du = k => { const m = plusMois(debut, k), p = plusMois(debut, k + 1), siens = tous.filter(x => x.d >= m && x.d < p); return { m, n: siens.length, total: siens.reduce((s, x) => s + x.prix, 0) }; };
-  const nom = m => m.toLocaleDateString(LOCALE, { month: 'long' });
+  const nom = m => enDate(m, { month: 'long' });
   for (let k = 0; k <= 12; k++) {
     const mois = du(k), envoi = new Date(mois.m);
     envoi.setHours(reglages.heure);

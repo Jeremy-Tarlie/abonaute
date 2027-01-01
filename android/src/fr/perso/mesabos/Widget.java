@@ -114,7 +114,7 @@ public class Widget extends AppWidgetProvider {
         minuit.add(Calendar.DATE, 1);
         minuit.set(Calendar.HOUR_OF_DAY, 0);
         minuit.set(Calendar.MINUTE, 1);
-        c.getSystemService(AlarmManager.class).set(AlarmManager.RTC, minuit.getTimeInMillis(), PendingIntent.getBroadcast(c, 0,
+        ((AlarmManager) c.getSystemService(Context.ALARM_SERVICE)).set(AlarmManager.RTC, minuit.getTimeInMillis(), PendingIntent.getBroadcast(c, 0,
                 new Intent(c, Widget.class).setAction(MINUIT), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
     }
 

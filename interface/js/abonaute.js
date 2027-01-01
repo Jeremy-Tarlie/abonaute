@@ -178,7 +178,7 @@ function animerAbonautes(ecran) {
       if (!perso.isConnected) return;
       if (perso.occupe > Date.now()) { setTimeout(suivant, perso.occupe - Date.now()); return; } // on joue avec lui
       const place = perso.getBoundingClientRect();
-      if (document.hidden || mouvementsReduits.matches || place.bottom < 0 || place.top > innerHeight) { setTimeout(suivant, 1000); return; }
+      if (document.hidden || calme() || mouvementsReduits.matches || place.bottom < 0 || place.top > innerHeight) { setTimeout(suivant, 1000); return; }
       if (!sac.length) sac = possibles.map(nom => [Math.random(), nom]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
       if (sac.length > 1 && sac[0] === dernierGeste) sac.push(sac.shift());
       const nom = premier || sac[0];

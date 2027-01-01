@@ -7,7 +7,7 @@ function calendrier() {
   const fin = new Date(debut.getFullYear(), debut.getMonth() + 1, 0);
   const prevus = abos.flatMap(abo => prelevements(abo, debut, fin)).sort((x, y) => x.d - y.d);
   const bouger = n => () => { moisVu += n; afficher(n > 0 ? 'avant' : 'arriere'); };
-  const cases = [...'LMMJVSD'].map(l => h('b', { 'aria-hidden': 'true' }, l));
+  const cases = initialesJours().map(l => h('b', { 'aria-hidden': 'true', 'data-brut': '' }, l));
   for (let i = 0; i < (debut.getDay() + 6) % 7; i++) cases.push(h('div'));
   for (let n = 1; n <= fin.getDate(); n++) {
     const d = new Date(debut.getFullYear(), debut.getMonth(), n);

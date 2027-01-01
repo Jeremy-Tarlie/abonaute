@@ -210,12 +210,17 @@ struct Cadre: View {
         switch famille {
         case .systemMedium: return Vue(moment: moment, taille: .moyen)
         case .systemLarge, .systemExtraLarge: return Vue(moment: moment, taille: .grand)
-        case .accessoryRectangular: return Vue(moment: moment, taille: .verrou)
-        default: return Vue(moment: moment, taille: .petit)
+        default: return Vue(moment: moment, taille: verrou ? .verrou : .petit)
         }
     }
 
-    var body: some View { Fond(vue: vue, verrou: famille == .accessoryRectangular) }
+    /// L'écran verrouillé n'a de widgets que depuis iOS 16.
+    private var verrou: Bool {
+        if #available(iOS 16.0, *) { return famille == .accessoryRectangular }
+        return false
+    }
+
+    var body: some View { Fond(vue: vue, verrou: verrou) }
 }
 
 /// Le thème « auto » suit l'appareil : le fond doit lire la même apparence que le texte.
@@ -250,7 +255,12 @@ struct WidgetAbonaute: Widget {
         StaticConfiguration(kind: "abonaute", provider: Horaire()) { Cadre(moment: $0) }
             .configurationDisplayName("Abonaute")
             .description(Langues.dit(Langues.connue(nil), "Ton total et tes prochains prélèvements.", "Your total and upcoming payments."))
-            .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular])
+            .supportedFamilies(familles)
+    }
+
+    private var familles: [WidgetFamily] {
+        if #available(iOS 16.0, *) { return [.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular] }
+        return [.systemSmall, .systemMedium, .systemLarge]
     }
 }
 #endif

@@ -68,7 +68,7 @@ function groupe(objet, cle, options, apres) {
 // Ouvre une fenêtre par-dessus l'écran ; une seule à la fois
 function dialogue(cls, titre, ...contenu) {
   if (fenetre) fenetre.close();
-  const popup = h('dialog', { class: 'popup ' + cls, 'aria-label': titre, onclose: () => { popup.remove(); if (fenetre === popup) fenetre = null; }, onclick: e => { if (e.target === popup) popup.close(); } }, contenu);
+  const popup = preparerFenetre(h('dialog', { class: 'popup ' + cls, 'aria-label': titre, onclose: () => { popup.remove(); if (fenetre === popup) fenetre = null; }, onclick: e => { if (e.target === popup) popup.close(); } }, contenu));
   document.body.append(popup);
   fenetre = popup;
   popup.showModal();
@@ -93,7 +93,7 @@ function ligne(abo, sous, montant, sousMontant, cls = '') {
 
 const compter = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
 const majuscule = t => t[0].toUpperCase() + t.slice(1);
-const nomMois = (d, annee) => d.toLocaleDateString(LOCALE, annee ? { month: 'long', year: 'numeric' } : { month: 'long' });
+const nomMois = (d, annee) => enDate(d, annee ? { month: 'long', year: 'numeric' } : { month: 'long' });
 const premierDuMois = d => new Date(d.getFullYear(), d.getMonth(), 1);
 
 // Conversions pour les curseurs : teinte 0-359, vivacité et clarté 0-100

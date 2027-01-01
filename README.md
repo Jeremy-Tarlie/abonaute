@@ -18,10 +18,10 @@ Vois ce que coûtent tes abonnements chaque mois, et sois prévenu avant chaque 
 
 | | Comment | Rappels |
 | --- | --- | --- |
-| **Android** 7 ou plus | `abonaute.apk` dans les [Releases](https://github.com/Jeremy-Tarlie/abonaute/releases). Se met à jour seul. | Oui |
+| **Android** 5 ou plus | `abonaute.apk` dans les [Releases](https://github.com/Jeremy-Tarlie/abonaute/releases). Se met à jour seul. | Oui |
 | **Site** | Pas en ligne, seulement sur ton ordinateur : `node site/ouvrir.mjs`, puis <http://localhost:8765>. Installé depuis Chrome ou Edge, il s'ouvre ensuite seul. | Non |
 | **Windows** | `abonaute-windows.exe` dans les [Releases](https://github.com/Jeremy-Tarlie/abonaute/releases). Non signé : Smart App Control peut le bloquer. | Si l'appli est ouverte |
-| **iPhone** iOS 16 ou plus | `abonaute.ipa` dans les [Releases](https://github.com/Jeremy-Tarlie/abonaute/releases). À installer avec [AltStore](https://altstore.io) ou [Sideloadly](https://sideloadly.io). | Oui |
+| **iPhone** iOS 15 ou plus (iPhone 6s) | `abonaute.ipa` dans les [Releases](https://github.com/Jeremy-Tarlie/abonaute/releases). À installer avec [AltStore](https://altstore.io) ou [Sideloadly](https://sideloadly.io). | Oui |
 
 La sauvegarde automatique n'existe que sur Android, le widget sur Android et iPhone (avec AltStore, garde l'extension si on te pose la question). Pour changer d'appareil : Paramètres, Mes données, « Sauvegarder dans un fichier », puis « Restaurer une sauvegarde ».
 

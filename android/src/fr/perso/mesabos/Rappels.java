@@ -75,7 +75,7 @@ public class Rappels extends BroadcastReceiver {
         } catch (JSONException e) {
             Log.e("MesAbos", "Action illisible", e);
         }
-        c.getSystemService(NotificationManager.class).cancel(intent.getIntExtra("notification", 0));
+        ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).cancel(intent.getIntExtra("notification", 0));
         Toast.makeText(c, "fini".equals(faire) ? Widget.dit(c, "Noté : résilié", "Noted: cancelled") : Widget.dit(c, "Noté : à résilier", "Noted: to cancel"), Toast.LENGTH_SHORT).show();
         MainActivity.dansLaPage("typeof ECRANS !== 'undefined' && actionsLues(true)");
     }
@@ -89,7 +89,7 @@ public class Rappels extends BroadcastReceiver {
         } catch (JSONException e) {
             Log.e("MesAbos", "Rappel illisible", e);
         }
-        c.getSystemService(NotificationManager.class).cancel(intent.getIntExtra("notification", 0));
+        ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).cancel(intent.getIntExtra("notification", 0));
         Toast.makeText(c, Widget.dit(c, "Je te le redis demain", "I'll remind you tomorrow"), Toast.LENGTH_SHORT).show();
         traiter(c);
     }
@@ -165,7 +165,8 @@ public class Rappels extends BroadcastReceiver {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         alarmes.cancel(alarme);
         if (prochain != Long.MAX_VALUE) {
-            alarmes.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, prochain, alarme);
+            if (Build.VERSION.SDK_INT >= 23) alarmes.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, prochain, alarme);
+            else alarmes.set(AlarmManager.RTC_WAKEUP, prochain, alarme); // pas encore de veille profonde
         }
     }
 
@@ -192,9 +193,10 @@ public class Rappels extends BroadcastReceiver {
     }
 
     /** numero : propre à chaque bouton, sinon tous feraient la même chose. */
+    @SuppressWarnings("deprecation") // la forme à icône n'existe pas sur Android 5
     private static Notification.Action bouton(Context c, String nom, String numero, Intent quoi, String titre, String texte) {
         Intent fait = quoi.setClass(c, Rappels.class).setAction(FAIT).putExtra("notification", (titre + texte).hashCode());
-        return new Notification.Action.Builder(null, nom, PendingIntent.getBroadcast(c, numero.hashCode(), fait, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE)).build();
+        return new Notification.Action.Builder(0, nom, PendingIntent.getBroadcast(c, numero.hashCode(), fait, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE)).build();
     }
 
     static void notifierMiseAJour(Context c, String titre, String texte) {
@@ -203,7 +205,7 @@ public class Rappels extends BroadcastReceiver {
     }
 
     private static void afficher(Context c, String canal, String titre, String texte, PendingIntent ouvrir, List<Notification.Action> boutons) {
-        NotificationManager gestionnaire = c.getSystemService(NotificationManager.class);
+        NotificationManager gestionnaire = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         Notification.Builder n = new Notification.Builder(c)
                 .setSmallIcon(R.drawable.cloche)
                 .setColor(Color.rgb(0x6d, 0x7b, 0xd0))
@@ -229,7 +231,8 @@ public class Rappels extends BroadcastReceiver {
 
     /** Faux si l'utilisateur a refusé les notifications, ou coupé celles des prélèvements. */
     static boolean permis(Context c) {
-        NotificationManager gestionnaire = c.getSystemService(NotificationManager.class);
+        NotificationManager gestionnaire = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (Build.VERSION.SDK_INT < 24) return true; // Android ne sait pas encore le dire
         if (!gestionnaire.areNotificationsEnabled()) return false;
         if (Build.VERSION.SDK_INT < 26) return true;
         NotificationChannel canal = gestionnaire.getNotificationChannel(CANAL);

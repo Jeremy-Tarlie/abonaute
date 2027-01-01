@@ -109,7 +109,7 @@ function choisirDates(cle) {
   const raccourci = (texte, du) => h('button', { class: 'puce', onclick: () => { essai.du = du; essai.au = aujourdhui(); vu = premierDuMois(essai[actif]); montrer(); } }, texte);
   const montrer = () => {
     const nombre = new Date(vu.getFullYear(), vu.getMonth() + 1, 0).getDate();
-    const jours = [...'LMMJVSD'].map(l => h('b', { 'aria-hidden': 'true' }, l));
+    const jours = initialesJours().map(l => h('b', { 'aria-hidden': 'true', 'data-brut': '' }, l));
     for (let i = 0; i < (vu.getDay() + 6) % 7; i++) jours.push(h('i'));
     for (let n = 1; n <= nombre; n++) {
       const d = new Date(vu.getFullYear(), vu.getMonth(), n), bout = +d === +essai.du || +d === +essai.au;

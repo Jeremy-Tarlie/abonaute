@@ -2,6 +2,7 @@ package fr.perso.mesabos;
 
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
@@ -70,6 +71,12 @@ public class MainActivity extends Activity {
             @Override
             public boolean shouldOverrideUrlLoading(WebView vue, WebResourceRequest demande) {
                 return !demande.getUrl().toString().startsWith("file:///android_asset/");
+            }
+
+            @Override
+            @SuppressWarnings("deprecation") // celle qu'appellent Android 5 et 6
+            public boolean shouldOverrideUrlLoading(WebView vue, String adresse) {
+                return !adresse.startsWith("file:///android_asset/");
             }
         });
         web.setWebChromeClient(new WebChromeClient());
@@ -345,7 +352,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         @SuppressWarnings("deprecation")
         public void vibrer(String motif) {
-            Vibrator vibreur = getSystemService(Vibrator.class);
+            Vibrator vibreur = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
             if (vibreur == null || !vibreur.hasVibrator() || !motif.matches("\\d{1,3}(,\\d{1,3}){0,9}")) return;
             String[] morceaux = motif.split(",");
             long[] durees = new long[morceaux.length + 1]; // Android commence par une pause
@@ -495,7 +502,8 @@ public class MainActivity extends Activity {
                 public void run() {
                     int fond = clair ? Color.rgb(0xec, 0xef, 0xfc) : Color.rgb(0x10, 0x14, 0x33);
                     web.setBackgroundColor(fond);
-                    getWindow().setStatusBarColor(fond);
+                    if (Build.VERSION.SDK_INT >= 23 || !clair) getWindow().setStatusBarColor(fond); // avant, l'heure reste écrite en blanc
+                    else getWindow().setStatusBarColor(Color.rgb(0x0b, 0x0e, 0x27));
                     int options = clair ? View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR : 0;
                     if (Build.VERSION.SDK_INT >= 26) { // avant, les boutons du bas restent blancs
                         getWindow().setNavigationBarColor(clair ? Color.WHITE : Color.rgb(0x0b, 0x0e, 0x27));

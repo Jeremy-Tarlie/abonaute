@@ -84,7 +84,7 @@ const PASSANTS = {
 function passage(zone, cle) {
   const attendre = premier => setTimeout(() => {
     if (!zone.isConnected || !reglages.fetes) return;
-    if (!document.hidden && !document.querySelector('.passage')) sansRisque(() => {
+    if (!document.hidden && !calme() && !document.querySelector('.passage')) sansRisque(() => {
       const large = zone.clientWidth, haut = zone.clientHeight;
       if (cle === 'nouvelan' || cle === 'juillet') for (let i = 0; i < (leger ? 1 : 3); i++) setTimeout(() => zone.isConnected && fusee(zone, large * (.15 + Math.random() * .7), haut * (.2 + Math.random() * .4), cle), i * 650);
       else if (cle === 'perseides') { const f = $('ecran').querySelector('.filantes'); if (f) filer(f); }

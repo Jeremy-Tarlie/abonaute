@@ -5,6 +5,7 @@ import android.app.KeyguardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
+import android.os.Build;
 import android.os.SystemClock;
 import android.view.Gravity;
 import android.view.View;
@@ -34,7 +35,8 @@ final class Verrou {
     }
 
     static boolean possible(Context c) {
-        return c.getSystemService(KeyguardManager.class).isDeviceSecure();
+        KeyguardManager verrou = (KeyguardManager) c.getSystemService(Context.KEYGUARD_SERVICE);
+        return Build.VERSION.SDK_INT >= 23 ? verrou.isDeviceSecure() : verrou.isKeyguardSecure();
     }
 
     boolean ferme() {
@@ -66,9 +68,9 @@ final class Verrou {
         lever();
     }
 
-    @SuppressWarnings("deprecation") // seule façon commune à Android 7 et aux suivants, sans bibliothèque
+    @SuppressWarnings("deprecation") // seule façon commune à Android 5 et aux suivants, sans bibliothèque
     private void demander(int demande) {
-        Intent question = ecran.getSystemService(KeyguardManager.class).createConfirmDeviceCredentialIntent("Abonaute", Widget.dit(ecran, "Pour voir tes abonnements", "To see your subscriptions"));
+        Intent question = ((KeyguardManager) ecran.getSystemService(Context.KEYGUARD_SERVICE)).createConfirmDeviceCredentialIntent("Abonaute", Widget.dit(ecran, "Pour voir tes abonnements", "To see your subscriptions"));
         if (question == null) { // plus aucun code sur le téléphone : le verrou ne protégerait rien
             ecrire(false);
             lever();

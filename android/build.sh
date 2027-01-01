@@ -21,7 +21,7 @@ rm -rf dist/android && mkdir -p $T/classes $T/java $T/dex
 # DEPOT (facultatif), comme « nom/depot » : où l'appli cherche ses mises à jour
 printf 'package fr.perso.mesabos;\n\nfinal class Depot {\n    static final String NOM = "%s";\n}\n' "$DEPOT" > $T/java/fr/perso/mesabos/Depot.java
 javac -encoding UTF-8 --release 11 -Xlint:-options -cp "$SDK" -d $T/classes $T/java/fr/perso/mesabos/*.java android/src/fr/perso/mesabos/*.java
-"$OUTILS/d8$BAT" --release --min-api 24 --lib "$SDK" --output $T/dex $T/classes/fr/perso/mesabos/*.class
+"$OUTILS/d8$BAT" --release --min-api 21 --lib "$SDK" --output $T/dex $T/classes/fr/perso/mesabos/*.class
 (cd $T/dex && "$OUTILS/aapt" add ../brut.apk classes.dex)
 # Android cherche l'interface dans assets/. Fichiers ajoutés un par un : sous Windows, aapt2 -A écrit « polices\… », illisible pour Android
 cp -R interface $T/assets

@@ -6,9 +6,9 @@ set -e
 cd "$(dirname "$0")/.."
 SORTIE=dist/iphone
 if [ "$1" = simulateur ]; then
-  SDK=iphonesimulator PLATEFORME=iPhoneSimulator CIBLE="$(uname -m)-apple-ios16.0-simulator" APPLI=$SORTIE/Abonaute.app
+  SDK=iphonesimulator PLATEFORME=iPhoneSimulator CIBLE="$(uname -m)-apple-ios15.0-simulator" APPLI=$SORTIE/Abonaute.app
 else
-  SDK=iphoneos PLATEFORME=iPhoneOS CIBLE=arm64-apple-ios16.0 APPLI=$SORTIE/Payload/Abonaute.app
+  SDK=iphoneos PLATEFORME=iPhoneOS CIBLE=arm64-apple-ios15.0 APPLI=$SORTIE/Payload/Abonaute.app
 fi
 rm -rf "$SORTIE" && mkdir -p "$APPLI"
 

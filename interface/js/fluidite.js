@@ -13,6 +13,13 @@ const lentDepuis = Number(localStorage.getItem('lent')) || 0;
 let leger = ancien || Date.now() - lentDepuis < JOURS_LENT * 864e5 || (navigator.deviceMemory || 8) <= 2 || (navigator.hardwareConcurrency || 8) <= 2;
 document.documentElement.classList.toggle('leger', leger);
 
+// Un démarrage très lent trahit un vieil appareil : on allège tout de suite, jusqu'à la prochaine ouverture
+function jugerDemarrage() {
+  if (leger || performance.now() - debutChargement < 450) return; // un téléphone moyen met environ 200 ms
+  leger = true;
+  document.documentElement.classList.add('leger');
+}
+
 // Mesure les images affichées pendant une animation. Deux animations saccadées suffisent pour alléger.
 let mesure = false, saccades = 0;
 function mesurerFluidite(duree = 1200) {
@@ -35,6 +42,16 @@ function mesurerFluidite(duree = 1200) {
   };
   requestAnimationFrame(image);
 }
+
+// Sans personne pour regarder, les dessins se reposent : moins de batterie, et un vieux téléphone qui ne chauffe pas
+let dernierToucher = performance.now();
+const calme = () => performance.now() - dernierToucher > (leger ? 15000 : 60000);
+function reveiller() {
+  dernierToucher = performance.now();
+  document.documentElement.classList.remove('calme');
+}
+['pointerdown', 'touchstart', 'keydown', 'scroll'].forEach(nom => addEventListener(nom, reveiller, { passive: true, capture: true }));
+setInterval(() => { if (calme()) document.documentElement.classList.add('calme'); }, 5000);
 
 const mouvementPossible = () => !ancien && !mouvementsReduits.matches;
 const grandMouvement = () => mouvementPossible() && !leger;
