@@ -1231,4 +1231,5 @@ const DICTIONNAIRE = {
   'Je répare ça !': 'Das repariere ich!',
   'Téléportation !': 'Teleportation!',
   'Chaque combinaison a son animation à elle : looping, rencontre avec un alien, bulle de chewing-gum, tête à ressort, satellite à réparer et téléportation.': 'Jeder Raumanzug hat seine eigene Animation: Looping, Begegnung mit einem Alien, Kaugummiblase, Federkopf, Satellitenreparatur und Teleportation.',
+  'Chaque combinaison a son décor : base lunaire, planète inconnue, vaisseau, affiche rétro, orbite terrestre et ville du futur.': 'Jeder Raumanzug hat seine eigene Kulisse: Mondbasis, unbekannter Planet, Raumschiff, Retro-Plakat, Erdumlaufbahn und Stadt der Zukunft.',
 };

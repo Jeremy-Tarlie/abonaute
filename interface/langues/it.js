@@ -1231,4 +1231,5 @@ const DICTIONNAIRE = {
   'Je répare ça !': 'Lo riparo io!',
   'Téléportation !': 'Teletrasporto!',
   'Chaque combinaison a son animation à elle : looping, rencontre avec un alien, bulle de chewing-gum, tête à ressort, satellite à réparer et téléportation.': 'Ogni tuta ha la sua animazione: giro della morte, incontro con un alieno, bolla di gomma da masticare, testa a molla, satellite da riparare e teletrasporto.',
+  'Chaque combinaison a son décor : base lunaire, planète inconnue, vaisseau, affiche rétro, orbite terrestre et ville du futur.': 'Ogni tuta ha il suo sfondo: base lunare, pianeta sconosciuto, astronave, manifesto rétro, orbita terrestre e città del futuro.',
 };

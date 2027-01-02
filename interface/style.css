@@ -502,6 +502,8 @@ p.trouve { box-shadow: none; color: var(--lien); font-weight: 600; }
   .entree .un-ciel .jaune, .entree .cieux .jaune { animation: allumer .5s ease-out .1s backwards; }
   .leger .entree .plein-jour .jaune { animation: allumer .4s ease-out calc(.1s + var(--i) * .02s) backwards; }
   .entree .fiche .astre { animation: allumer .45s ease-out backwards; }
+  .derive { animation: flotter 7s ease-in-out infinite; }
+  .derive.lent { animation-duration: 11s; animation-direction: reverse; }
   .flotte { animation: flotter 4s ease-in-out infinite; }
   .cligne { transform-box: fill-box; transform-origin: center; animation: cligner 3.7s linear infinite; }
   .filante { animation: filer .8s linear infinite; }
@@ -528,7 +530,7 @@ p.trouve { box-shadow: none; color: var(--lien); font-weight: 600; }
   .branches { animation: respirer 3s ease-in-out infinite; }
   .eclat { animation: eclater 2.8s ease-in-out infinite backwards; }
   .auj span::after { animation: balise 2s ease-out infinite; }
-  .leger .tourne, .leger .branches, .leger .eclat, .leger .auj span::after, .leger .flotte, .leger .filante { animation: none; }
+  .leger .tourne, .leger .branches, .leger .eclat, .leger .auj span::after, .leger .flotte, .leger .derive, .leger .filante { animation: none; }
 }
 
 /* Ajout rapide, outils, trophées et prix */
@@ -799,7 +801,7 @@ dialog p.doux + .champ, dialog p.doux + form { margin-top: 14px; }
 
 /* Personne ne touche l'écran depuis un moment : les mouvements sans fin s'arrêtent (voir fluidite.js) */
 .calme .flotte, .calme .cligne, .calme .tourne, .calme .branches, .calme .eclat, .calme .auj span::after, .calme .goutte,
-.calme .pendu, .calme .ampoule, .calme .objet-cache svg, .calme .aurore i, .calme .saison i { animation-play-state: paused !important; }
+.calme .derive, .calme .pendu, .calme .ampoule, .calme .objet-cache svg, .calme .aurore i, .calme .saison i { animation-play-state: paused !important; }
 
 /* Fenêtres des iPhone d'avant iOS 15.4 (voir anciens.js) */
 .fenetre-ancienne { display: none; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 1001; }
@@ -812,3 +814,9 @@ dialog p.doux + .champ, dialog p.doux + form { margin-top: 14px; }
 .trop-ancien h1 { margin: 0 0 16px; font-size: 24px; }
 .trop-ancien p { margin: 0 0 28px; line-height: 1.5; color: #c9d0f2; }
 .trop-ancien button { padding: 16px 28px; border: 0; border-radius: 16px; background: #ffd25e; color: #101433; font-size: 17px; font-weight: bold; }
+
+/* Décors de l'abonaute */
+.copain-scene { margin: 8px 0 0; border-radius: 24px; overflow: hidden; }
+.copain-scene > svg { display: block; margin-bottom: -1px; }
+.avec-decor .vignette { display: block; margin: -2px 2px 8px; border-radius: 14px; overflow: hidden; }
+.avec-decor .vignette svg { display: block; }

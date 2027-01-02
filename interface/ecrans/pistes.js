@@ -74,7 +74,7 @@ function famille() {
 function copain() {
   const scene = h('div', { class: 'scene copain-scene' }), n = nombreTrophees(), sous = h('p', { class: 'sous-total' });
   const montrer = (premier = 'coucou') => {
-    scene.replaceChildren(svg(390, 250, poussiere(50, 390, 250) + abonaute('translate(100 50) scale(1.9)', SALUE, { premier, humeur: humeur() }), '', ''));
+    scene.replaceChildren(svg(390, 250, decorDe(combinaisonDe(), 390, 250) + abonaute('translate(100 50) scale(1.9)', SALUE, { premier, humeur: humeur() }), '', ''));
     animerAbonautes(scene);
   };
   montrer();
@@ -100,12 +100,12 @@ function copain() {
         montrer(geste(cle));
         habiller();
       } }, h('span', { class: 'vignette' }), h('b', {}, nom), h('small', {}, etat(faut, mot)));
-      b.vignette = () => b.firstChild.replaceChildren(svg(100, 100, abonaute('translate(8 14) scale(.84)', SALUE, { ...options(cle), fige: true }), '', ''));
+      b.vignette = () => { const o = options(cle); b.firstChild.replaceChildren(svg(100, 100, (o.decor ? decorDe(cle, 100, 100) : '') + abonaute('translate(8 14) scale(.84)', SALUE, { ...o, fige: true }), '', '')); };
       return b;
     });
     return boutons;
   };
-  const combinaisons = grille(COMBINAISONS, combinaisonDe(), cle => { reglages.combinaison = cle; }, cle => ({ combinaison: cle, tenue: '' }), specialDe); // elle montre aussitôt son geste à elle
+  const combinaisons = grille(COMBINAISONS, combinaisonDe(), cle => { reglages.combinaison = cle; }, cle => ({ combinaison: cle, tenue: '', decor: true }), specialDe); // elle montre aussitôt son geste à elle
   const tenues = grille([...TENUES, ...fetesTenues], tenueDe(), cle => { reglages.tenue = cle || (e ? 'simple' : ''); }, cle => ({ tenue: cle }));
   const habiller = () => [...combinaisons, ...tenues].forEach(b => b.vignette());
   habiller();
@@ -121,7 +121,7 @@ function copain() {
   return [enTete('Mon abonaute'), scene, sous,
     h('div', { class: 'choix' }, genres),
     h('div', { class: 'reglages' }, h('label', { class: 'champ' }, 'Son prénom', prenom), bascule),
-    h('h2', {}, 'Combinaisons'), h('div', { class: 'tenues' }, combinaisons),
+    h('h2', {}, 'Combinaisons'), h('div', { class: 'tenues avec-decor' }, combinaisons),
     h('h2', {}, 'Tenues'), h('div', { class: 'tenues' }, tenues),
     reglages.fetes && h('button', { class: 'lien', onclick: () => ouvrir('fetes') }, 'Tenues des évènements'),
     h('button', { class: 'lien', onclick: () => ouvrir('trophees') }, `Gagner des trophées (${n} sur ${totalTrophees})`)];

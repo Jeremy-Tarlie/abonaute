@@ -1231,4 +1231,5 @@ const DICTIONNAIRE = {
   'Je répare ça !': 'Ik maak het!',
   'Téléportation !': 'Teleportatie!',
   'Chaque combinaison a son animation à elle : looping, rencontre avec un alien, bulle de chewing-gum, tête à ressort, satellite à réparer et téléportation.': 'Elk ruimtepak heeft een eigen animatie: looping, ontmoeting met een alien, kauwgombel, hoofd op een veer, satelliet repareren en teleportatie.',
+  'Chaque combinaison a son décor : base lunaire, planète inconnue, vaisseau, affiche rétro, orbite terrestre et ville du futur.': 'Elk ruimtepak heeft een eigen decor: maanbasis, onbekende planeet, ruimteschip, retroposter, baan om de aarde en stad van de toekomst.',
 };
