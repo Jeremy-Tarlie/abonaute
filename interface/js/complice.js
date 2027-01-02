@@ -39,11 +39,12 @@ Object.assign(GESTES, {
 
 // Ce qu'il peut répondre selon l'endroit touché ; jamais deux fois la même chose de suite
 const REPONSES = {
-  tete: ['surprise', 'cache', 'regarde'], ventre: ['chatouille', 'danse', 'pirouette'], mainG: ['topeG', 'coucou'], mainD: ['topeD', 'jongle', 'coucou'], pieds: ['claquettes', 'saut', 'marche'], tient: ['ricane', 'pedale', 'adieu', 'admire']
+  tete: ['surprise', 'cache', 'regarde', 'ballon'], ventre: ['chatouille', 'danse', 'pirouette', 'guitare'], mainG: ['topeG', 'coucou', 'drapeau'], mainD: ['topeD', 'jongle', 'coucou', 'peche'], pieds: ['claquettes', 'saut', 'marche', 'surf', 'balancoire'], tient: ['ricane', 'pedale', 'adieu', 'admire']
 };
 const MOTS = {
   surprise: ['Oh !', 'Toc toc ?', 'Bouh !'], cache: ['Coucou !'], regarde: ['Qui est là ?', 'Hmm…'], chatouille: ['Hihi !', 'Ça chatouille !', 'Arrête, hihi !'], danse: ['En rythme !'], pirouette: ['Et hop !'], topeG: ['Tope là !'], topeD: ['Tope là !'],
   coucou: ['Salut !', 'Coucou !'], jongle: ['Regarde ça !'], claquettes: ['Tagada !'], saut: ['Youpi !', 'Hop !'], marche: ['En route !'], reveil: ['Hein ? Quoi ?', 'Je dormais pas !'], tournis: ['Ça tourne…', 'Oh là là…'], fusee: ['3, 2, 1…'],
+  surf: ['Ça glisse !'], peche: ['Ça mord !'], guitare: ['Un peu de musique !'], ballon: ['Regarde ça !'], balancoire: ['Plus haut !'], drapeau: ['Mission réussie !'],
   gigote: ['Hé !', 'Repose-moi !', 'Waaah !'], pose: ['Ouf !', 'Encore !'], ricane: ['Hihi !', 'Je vais lâcher !'], pedale: ['Je vole !'], adieu: ['Salut !'], admire: ['Elle est belle !'],
   panique: ['Alerte ! Budget dépassé !', 'Au secours, trop de dépenses !', 'On a dépassé le budget !'], soulage: ['Ouf, on tient le budget !', 'Bien joué, le budget est tenu !']
 };
@@ -249,6 +250,7 @@ function decoller(perso, faire) {
 function interrompre(perso, nom) {
   const depuis = {};
   if (perso.finGeste > Date.now()) perso.querySelectorAll('[data-p]').forEach(e => { depuis[e.dataset.p] = getComputedStyle(e).transform; });
+  rangerObjets(perso);
   (perso.anims || []).forEach(a => a.cancel());
   const duree = faireGeste(perso, nom, depuis), g = GESTES[nom];
   if (g.eclat) setTimeout(() => { if (perso.isConnected && perso.geste === nom) eclater(perso, ...g.eclat, 9); }, duree * .3);

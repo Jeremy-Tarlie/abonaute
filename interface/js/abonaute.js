@@ -27,7 +27,7 @@ function abonaute(ou, [gauche, droite] = OUVERT, { tient = false, premier = '', 
   const bras = (cote, x, y, angle, s) => segment('epaule' + cote, x, y, angle, hautDuBras(c, s) + segment('coude' + cote, 9, 0, 0, avantBras(c, s, fin)));
   const z = (n, x, y, e) => `<path data-p="z${n}" opacity="0" d="M${x} ${y}h${e}l${-e} ${e}h${e}" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
   const yeux = couleurYeux(c), arc = (nom, d) => `<path data-p="${nom}" opacity="0" d="${d}" fill="none" stroke="${yeux}" stroke-width="1.800" stroke-linecap="round"/>`, dore = tenue === 'dore';
-  return `<g transform="${ou}"><g class="flotte"><g class="${fige ? '' : 'abonaute'}" data-humeur="${humeur}" data-repos="${gauche} ${droite}" data-premier="${premier}"${tient ? ' data-tient=""' : ''}><circle cx="50" cy="52" r="42" fill="#ffffff" opacity="0"/><g data-p="corps">
+  return `<g transform="${ou}"><g class="flotte"><g class="${fige ? '' : 'abonaute'}" data-humeur="${humeur}" data-repos="${gauche} ${droite}" data-premier="${premier}" data-couleurs="${c.tissu} ${c.gant} ${c.revers}"${tient ? ' data-tient=""' : ''}><circle cx="50" cy="52" r="42" fill="#ffffff" opacity="0"/><g data-p="corps">
     <path data-p="feu" opacity="0" d="M39 84Q50 120 61 84z" fill="#ff9f45"/>${c.dos(fin)}${g(t.dos)}${bras('G', 38, 56, gauche, -1)}${bras('D', 62, 54, droite, 1)}${segment('jambeG', 43, 70, 108, jambe(c, -1, fin))}${segment('jambeD', 57, 70, 72, jambe(c, 1, fin))}
     ${c.corps(fin, fille)}${g(t.cou)}
     <g data-p="tete">${t.tete ? '' : c.antenne || ''}${c.oreilles || ''}${c.casque}${c.bulle ? '' : g(t.casque)}${t.tete ? '' : c.devant || ''}${c.visiere(fin, fille)}${fille && c.fille || ''}${c.bulle ? '' : c.reflet}
@@ -68,7 +68,7 @@ const GESTES = {
     epauleG: [[.12, 110], [.24, 165], [.36, 110], [.5, 165], [.62, 110], [.74, 165], [.87, 120]], epauleD: [[.12, 15], [.24, 70], [.36, 15], [.5, 70], [.62, 15], [.74, 70], [.87, 20]] },
   nage: { duree: 4200, // en apesanteur : les bras tournent, les pieds battent
     corps: [[.15, -4, 0, 32], [.4, 8, -9, 40], [.65, -2, -3, 34], [.85, 4, -5, 30]], tete: [[.15, -20], [.85, -20]],
-    epauleG: [[.15, 270], [.3, 180], [.45, 90], [.5, 270], [.65, 180], [.8, 90]], epauleD: [[.15, 90], [.3, 0], [.45, -90], [.5, 90], [.65, 0], [.8, -90]],
+    epauleG: [[.17, 140], [.34, 50], [.51, -40], [.68, -110], [.85, -148]], epauleD: [[.17, -120], [.34, -215], [.51, -300], [.68, -355], [.85, -388]], tours: { epauleG: -360, epauleD: -360 },
     jambeG: [[.15, 85], [.25, 120], [.35, 85], [.45, 120], [.55, 85], [.65, 120], [.75, 85], [.85, 120]], jambeD: [[.15, 95], [.25, 60], [.35, 95], [.45, 60], [.55, 95], [.65, 60], [.75, 95], [.85, 60]], joie: [.15, .85] },
   jongle: { duree: 4200,
     epauleG: [[.1, 165], [.9, 165]], epauleD: [[.1, 15], [.9, 15]],
@@ -94,6 +94,36 @@ const GESTES = {
 
 const mouvementsReduits = matchMedia('(prefers-reduced-motion: reduce)');
 
+// Courbe qui passe par chaque pose sans s'y arrêter, sauf quand le mouvement change de sens ou tient la pose (Hermite monotone).
+// P : [[moment, valeurs…]] ; renvoie t => [valeurs]
+function courbe(P) {
+  const n = P.length, canaux = P[0].slice(1).map((_, c) => {
+    const d = [], m = [0];
+    for (let i = 0; i < n - 1; i++) d.push((P[i + 1][c + 1] - P[i][c + 1]) / (P[i + 1][0] - P[i][0]));
+    for (let i = 1; i < n - 1; i++) {
+      const avant = P[i][0] - P[i - 1][0], apres = P[i + 1][0] - P[i][0], p = 2 * apres + avant, q = apres + 2 * avant;
+      m.push(d[i - 1] * d[i] <= 0 ? 0 : (p + q) / (p / d[i - 1] + q / d[i]));
+    }
+    return [...m, 0];
+  });
+  return t => {
+    let i = 0;
+    while (i < n - 2 && t > P[i + 1][0]) i++;
+    const l = P[i + 1][0] - P[i][0], u = Math.min(1, Math.max(0, (t - P[i][0]) / l)), v = 1 - u;
+    return canaux.map((m, c) => P[i][c + 1] * (1 + 2 * u) * v * v + P[i + 1][c + 1] * u * u * (3 - 2 * u) + l * (m[i] * u * v * v - m[i + 1] * u * u * v));
+  };
+}
+// Une image toutes les 50 ms, plus une à chaque pose ; le navigateur relie les images entre elles
+function echantillons(duree, poses, f) {
+  const n = Math.round(duree / (leger ? 90 : 50)), T = poses.concat([...Array(n + 1)].map((_, i) => i / n)).sort((a, b) => a - b);
+  return T.filter((t, i) => !i || t - T[i - 1] > .002 || t === 1).map(t => ({ offset: t, ...f(t) }));
+}
+const arrondi = v => Math.round(v * 100) / 100;
+const bouge = (x, y, a = 0, l = 1, h = 1) => `translate(${arrondi(x)}px, ${arrondi(y)}px) rotate(${arrondi(a)}deg) scale(${arrondi(l)}, ${arrondi(h)})`;
+// La tête et les avant-bras suivent le mouvement avec un léger retard, en ms : c'est ce qui lui donne de la souplesse
+const RETARD = { tete: 70, coudeG: 55, coudeD: 55, visage: -50, epauleG: 20, epauleD: 20 };
+const imagesPretes = {}; // calculées une fois par geste
+
 // Lance un geste et renvoie sa durée. depuis : position actuelle de chaque partie, si un geste est interrompu
 function faireGeste(perso, nom, depuis = {}) {
   const g = GESTES[nom], [gauche, droite] = perso.dataset.repos.split(' ').map(Number);
@@ -101,17 +131,29 @@ function faireGeste(perso, nom, depuis = {}) {
   perso.geste = nom;
   perso.finGeste = Date.now() + g.duree;
   perso.anims = [];
+  rangerObjets(perso);
   const jouer = (p, images) => {
-    if (depuis[p] && depuis[p] !== 'none' && images[0].transform) images[0] = { ...images[0], transform: depuis[p] };
+    if (depuis[p] && depuis[p] !== 'none' && images[0].transform) { // repart de là où il est, et rejoint la courbe en douceur
+      const raccord = Math.min(.3, 260 / g.duree);
+      images = [{ offset: 0, transform: depuis[p], easing: 'ease-out' }, ...images.filter(i => i.offset >= raccord)];
+    }
     delete depuis[p];
     perso.anims.push(partie(p).animate(images, { duration: g.duree, easing: 'linear' }));
   };
-  const suivre = (p, repos, ecrire, fin = repos) => g[p] && jouer(p, [[0, ...repos], ...g[p].map(e => [e[0], ...repos.map((r, i) => e[i + 1] === undefined ? r : e[i + 1])]), [1, ...fin]]
-    .map(([offset, ...v]) => ({ offset, transform: ecrire(...v), easing: 'ease-in-out' })));
-  const articulation = (p, x, y, repos) => suivre(p, [repos], a => `translate(${x}px, ${y}px) rotate(${a}deg)`);
-  suivre('corps', [0, 0, 0, 1, 1], (x, y, a, l, h) => `translate(${50 + x}px, ${60 + y}px) rotate(${a}deg) scale(${l}, ${h}) translate(-50px, -60px)`, [0, 0, g.finCorps || 0, 1, 1]);
-  suivre('tete', [0], a => `translate(50px, 50px) rotate(${a}deg) translate(-50px, -50px)`);
-  suivre('visage', [0, 0], (x, y) => `translate(${x}px, ${y}px)`);
+  const suivre = (p, repos, ecrire, fin = repos) => {
+    if (!g[p]) return;
+    const cle = [nom, p, repos, leger].join(), retard = g.objets ? 0 : (RETARD[p] || 0) / g.duree;
+    if (!imagesPretes[cle]) {
+      const libre = typeof g[p] === 'function', P = libre ? [] : [[0, ...repos], ...g[p].map(e => [e[0], ...repos.map((r, i) => e[i + 1] === undefined ? r : e[i + 1])]), [1, ...fin]];
+      const f = libre ? g[p] : courbe(P);
+      imagesPretes[cle] = echantillons(g.duree, P.map(e => e[0]), t => ({ transform: ecrire(...f(t - retard * 4 * t * (1 - t))) }));
+    }
+    jouer(p, imagesPretes[cle]);
+  };
+  const articulation = (p, x, y, repos) => suivre(p, [repos], a => `translate(${x}px, ${y}px) rotate(${arrondi(a)}deg)`, [repos + (g.tours && g.tours[p] || 0)]);
+  suivre('corps', [0, 0, 0, 1, 1], (x, y, a, l, h) => bouge(50 + x, 60 + y, a, l, h) + ' translate(-50px, -60px)', [0, 0, g.finCorps || 0, 1, 1]);
+  suivre('tete', [0], a => `translate(50px, 50px) rotate(${arrondi(a)}deg) translate(-50px, -50px)`);
+  suivre('visage', [0, 0], (x, y) => `translate(${arrondi(x)}px, ${arrondi(y)}px)`);
   articulation('epauleG', 38, 56, gauche);
   articulation('epauleD', 62, 54, droite);
   articulation('coudeG', 9, 0, 0);
@@ -119,12 +161,15 @@ function faireGeste(perso, nom, depuis = {}) {
   articulation('jambeG', 43, 70, 108);
   articulation('jambeD', 57, 70, 72);
 
-  // Montre ou cache une partie d'un coup, entre deux moments
+  // Montre ou cache une partie en un clin d'œil, entre deux moments
+  const fondu = 90 / g.duree;
   const montrer = (p, periodes, dedans, dehors) => periodes.length && jouer(p, [{ offset: 0, opacity: dehors }, ...periodes.flatMap(([a, b]) => [
-    { offset: a, opacity: dehors }, { offset: a, opacity: dedans }, { offset: b, opacity: dedans }, { offset: b, opacity: dehors }]), { offset: 1, opacity: dehors }]);
+    { offset: a, opacity: dehors }, { offset: Math.min(a + fondu, b), opacity: dedans }, { offset: b, opacity: dedans }, { offset: Math.min(1, b + fondu), opacity: dehors }])
+    .reduce((L, i) => L.length && i.offset < L[L.length - 1].offset ? [...L, { ...i, offset: L[L.length - 1].offset }] : [...L, i], []), { offset: 1, opacity: dehors }]);
   for (const p of ['joie', 'dodo', 'oh']) if (g[p]) montrer(p, [g[p]], 1, 0);
   montrer('yeux', [g.joie, g.dodo].filter(Boolean).sort((a, b) => a[0] - b[0]), 0, 1);
   if (g.oh) montrer('sourire', [g.oh], 0, 1);
+  if (g.objets) sortirObjets(perso, g);
 
   if (g.jongle) for (let n = 0; n < 3; n++) {
     // Chaque étoile passe d'une main à l'autre en cloche, puis revient un peu plus bas

@@ -4,7 +4,8 @@ const NOUVEAUTES = [
   { version: '1.16', points: [
     "L'abonaute est redessiné, avec bien plus de détails : des doigts, de vraies bottes, des ombres…",
     'Garçon ou fille ? Choisis dans Espace, « Mon abonaute ».',
-    'Cinq combinaisons à débloquer avec tes trophées : Explorateur, Casque bulle, Rétro, Sortie dans l\'espace et Futuriste. Elles vont avec toutes les tenues.'
+    'Cinq combinaisons à débloquer avec tes trophées : Explorateur, Casque bulle, Rétro, Sortie dans l\'espace et Futuriste. Elles vont avec toutes les tenues.',
+    "Six nouvelles animations : surf sur une étoile filante, pêche aux étoiles, guitare, ballon, balançoire et drapeau. Et tous ses mouvements sont plus fluides."
   ] },
   { version: '1.15', points: [
     "Abonaute parle aussi espagnol, allemand, italien, portugais et néerlandais : Paramètres, « Langue ».",

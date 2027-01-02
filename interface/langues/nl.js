@@ -1218,4 +1218,10 @@ const DICTIONNAIRE = {
   'L\'abonaute est redessiné, avec bien plus de détails : des doigts, de vraies bottes, des ombres…': 'De abonaut is opnieuw getekend, met veel meer details: vingers, echte laarzen, schaduwen…',
   'Garçon ou fille ? Choisis dans Espace, « Mon abonaute ».': 'Jongen of meisje? Kies in Ruimte, ‘Mijn abonaut’.',
   'Cinq combinaisons à débloquer avec tes trophées : Explorateur, Casque bulle, Rétro, Sortie dans l\'espace et Futuriste. Elles vont avec toutes les tenues.': 'Vijf ruimtepakken om vrij te spelen met je trofeeën: Ontdekker, Bubbelhelm, Retro, Ruimtewandeling en Futuristisch. Ze passen bij elke outfit.',
+  'Ça glisse !': 'Dat glijdt lekker!',
+  'Ça mord !': 'Beet!',
+  'Un peu de musique !': 'Een beetje muziek!',
+  'Plus haut !': 'Hoger!',
+  'Mission réussie !': 'Missie geslaagd!',
+  'Six nouvelles animations : surf sur une étoile filante, pêche aux étoiles, guitare, ballon, balançoire et drapeau. Et tous ses mouvements sont plus fluides.': 'Zes nieuwe animaties: surfen op een vallende ster, sterren vissen, gitaar, bal, schommel en vlag. En alle bewegingen zijn vloeiender.',
 };

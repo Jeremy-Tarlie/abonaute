@@ -253,4 +253,10 @@ const DICTIONNAIRE = {
   'L\'abonaute est redessiné, avec bien plus de détails : des doigts, de vraies bottes, des ombres…': 'The abonaut has been redrawn with far more detail: fingers, real boots, shadows…',
   'Garçon ou fille ? Choisis dans Espace, « Mon abonaute ».': 'Boy or girl? Choose in Space, "My abonaut".',
   'Cinq combinaisons à débloquer avec tes trophées : Explorateur, Casque bulle, Rétro, Sortie dans l\'espace et Futuriste. Elles vont avec toutes les tenues.': 'Five spacesuits to unlock with your trophies: Explorer, Bubble helmet, Retro, Spacewalk and Futuristic. They go with every outfit.',
+  'Ça glisse !': 'Surf\'s up!',
+  'Ça mord !': 'Got a bite!',
+  'Un peu de musique !': 'A little music!',
+  'Plus haut !': 'Higher!',
+  'Mission réussie !': 'Mission complete!',
+  'Six nouvelles animations : surf sur une étoile filante, pêche aux étoiles, guitare, ballon, balançoire et drapeau. Et tous ses mouvements sont plus fluides.': 'Six new animations: surfing a shooting star, fishing for stars, guitar, ball, swing and flag. And every move is smoother.',
 };

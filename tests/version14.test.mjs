@@ -76,3 +76,13 @@ test('chaque combinaison se débloque avec les trophées, et se dessine en garç
     for (const p of ['corps', 'tete', 'visage', 'yeux', 'sourire', 'joie', 'dodo', 'oh', 'feu', 'epauleG', 'epauleD', 'coudeG', 'coudeD', 'jambeG', 'jambeD']) assert.equal(dessin.split(`data-p="${p}"`).length, 2, p);
   }
 });
+
+test('gestes : la courbe passe par chaque pose sans la dépasser, et chaque geste revient au repos', () => {
+  const app = charger('2026-12-01');
+  app('globalThis.leger = false, globalThis.f = courbe([[0, 0], [.2, 10], [.5, 40], [.6, 40], [1, 0]]), 0');
+  assert.deepEqual(app('[0, .2, .5, .55, .6, 1].map(t => Math.round(f(t)[0]))'), [0, 10, 40, 40, 40, 0]);
+  assert.equal(app('[...Array(101)].every((_, i) => f(i / 100)[0] <= 40.001 && f(i / 100)[0] >= -.001)'), true);
+  // Le navigateur refuse des étapes dans le désordre
+  assert.deepEqual(app("Object.entries(GESTES).filter(([, g]) => Object.values(g).concat((g.objets || []).map(o => o.pas)).some(P => Array.isArray(P) && Array.isArray(P[0]) && P.some((e, i) => i && e[0] <= P[i - 1][0]))).map(x => x[0])"), []);
+  for (const p of ['corps', 'jambeG', 'jambeD', 'tete']) assert.equal(app(`[0, 1].every(t => GESTES.balancoire.${p}(t).every((v, i) => Math.abs(v - (${JSON.stringify(p === 'corps' ? [0, 0, 0, 1, 1] : [{ jambeG: 108, jambeD: 72 }[p] || 0])})[i]) < .01))`), true, p);
+});

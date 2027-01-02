@@ -1218,4 +1218,10 @@ const DICTIONNAIRE = {
   'L\'abonaute est redessiné, avec bien plus de détails : des doigts, de vraies bottes, des ombres…': 'L\'abonauta è stato ridisegnato con molti più dettagli: dita, veri stivali, ombre…',
   'Garçon ou fille ? Choisis dans Espace, « Mon abonaute ».': 'Ragazzo o ragazza? Scegli in Spazio, «Il mio abonauta».',
   'Cinq combinaisons à débloquer avec tes trophées : Explorateur, Casque bulle, Rétro, Sortie dans l\'espace et Futuriste. Elles vont avec toutes les tenues.': 'Cinque tute da sbloccare con i tuoi trofei: Esploratore, Casco a bolla, Rétro, Passeggiata spaziale e Futuristica. Stanno bene con tutti i costumi.',
+  'Ça glisse !': 'Si scivola!',
+  'Ça mord !': 'Ha abboccato!',
+  'Un peu de musique !': 'Un po\' di musica!',
+  'Plus haut !': 'Più in alto!',
+  'Mission réussie !': 'Missione compiuta!',
+  'Six nouvelles animations : surf sur une étoile filante, pêche aux étoiles, guitare, ballon, balançoire et drapeau. Et tous ses mouvements sont plus fluides.': 'Sei nuove animazioni: surf su una stella cadente, pesca alle stelle, chitarra, palla, altalena e bandiera. E tutti i movimenti sono più fluidi.',
 };
