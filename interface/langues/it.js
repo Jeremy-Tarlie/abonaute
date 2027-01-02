@@ -1224,4 +1224,11 @@ const DICTIONNAIRE = {
   'Plus haut !': 'Più in alto!',
   'Mission réussie !': 'Missione compiuta!',
   'Six nouvelles animations : surf sur une étoile filante, pêche aux étoiles, guitare, ballon, balançoire et drapeau. Et tous ses mouvements sont plus fluides.': 'Sei nuove animazioni: surf su una stella cadente, pesca alle stelle, chitarra, palla, altalena e bandiera. E tutti i movimenti sono più fluidi.',
+  'Décollage !': 'Decollo!',
+  'Je creuse !': 'Si scava!',
+  'Regarde ma bulle !': 'Guarda la mia bolla!',
+  'Bip bip !': 'Bip bip!',
+  'Je répare ça !': 'Lo riparo io!',
+  'Téléportation !': 'Teletrasporto!',
+  'Chaque combinaison a son animation à elle : looping, fouille, bulle de chewing-gum, tête à ressort, satellite à réparer et téléportation.': 'Ogni tuta ha la sua animazione: giro della morte, scavo, bolla di gomma da masticare, testa a molla, satellite da riparare e teletrasporto.',
 };

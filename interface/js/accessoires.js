@@ -1,6 +1,6 @@
 // Gestes avec un objet : surf, pêche, guitare, ballon, balançoire, drapeau. L'objet n'existe que le temps du geste.
 // objets : { ou, dessin, pas ou trajet, visible }
-//   ou : 'devant' ou 'derriere' lui (immobile), 'dos' ou 'ventre' (suit le corps), 'main' (au bout du bras droit)
+//   ou : 'devant' ou 'derriere' lui (immobile), 'dos', 'ventre' ou 'tete' (suit cette partie), 'main' (au bout du bras droit)
 //   pas : ses poses [moment, x, y, angle, largeur, hauteur] ; trajet : t => les mêmes valeurs, pour un mouvement calculé
 //   visible : [début, fin]
 
@@ -72,6 +72,72 @@ Object.assign(GESTES, {
     ] }
 });
 
+// --- Un geste réservé à chaque combinaison (pour : sa clé) --------------------------
+
+const pivote = (P, decalage) => P.map(([t, a]) => [t, 9.6, 0, decalage - a, 1, 1]); // un objet tenu qui garde son angle quand le bras tourne
+const PELLE = [[.06, 5], [.16, -12], [.23, 34], [.29, 30], [.35, -12], [.42, 34], [.48, 30], [.54, -12], [.6, 34], [.65, 28]];
+const nuage = (t, x, y) => ({ ou: 'derriere', dessin: '<circle r="6" fill="#dfe4fb" opacity=".7"/><circle cx="5" cy="3" r="4" fill="#dfe4fb" opacity=".7"/>', visible: [t, t + .05], pas: [[t, x, y, 0, .4, .4], [t + .1, x, y + 3, 0, 1.3, 1.3]] });
+const motte = (t, x) => ({ ou: 'devant', dessin: '<circle r="2.300" fill="#8a6a45"/><circle cx="4" cy="-2" r="1.500" fill="#a9835a"/>', visible: [t, t + .09], trajet: rebonds([[t, 82, 88], [t + .11, x, 92]], [26], 1500) });
+const boulon = (t, x) => ({ ou: 'devant', dessin: '<path d="M-3 -1.700L0 -3.400L3 -1.700V1.700L0 3.400L-3 1.700z" fill="#e9b949"/><circle r="1.200" fill="#6d7789"/>', visible: [t, t + .15], trajet: rebonds([[t, 50, 50], [t + .17, x, 92]], [34], 2200) });
+const anneau = (t, x) => ({ ou: 'derriere', dessin: '<ellipse rx="20" ry="5" fill="none" stroke="#4fe3e0" stroke-width="2"/><ellipse rx="11" ry="2.700" fill="#4fe3e0" opacity=".45"/>', visible: [t, t + .09], pas: [[t, x, 90, 0, .2, .2], [t + .13, x, 90, 0, 1.3, 1.3]] });
+
+Object.assign(GESTES, {
+  envol: { duree: 5000, pour: '', finCorps: 360, // son sac à dos s'allume : un looping complet
+    corps: [[.1, 0, 7, 0, 1.1, .86], [.15, 0, 7, 0, 1.1, .86], [.23, 4, -10, 10, .96, 1.07], [.34, 24, -22, 58], [.44, 22, -33, 128], [.54, 0, -40, 186], [.64, -24, -32, 248], [.74, -24, -18, 308], [.84, -4, -5, 354], [.91, 0, 6, 360, 1.09, .88]],
+    epauleG: [[.12, 150], [.24, 118], [.5, 168], [.78, 168], [.91, 225]], epauleD: [[.12, 30], [.24, 62], [.5, 12], [.78, 12], [.91, -45]], jambeG: [[.12, 126], [.24, 94], [.8, 98], [.91, 126]], jambeD: [[.12, 54], [.24, 86], [.8, 82], [.91, 54]], oh: [.14, .32], joie: [.34, .97],
+    objets: [
+      { ou: 'dos', visible: [.12, .84], trajet: t => [0, 72, 0, 1, 1.35 + .35 * Math.sin(2 * Math.PI * 23 * t)], dessin: '<path d="M30 0H42L39.500 13Q36 26 32.500 13z" fill="#ff7a59"/><path d="M33 0H39L36 13z" fill="#ffd25e"/><path d="M58 0H70L67.500 13Q64 26 60.500 13z" fill="#ff7a59"/><path d="M61 0H67L64 13z" fill="#ffd25e"/>' },
+      nuage(.16, 34, 92), nuage(.17, 62, 92), nuage(.36, 62, 66), nuage(.5, 66, 22), nuage(.62, 34, 4), nuage(.74, 12, 34)
+    ] },
+
+  creuse: { duree: 5600, pour: 'explorateur', // trois coups de pelle, et un cristal sort du sol
+    epauleD: [...PELLE, [.76, -62], [.94, -58]], epauleG: [[.16, 170], [.23, 120], [.35, 170], [.42, 120], [.54, 170], [.6, 120], [.76, 236], [.94, 228]],
+    corps: [[.16, -2, -3, -6], [.23, 3, 4, 9, 1.04, .94], [.35, -2, -3, -6], [.42, 3, 4, 9, 1.04, .94], [.54, -2, -3, -6], [.6, 3, 5, 9, 1.05, .92], [.68, 0, 3, 3], [.77, 0, -13, 0, .96, 1.06], [.86, 0, 3, 0, 1.06, .92]],
+    jambeG: [[.23, 122], [.35, 108], [.42, 122], [.54, 108], [.6, 124], [.77, 134], [.86, 114]], jambeD: [[.23, 64], [.35, 72], [.42, 64], [.54, 72], [.6, 62], [.77, 46], [.86, 66]], visage: [[.14, 3, 2.5], [.66, 3, 2.5], [.78, 3, -2.5], [.94, 2, -2]], oh: [.63, .74], joie: [.75, .96],
+    objets: [
+      { ou: 'devant', visible: [.2, .92], pas: [[.2, 84, 94, 0, .2, .2], [.25, 84, 94, 0, .6, .6], [.4, 84, 94, 0, .6, .6], [.45, 84, 94, 0, .8, .8], [.58, 84, 94, 0, .8, .8], [.63, 84, 94, 0, 1, 1], [.92, 84, 94, 0, 1, 1]], dessin: '<path d="M-17 1Q-11 -8 -3 -6Q3 -10 9 -5Q15 -4 17 1z" fill="#8a6a45"/><path d="M-8 -3.500h3M3 -5h3.500M8 -1.500h3" stroke="#5e4129" stroke-width="1.500" stroke-linecap="round"/>' },
+      { ou: 'main', visible: [.03, .66], pas: pivote(PELLE, -6), dessin: '<path d="M0 -11V19" stroke="#a9703f" stroke-width="2.600" stroke-linecap="round"/><path d="M-4 -12H4" stroke="#5e4129" stroke-width="3" stroke-linecap="round"/><path d="M-5.500 17H5.500V25Q5 30 0 32Q-5 30 -5.500 25z" fill="#c5cad6"/><path d="M0 19V28" stroke="#8e96a8" stroke-width="1.300" stroke-linecap="round"/>' },
+      motte(.25, 108), motte(.44, 66), motte(.62, 106),
+      { ou: 'devant', visible: [.64, .95], pas: [[.64, 84, 90, -20, .3, .3], [.74, 82, 16, 14, 1.15, 1.15], [.8, 79, 27, 0, 1, 1], [.95, 79, 26, 0, 1, 1]], dessin: '<circle r="13" fill="#7ff0ea" opacity=".18"/><path d="M0 -10L7 -3L4 9H-4L-7 -3z" fill="#4fd0d8"/><path d="M0 -10L-7 -3L-4 9L-1 -2z" fill="#a6f6f1"/><path d="M0 -10L7 -3L-1 -2z" fill="#7ff0ea"/>' }
+    ], eclat: [82, 22], eclatA: .76 },
+
+  chewing: { duree: 5000, pour: 'tete', // une bulle de chewing-gum qui gonfle, et éclate dans le casque
+    tete: [[.06, 3], [.12, -3], [.18, 3], [.3, -2], [.5, -4], [.7, -7], [.745, 9], [.8, 0]], visage: [[.3, 0, .5], [.7, 0, 0]], corps: [[.3, 0, 1], [.38, 0, 2, 0, 1.02, .97], [.5, 0, -1], [.58, 0, 1, 0, 1.02, .97], [.71, 0, -4, 0, .97, 1.05], [.75, 0, 5, 0, 1.07, .9], [.82, -2, 1, -4], [.87, 2, 1, 4], [.92, -1, 1, -2]],
+    epauleG: [[.3, 140], [.68, 122], [.75, 235], [.84, 110], [.94, 112]], epauleD: [[.3, 40], [.68, 58], [.75, -55], [.84, 70], [.94, 68]], coudeG: [[.77, 0], [.84, -85], [.94, -85]], coudeD: [[.77, 0], [.84, 85], [.94, 85]], jambeG: [[.7, 106], [.75, 128], [.84, 110]], jambeD: [[.7, 74], [.75, 52], [.84, 70]],
+    oh: [.13, .78], joie: [.8, .97],
+    objets: [
+      { ou: 'tete', visible: [.13, .715], pas: [[.13, 50, 40, 0, .1, .1], [.28, 50, 40.5, 0, .42, .42], [.35, 50, 40.5, 0, .36, .36], [.49, 50, 41, 0, .75, .75], [.55, 50, 41, 0, .68, .68], [.71, 50, 41, 0, 1.15, 1.15], [.73, 50, 41, 0, 1.45, 1.45]], dessin: '<circle r="9" fill="#ff8fc8" opacity=".94"/><path d="M-5.500 -2.500Q-4.500 -6 -1 -6.500" stroke="#ffffff" stroke-width="1.700" stroke-linecap="round" fill="none"/><circle cx="2.300" cy="-5.800" r=".9" fill="#ffffff"/>' },
+      { ou: 'tete', visible: [.72, .86], pas: [[.72, 50, 38, 0, .4, .4], [.75, 50, 38, 0, 1.1, 1.1], [.79, 50, 39, 0, 1, 1], [.92, 50, 44, 0, .9, 1.1]], dessin: '<g fill="#ff8fc8"><path d="M-12 -7Q-8 -12 -5 -8Q-7 -3 -11 -3z"/><path d="M8 -10Q13 -9 12 -4Q8 -3 7 -6z"/><path d="M-9 7Q-4 4 -2 9Q-5 13 -9 11z"/><path d="M5 6Q11 4 11 9Q8 13 4 10z"/><circle cx="-14" cy="3" r="1.700"/><circle cx="14" cy="2" r="2"/><circle cx="1" cy="-13" r="1.700"/></g>' }
+    ] },
+
+  ressort: { duree: 5200, pour: 'retro', // robot : des gestes raides, puis sa tête part sur un ressort
+    corps: [[.06, 0, 0, -5], [.11, 0, 0, -5], [.15, 0, 0, 5], [.2, 0, 0, 5], [.24, 0, 0, 0], [.3, 0, 5, 0, 1.07, .9], [.36, 0, -4, 0, .97, 1.05], [.44, 0, 1], [.7, 0, 1], [.75, 0, 6, 0, 1.09, .87], [.82, 0, -2, 0, .98, 1.03], [.88, 0, 0]],
+    tete: [[.06, 10], [.11, 10], [.15, -10], [.2, -10], [.24, 0], [.3, 0, 0, 3], [.37, 0, 0, -30], [.43, 16, 3, -20], [.49, -18, -3, -27], [.55, 15, 3, -21], [.61, -12, -2, -26], [.68, 0, 0, -23], [.74, 0, 0, 4], [.79, 0, 0, -3], [.84, 0, 0, 0]],
+    epauleG: [[.05, 180], [.11, 180], [.15, 180], [.24, 180], [.3, 140], [.38, 236], [.55, 222], [.68, 232], [.75, 145], [.9, 190]], coudeG: [[.05, 90], [.11, 90], [.15, -90], [.2, -90], [.28, 0]], epauleD: [[.05, 0], [.11, 0], [.24, 0], [.3, 40], [.38, -56], [.55, -42], [.68, -52], [.75, 35], [.9, -20]], coudeD: [[.05, 90], [.11, 90], [.15, -90], [.2, -90], [.28, 0]],
+    jambeG: [[.3, 122], [.38, 112], [.75, 126], [.85, 108]], jambeD: [[.3, 58], [.38, 68], [.75, 54], [.85, 72]], oh: [.33, .73], joie: [.77, .97],
+    objets: [
+      { ou: 'ventre', visible: [.31, .72], pas: [[.29, 50, 53, 0, 1, .05], [.3, 50, 53, 0, 1, .05], [.37, 50, 53, 0, 1, 1.2], [.43, 50, 53, 3, 1, .84], [.49, 50, 53, -3, 1, 1.1], [.55, 50, 53, 3, 1, .88], [.61, 50, 53, -2, 1, 1.06], [.68, 50, 53, 0, 1, .96], [.74, 50, 53, 0, 1, .05]], dessin: '<path d="M0 0L-7 -3L7 -7L-7 -11L7 -15L-7 -19L7 -23L0 -27" fill="none" stroke="#6d7789" stroke-width="3.400" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 0L-7 -3L7 -7L-7 -11L7 -15L-7 -19L7 -23L0 -27" fill="none" stroke="#eef2f8" stroke-width="1.300" stroke-linejoin="round"/>' },
+      boulon(.33, 8), boulon(.34, 96), boulon(.37, 104)
+    ] },
+
+  repare: { duree: 6000, pour: 'vraie', // en sortie dans l'espace, relié par un câble, il répare un satellite
+    corps: [[.12, -8, -8, 7, 1, 1], [.3, -6, -13, 10], [.48, -9, -9, 6], [.66, -6, -13, 9], [.76, -10, -6, -6], [.87, -3, -9, 4]], tete: [[.14, 5], [.68, 7], [.78, -6], [.9, 0]],
+    epauleD: [[.12, -38], [.68, -38], [.78, -58], [.92, -48]], coudeD: [[.14, 10], [.2, 42], [.26, 8], [.32, 42], [.38, 8], [.44, 42], [.5, 8], [.56, 42], [.62, 8], [.7, 0]], epauleG: [[.15, 170], [.35, 155], [.55, 172], [.7, 160], [.79, 238], [.92, 222]],
+    jambeG: [[.15, 124], [.35, 112], [.55, 126], [.79, 134], [.92, 112]], jambeD: [[.15, 84], [.35, 70], [.55, 86], [.79, 46], [.92, 68]], visage: [[.14, 4, -2], [.9, 4, -2]], oh: [.66, .74], joie: [.75, .96],
+    objets: [
+      { ou: 'dos', visible: [.03, .94], pas: [[.03, 30, 66, 0, .2, .2], [.1, 30, 66, 4, 1, 1], [.3, 30, 66, -7, 1, 1], [.5, 30, 66, 6, 1, 1], [.7, 30, 66, -6, 1, 1], [.92, 30, 66, 3, 1, 1], [.98, 30, 66, 0, .2, .2]], dessin: '<path d="M0 0Q-16 2 -18 15T-38 34" fill="none" stroke="#aaa396" stroke-width="3" stroke-linecap="round"/><path d="M0 0Q-16 2 -18 15T-38 34" fill="none" stroke="#f6f4ee" stroke-width="1.500" stroke-linecap="round"/><circle cx="-38" cy="34" r="3" fill="none" stroke="#8e96a8" stroke-width="2"/>' },
+      { ou: 'derriere', visible: [.03, .94], pas: [[.03, 124, 14, 30, .6, .6], [.12, 98, 27, 12, 1, 1], [.4, 98, 25, 9, 1, 1], [.66, 98, 27, 13, 1, 1], [.92, 98, 25, 10, 1, 1], [1, 122, 4, 30, .6, .6]], dessin: '<path d="M0 -12V-16M0 12V16" stroke="#c5cad6" stroke-width="2.500"/><path d="M-7 -32H7V-16H-7zM-7 16H7V32H-7z" fill="#3f6fd1"/><path d="M-7 -24H7M0 -32V-16M-7 24H7M0 16V32" stroke="#9dbcf5" stroke-width=".9"/><rect x="-9" y="-12" width="18" height="24" rx="3" fill="#e9b949"/><path d="M4 -12H6Q9 -12 9 -9V9Q9 12 6 12H4z" fill="#b98a1e"/><rect x="-5.500" y="-1" width="8" height="8" rx="1.500" fill="#6d5131"/><path d="M9 0H14M14 -5Q19 0 14 5z" stroke="#c5cad6" stroke-width="1.600" fill="#eef2f8"/><circle cx="-1.500" cy="-6.500" r="2.600" fill="#d8433f"/>' },
+      { ou: 'derriere', visible: [.68, .94], pas: [[.66, 98, 27, 13, 1, 1], [.92, 98, 25, 10, 1, 1], [1, 122, 4, 30, .6, .6]], dessin: '<circle cx="-1.500" cy="-6.500" r="6" fill="#7df0a0" opacity=".35"/><circle cx="-1.500" cy="-6.500" r="2.800" fill="#4fd07f"/>' },
+      { ou: 'main', visible: [.04, .95], pas: [[.04, 9.6, 0, 0, .3, .3], [.1, 9.6, 0, 0, 1, 1], [.94, 9.6, 0, 0, 1, 1]], dessin: '<path d="M-3 0H11" stroke="#8e96a8" stroke-width="3" stroke-linecap="round"/><path d="M17 -3.500Q12 -5.500 10.500 0Q12 5.500 17 3.500" stroke="#c5cad6" stroke-width="3" fill="none" stroke-linecap="round"/>' }
+    ], eclat: [88, 24], eclatA: .68 },
+
+  teleporte: { duree: 5000, pour: 'futuriste', // il se change en rayon de lumière et réapparaît ailleurs
+    corps: [[.08, 0, 4, 0, 1.07, .9], [.14, 0, -7, 0, .06, 1.4], [.17, 0, -7, 0, .06, 1.4], [.22, -28, -7, 0, .06, 1.4], [.28, -28, 1, 0, 1.06, .95], [.32, -28, 0], [.41, -28, 3, 0, 1.07, .9], [.47, -28, -7, 0, .06, 1.4], [.5, -28, -7, 0, .06, 1.4], [.55, 28, -7, 0, .06, 1.4], [.61, 28, 1, 0, 1.06, .95], [.65, 28, 0], [.74, 28, 3, 0, 1.07, .9], [.8, 28, -7, 0, .06, 1.4], [.83, 28, -7, 0, .06, 1.4], [.88, 0, -7, 0, .06, 1.4], [.94, 0, 1, 0, 1.06, .95]],
+    epauleG: [[.08, 125], [.2, 125], [.28, 236], [.41, 228], [.55, 130], [.7, 126], [.85, 165]], epauleD: [[.08, 55], [.2, 50], [.41, 54], [.55, -56], [.7, -50], [.85, 10]], jambeG: [[.2, 108], [.28, 128], [.41, 120], [.55, 100], [.74, 100]], jambeD: [[.2, 72], [.28, 76], [.41, 76], [.55, 50], [.74, 56]], tete: [[.2, 0], [.28, -8], [.41, -6], [.55, 8], [.74, 6], [.85, 0]], joie: [.24, .96],
+    objets: [anneau(.09, 50), anneau(.2, 22), anneau(.42, 22), anneau(.53, 78), anneau(.75, 78), anneau(.86, 50)] }
+});
+const specialDe = combinaison => Object.keys(GESTES).find(n => GESTES[n].pour === combinaison);
+
 function rangerObjets(perso) {
   (perso.objets || []).forEach(e => e.remove());
   perso.objets = null;
@@ -85,6 +151,7 @@ function sortirObjets(perso, g) {
     if (o.ou === 'main') perso.querySelector('[data-p=coudeD]').prepend(e);
     else if (o.ou === 'dos') corps.prepend(e);
     else if (o.ou === 'ventre') corps.insertBefore(e, perso.querySelector('[data-p=tete]'));
+    else if (o.ou === 'tete') perso.querySelector('[data-p=tete]').append(e);
     else if (o.ou === 'derriere') perso.insertBefore(e, corps);
     else perso.append(e);
     const P = o.pas && [...(o.pas[0][0] > 0 ? [[0, ...o.pas[0].slice(1)]] : []), ...o.pas, ...(o.pas[o.pas.length - 1][0] < 1 ? [[1, ...o.pas[o.pas.length - 1].slice(1)]] : [])];

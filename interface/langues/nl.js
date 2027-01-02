@@ -1224,4 +1224,11 @@ const DICTIONNAIRE = {
   'Plus haut !': 'Hoger!',
   'Mission réussie !': 'Missie geslaagd!',
   'Six nouvelles animations : surf sur une étoile filante, pêche aux étoiles, guitare, ballon, balançoire et drapeau. Et tous ses mouvements sont plus fluides.': 'Zes nieuwe animaties: surfen op een vallende ster, sterren vissen, gitaar, bal, schommel en vlag. En alle bewegingen zijn vloeiender.',
+  'Décollage !': 'Opstijgen!',
+  'Je creuse !': 'Ik graaf!',
+  'Regarde ma bulle !': 'Kijk, mijn bel!',
+  'Bip bip !': 'Piep piep!',
+  'Je répare ça !': 'Ik maak het!',
+  'Téléportation !': 'Teleportatie!',
+  'Chaque combinaison a son animation à elle : looping, fouille, bulle de chewing-gum, tête à ressort, satellite à réparer et téléportation.': 'Elk ruimtepak heeft een eigen animatie: looping, graven, kauwgombel, hoofd op een veer, satelliet repareren en teleportatie.',
 };

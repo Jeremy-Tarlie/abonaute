@@ -27,7 +27,7 @@ function abonaute(ou, [gauche, droite] = OUVERT, { tient = false, premier = '', 
   const bras = (cote, x, y, angle, s) => segment('epaule' + cote, x, y, angle, hautDuBras(c, s) + segment('coude' + cote, 9, 0, 0, avantBras(c, s, fin)));
   const z = (n, x, y, e) => `<path data-p="z${n}" opacity="0" d="M${x} ${y}h${e}l${-e} ${e}h${e}" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
   const yeux = couleurYeux(c), arc = (nom, d) => `<path data-p="${nom}" opacity="0" d="${d}" fill="none" stroke="${yeux}" stroke-width="1.800" stroke-linecap="round"/>`, dore = tenue === 'dore';
-  return `<g transform="${ou}"><g class="flotte"><g class="${fige ? '' : 'abonaute'}" data-humeur="${humeur}" data-repos="${gauche} ${droite}" data-premier="${premier}" data-couleurs="${c.tissu} ${c.gant} ${c.revers}"${tient ? ' data-tient=""' : ''}><circle cx="50" cy="52" r="42" fill="#ffffff" opacity="0"/><g data-p="corps">
+  return `<g transform="${ou}"><g class="flotte"><g class="${fige ? '' : 'abonaute'}" data-humeur="${humeur}" data-repos="${gauche} ${droite}" data-premier="${premier}" data-combinaison="${combinaison}" data-couleurs="${c.tissu} ${c.gant} ${c.revers}"${tient ? ' data-tient=""' : ''}><circle cx="50" cy="52" r="42" fill="#ffffff" opacity="0"/><g data-p="corps">
     <path data-p="feu" opacity="0" d="M39 84Q50 120 61 84z" fill="#ff9f45"/>${c.dos(fin)}${g(t.dos)}${bras('G', 38, 56, gauche, -1)}${bras('D', 62, 54, droite, 1)}${segment('jambeG', 43, 70, 108, jambe(c, -1, fin))}${segment('jambeD', 57, 70, 72, jambe(c, 1, fin))}
     ${c.corps(fin, fille)}${g(t.cou)}
     <g data-p="tete">${t.tete ? '' : c.antenne || ''}${c.oreilles || ''}${c.casque}${c.bulle ? '' : g(t.casque)}${t.tete ? '' : c.devant || ''}${c.visiere(fin, fille)}${fille && c.fille || ''}${c.bulle ? '' : c.reflet}
@@ -152,7 +152,7 @@ function faireGeste(perso, nom, depuis = {}) {
   };
   const articulation = (p, x, y, repos) => suivre(p, [repos], a => `translate(${x}px, ${y}px) rotate(${arrondi(a)}deg)`, [repos + (g.tours && g.tours[p] || 0)]);
   suivre('corps', [0, 0, 0, 1, 1], (x, y, a, l, h) => bouge(50 + x, 60 + y, a, l, h) + ' translate(-50px, -60px)', [0, 0, g.finCorps || 0, 1, 1]);
-  suivre('tete', [0], a => `translate(50px, 50px) rotate(${arrondi(a)}deg) translate(-50px, -50px)`);
+  suivre('tete', [0, 0, 0], (a, x = 0, y = 0) => `translate(${arrondi(50 + x)}px, ${arrondi(50 + y)}px) rotate(${arrondi(a)}deg) translate(-50px, -50px)`);
   suivre('visage', [0, 0], (x, y) => `translate(${arrondi(x)}px, ${arrondi(y)}px)`);
   articulation('epauleG', 38, 56, gauche);
   articulation('epauleD', 62, 54, droite);
@@ -212,9 +212,10 @@ function animerAbonautes(ecran) {
   for (const perso of ecran.querySelectorAll('.abonaute')) {
     if (!perso.animate) continue; // très vieil appareil : il reste immobile
     const tient = 'tient' in perso.dataset;
-    const possibles = Object.keys(GESTES).filter(nom => !!GESTES[nom].tient === tient && !GESTES[nom].appel && (tient || POUR_HUMEUR(perso.dataset.humeur, nom)));
+    const possibles = Object.keys(GESTES).filter(nom => !!GESTES[nom].tient === tient && !GESTES[nom].appel && (GESTES[nom].pour === undefined || GESTES[nom].pour === perso.dataset.combinaison) && (tient || POUR_HUMEUR(perso.dataset.humeur, nom)));
     rendreJoueur(perso);
-    let sac = [], premier = perso.dataset.premier;
+    const special = specialDe(perso.dataset.combinaison);
+    let sac = [], premier = perso.dataset.premier, montre = !possibles.includes(special);
     const suivant = () => {
       if (!perso.isConnected) return;
       if (perso.occupe > Date.now()) { setTimeout(suivant, perso.occupe - Date.now()); return; } // on joue avec lui
@@ -222,7 +223,8 @@ function animerAbonautes(ecran) {
       if (document.hidden || calme() || mouvementsReduits.matches || place.bottom < 0 || place.top > innerHeight) { setTimeout(suivant, 1000); return; }
       if (!sac.length) sac = possibles.map(nom => [Math.random(), nom]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
       if (sac.length > 1 && sac[0] === dernierGeste) sac.push(sac.shift());
-      const nom = premier || sac[0];
+      const nom = premier || (montre ? sac[0] : special); // son geste à lui passe en premier
+      if (nom === special) montre = true;
       sac = sac.filter(n => n !== nom);
       premier = '';
       dernierGeste = nom;

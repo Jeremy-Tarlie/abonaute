@@ -85,4 +85,5 @@ test('gestes : la courbe passe par chaque pose sans la dépasser, et chaque gest
   // Le navigateur refuse des étapes dans le désordre
   assert.deepEqual(app("Object.entries(GESTES).filter(([, g]) => Object.values(g).concat((g.objets || []).map(o => o.pas)).some(P => Array.isArray(P) && Array.isArray(P[0]) && P.some((e, i) => i && e[0] <= P[i - 1][0]))).map(x => x[0])"), []);
   for (const p of ['corps', 'jambeG', 'jambeD', 'tete']) assert.equal(app(`[0, 1].every(t => GESTES.balancoire.${p}(t).every((v, i) => Math.abs(v - (${JSON.stringify(p === 'corps' ? [0, 0, 0, 1, 1] : [{ jambeG: 108, jambeD: 72 }[p] || 0])})[i]) < .01))`), true, p);
+  assert.equal(app('COMBINAISONS.every(c => specialDe(c[0]))'), true); // chaque combinaison a son geste à elle
 });

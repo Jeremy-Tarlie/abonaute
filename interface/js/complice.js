@@ -45,6 +45,7 @@ const MOTS = {
   surprise: ['Oh !', 'Toc toc ?', 'Bouh !'], cache: ['Coucou !'], regarde: ['Qui est là ?', 'Hmm…'], chatouille: ['Hihi !', 'Ça chatouille !', 'Arrête, hihi !'], danse: ['En rythme !'], pirouette: ['Et hop !'], topeG: ['Tope là !'], topeD: ['Tope là !'],
   coucou: ['Salut !', 'Coucou !'], jongle: ['Regarde ça !'], claquettes: ['Tagada !'], saut: ['Youpi !', 'Hop !'], marche: ['En route !'], reveil: ['Hein ? Quoi ?', 'Je dormais pas !'], tournis: ['Ça tourne…', 'Oh là là…'], fusee: ['3, 2, 1…'],
   surf: ['Ça glisse !'], peche: ['Ça mord !'], guitare: ['Un peu de musique !'], ballon: ['Regarde ça !'], balancoire: ['Plus haut !'], drapeau: ['Mission réussie !'],
+  envol: ['Décollage !'], creuse: ['Je creuse !'], chewing: ['Regarde ma bulle !'], ressort: ['Bip bip !'], repare: ['Je répare ça !'], teleporte: ['Téléportation !'],
   gigote: ['Hé !', 'Repose-moi !', 'Waaah !'], pose: ['Ouf !', 'Encore !'], ricane: ['Hihi !', 'Je vais lâcher !'], pedale: ['Je vole !'], adieu: ['Salut !'], admire: ['Elle est belle !'],
   panique: ['Alerte ! Budget dépassé !', 'Au secours, trop de dépenses !', 'On a dépassé le budget !'], soulage: ['Ouf, on tient le budget !', 'Bien joué, le budget est tenu !']
 };
@@ -71,7 +72,11 @@ function rendreJoueur(perso) {
     if (perso.dataset.humeur === 'inquiet' && derniereReponse !== 'panique' && Math.random() < .35) return faire(derniereReponse = 'panique');
     faire(choisir(p.y < 53 && Math.abs(p.x - 50) < 21 ? 'tete' : p.y > 74 ? 'pieds' : p.x < 35 ? 'mainG' : p.x > 65 ? 'mainD' : 'ventre'));
   };
-  const choisir = ou => derniereReponse = auHasard(REPONSES[ou].filter(n => n !== derniereReponse));
+  // Une fois sur quatre, le geste réservé à sa combinaison
+  const choisir = ou => {
+    const special = specialDe(perso.dataset.combinaison);
+    return derniereReponse = !tient && derniereReponse !== special && Math.random() < .25 ? special : auHasard(REPONSES[ou].filter(n => n !== derniereReponse));
+  };
 
   // Où il a été posé, par rapport à sa place de départ (dans le repère du personnage)
   let ou = { x: 0, y: 0 };
@@ -253,7 +258,7 @@ function interrompre(perso, nom) {
   rangerObjets(perso);
   (perso.anims || []).forEach(a => a.cancel());
   const duree = faireGeste(perso, nom, depuis), g = GESTES[nom];
-  if (g.eclat) setTimeout(() => { if (perso.isConnected && perso.geste === nom) eclater(perso, ...g.eclat, 9); }, duree * .3);
+  if (g.eclat) setTimeout(() => { if (perso.isConnected && perso.geste === nom) eclater(perso, ...g.eclat, 9); }, duree * (g.eclatA || .3));
   return duree;
 }
 

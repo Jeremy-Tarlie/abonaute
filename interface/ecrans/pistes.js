@@ -73,8 +73,8 @@ function famille() {
 // --- Mon abonaute ---------------------------------------------------------------
 function copain() {
   const scene = h('div', { class: 'scene copain-scene' }), n = nombreTrophees(), sous = h('p', { class: 'sous-total' });
-  const montrer = () => {
-    scene.replaceChildren(svg(390, 250, poussiere(50, 390, 250) + abonaute('translate(100 34) scale(1.9)', SALUE, { premier: 'coucou', humeur: humeur() }), '', ''));
+  const montrer = (premier = 'coucou') => {
+    scene.replaceChildren(svg(390, 250, poussiere(50, 390, 250) + abonaute('translate(100 50) scale(1.9)', SALUE, { premier, humeur: humeur() }), '', ''));
     animerAbonautes(scene);
   };
   montrer();
@@ -91,13 +91,13 @@ function copain() {
   const e = evenement(), fetesTenues = EVENEMENTS.filter(x => chasseFinie(x.cle) || (e && e.cle === x.cle)).map(x => [x.cle, x.tenue, 0, chasseFinie(x.cle) ? 'Gagnée' : `Prêtée : ${x.nom}`]);
   const etat = (faut, mot) => mot || (n >= faut ? (faut ? 'Débloquée' : 'Au départ') : `Encore ${pluriel(faut - n, 'trophée')}`);
   // Une grille de vignettes à choisir. regler change le réglage ; options dit ce que porte chaque vignette.
-  const grille = (liste, choisie, regler, options) => {
+  const grille = (liste, choisie, regler, options, geste = () => 'coucou') => {
     const boutons = liste.map(([cle, nom, faut, mot]) => {
       const b = h('button', { 'aria-pressed': String(choisie === cle), disabled: n < faut && '', onclick: () => {
         regler(cle);
         enregistrerReglages();
         boutons.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-        montrer();
+        montrer(geste(cle));
         habiller();
       } }, h('span', { class: 'vignette' }), h('b', {}, nom), h('small', {}, etat(faut, mot)));
       b.vignette = () => b.firstChild.replaceChildren(svg(100, 100, abonaute('translate(8 14) scale(.84)', SALUE, { ...options(cle), fige: true }), '', ''));
@@ -105,7 +105,7 @@ function copain() {
     });
     return boutons;
   };
-  const combinaisons = grille(COMBINAISONS, combinaisonDe(), cle => { reglages.combinaison = cle; }, cle => ({ combinaison: cle, tenue: '' }));
+  const combinaisons = grille(COMBINAISONS, combinaisonDe(), cle => { reglages.combinaison = cle; }, cle => ({ combinaison: cle, tenue: '' }), specialDe); // elle montre aussitôt son geste à elle
   const tenues = grille([...TENUES, ...fetesTenues], tenueDe(), cle => { reglages.tenue = cle || (e ? 'simple' : ''); }, cle => ({ tenue: cle }));
   const habiller = () => [...combinaisons, ...tenues].forEach(b => b.vignette());
   habiller();
