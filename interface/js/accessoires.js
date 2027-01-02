@@ -3,6 +3,7 @@
 //   ou : 'devant' ou 'derriere' lui (immobile), 'dos', 'ventre' ou 'tete' (suit cette partie), 'main' (au bout du bras droit)
 //   pas : ses poses [moment, x, y, angle, largeur, hauteur] ; trajet : t => les mêmes valeurs, pour un mouvement calculé
 //   visible : [début, fin]
+//   masque : rien ne se voit sous cette hauteur (ce qui sort d'un trou)
 
 const NOTE = `<path d="M0 0V-9L6.500 -11V-2" fill="none" stroke="#ffd25e" stroke-width="1.700" stroke-linejoin="round"/><ellipse cx="-1.700" cy="0" rx="2.400" ry="1.800" fill="#ffd25e"/><ellipse cx="4.800" cy="-2" rx="2.400" ry="1.800" fill="#ffd25e"/>`;
 const PLANETE = `<circle r="6" fill="#ff8f6b"/><path d="M-5.400 -2.600Q0 -.600 5.600 -2M-5.600 2Q-1 4 4.600 3.800" stroke="#e0603f" stroke-width="1.500" fill="none"/><ellipse rx="9.500" ry="2.700" fill="none" stroke="#ffd25e" stroke-width="1.600" transform="rotate(-18)"/>`;
@@ -74,12 +75,31 @@ Object.assign(GESTES, {
 
 // --- Un geste réservé à chaque combinaison (pour : sa clé) --------------------------
 
-const pivote = (P, decalage) => P.map(([t, a]) => [t, 9.6, 0, decalage - a, 1, 1]); // un objet tenu qui garde son angle quand le bras tourne
-const PELLE = [[.06, 5], [.16, -12], [.23, 34], [.29, 30], [.35, -12], [.42, 34], [.48, 30], [.54, -12], [.6, 34], [.65, 28]];
 const nuage = (t, x, y) => ({ ou: 'derriere', dessin: '<circle r="6" fill="#dfe4fb" opacity=".7"/><circle cx="5" cy="3" r="4" fill="#dfe4fb" opacity=".7"/>', visible: [t, t + .05], pas: [[t, x, y, 0, .4, .4], [t + .1, x, y + 3, 0, 1.3, 1.3]] });
-const motte = (t, x) => ({ ou: 'devant', dessin: '<circle r="2.300" fill="#8a6a45"/><circle cx="4" cy="-2" r="1.500" fill="#a9835a"/>', visible: [t, t + .09], trajet: rebonds([[t, 82, 88], [t + .11, x, 92]], [26], 1500) });
+// Explorateur : l'alien sort du cratère, y retourne, puis ressort pour de bon ; son bras suit
+const ALIEN = [[.4, 97, 126, 0], [.455, 97, 103, 0], [.49, 97, 103, 0], [.52, 97, 126, 0], [.56, 97, 126, 0], [.61, 97, 84, 0, .92, 1.1], [.65, 97, 90, 0, 1.06, .93], [.7, 97, 88, -5], [.76, 97, 88, 5], [.82, 97, 88, -5], [.88, 97, 88, 4], [.94, 97, 88, 0], [.99, 97, 126, 0]];
+const ASTEROIDE = [[0, 54, 104, 0, .8, .8], [.06, 54, 88, 0, 1, 1], [.96, 54, 88, 0, 1, 1], [1, 54, 104, 0, .8, .8]];
 const boulon = (t, x) => ({ ou: 'devant', dessin: '<path d="M-3 -1.700L0 -3.400L3 -1.700V1.700L0 3.400L-3 1.700z" fill="#e9b949"/><circle r="1.200" fill="#6d7789"/>', visible: [t, t + .15], trajet: rebonds([[t, 50, 50], [t + .17, x, 92]], [34], 2200) });
-const anneau = (t, x) => ({ ou: 'derriere', dessin: '<ellipse rx="20" ry="5" fill="none" stroke="#4fe3e0" stroke-width="2"/><ellipse rx="11" ry="2.700" fill="#4fe3e0" opacity=".45"/>', visible: [t, t + .09], pas: [[t, x, 90, 0, .2, .2], [t + .13, x, 90, 0, 1.3, 1.3]] });
+// Téléportation : une colonne de lumière, des grains qui montent ou descendent, et un éclat qui file d'un endroit à l'autre
+const colonne = (t, x) => ({ ou: 'derriere', visible: [t, t + .13], pas: [[t, x, 0, 0, .15, 1], [t + .06, x, 0, 0, 1, 1], [t + .12, x, 0, 0, 1, 1], [t + .17, x, 0, 0, .1, 1]],
+  dessin: '<path d="M-23 92V8Q0 -2 23 8V92z" fill="#4fe3e0" opacity=".13"/><path d="M-15 92V4Q0 -3 15 4V92z" fill="#4fe3e0" opacity=".16"/><path d="M-6 92V0H6V92z" fill="#d8fffe" opacity=".25"/><ellipse cy="92" rx="26" ry="6" fill="#4fe3e0" opacity=".35"/><ellipse cy="92" rx="26" ry="6" fill="none" stroke="#a6fffb" stroke-width="1.500"/>' });
+const GRAINS = ['M-14 78h3v3h-3zM9 84h2.500v2.500h-2.500zM-4 62h2.500v2.500h-2.500zM13 58h3v3h-3zM-17 44h2.500v2.500h-2.500zM3 40h3v3h-3zM-8 26h2.500v2.500h-2.500zM11 28h2v2h-2z', 'M2 82h2.500v2.500h-2.500zM-10 66h2v2h-2zM8 70h3v3h-3zM-18 60h2v2h-2zM-3 48h3v3h-3zM15 42h2v2h-2zM-12 34h3v3h-3zM5 22h2.500v2.500h-2.500z'];
+// sens : -1 quand il s'efface (les grains montent), 1 quand il réapparaît (ils se posent)
+const grains = (t, x, sens) => GRAINS.map((d, i) => ({ ou: 'devant', dessin: `<path d="${d}" fill="${i ? '#d8fffe' : '#4fe3e0'}"/>`, visible: [t + i * .015, t + .1],
+  pas: sens < 0 ? [[t, x, 4, 0, 1, 1], [t + .13, x, -26 - i * 16, 0, .55, 1.15]] : [[t, x, -30 - i * 16, 0, .55, 1.15], [t + .12, x, 2, 0, 1, 1]] }));
+const eclair = (t, de, a) => [0, 1, 2].map(i => ({ ou: 'devant', dessin: `<path d="M0 ${i - 7}Q1 -1 ${7 - i} 0Q1 1 0 ${7 - i}Q-1 1 ${i - 7} 0Q-1 -1 0 ${i - 7}z" fill="${i ? '#4fe3e0' : '#ffffff'}"/>`, visible: [t + i * .012, t + .07 + i * .012], trajet: rebonds([[t + i * .012, de, 40], [t + .085 + i * .012, a, 40]], [34], 400) }));
+const saute = (t, de, a) => [colonne(t, de), ...grains(t + .035, de, -1), ...eclair(t + .1, de, a), colonne(t + .15, a), ...grains(t + .155, a, 1)];
+// Câble : il part du vaisseau, qui ne bouge pas, et rejoint toujours son sac à dos
+const CABLE = [-9, 70];
+const relie = poses => {
+  const f = courbe([[0, 0, 0, 0, 1, 1], ...poses, [1, 0, 0, 0, 1, 1]]);
+  return t => {
+    const [x, y, angle] = f(t), r = angle * Math.PI / 180, dx = -19, dy = 6; // l'attache sur le sac, autour du centre du corps (50, 60)
+    const bx = 50 + x + dx * Math.cos(r) - dy * Math.sin(r) - CABLE[0], by = 60 + y + dx * Math.sin(r) + dy * Math.cos(r) - CABLE[1];
+    return [CABLE[0], CABLE[1], Math.atan2(by, bx) * 180 / Math.PI, Math.hypot(bx, by) / 40, 1 + .25 * Math.sin(2 * Math.PI * 2 * t)];
+  };
+};
+const SORTIE_ESPACE = [[.14, 2, -8, 7, 1, 1], [.3, 5, -12, 10, 1, 1], [.48, 2, -8, 6, 1, 1], [.66, 5, -12, 9, 1, 1], [.76, 0, -6, -6, 1, 1], [.88, 3, -7, 3, 1, 1]];
 
 Object.assign(GESTES, {
   envol: { duree: 5000, pour: '', finCorps: 360, // son sac à dos s'allume : un looping complet
@@ -90,26 +110,36 @@ Object.assign(GESTES, {
       nuage(.16, 34, 92), nuage(.17, 62, 92), nuage(.36, 62, 66), nuage(.5, 66, 22), nuage(.62, 34, 4), nuage(.74, 12, 34)
     ] },
 
-  creuse: { duree: 5600, pour: 'explorateur', // trois coups de pelle, et un cristal sort du sol
-    epauleD: [...PELLE, [.76, -62], [.94, -58]], epauleG: [[.16, 170], [.23, 120], [.35, 170], [.42, 120], [.54, 170], [.6, 120], [.76, 236], [.94, 228]],
-    corps: [[.16, -2, -3, -6], [.23, 3, 4, 9, 1.04, .94], [.35, -2, -3, -6], [.42, 3, 4, 9, 1.04, .94], [.54, -2, -3, -6], [.6, 3, 5, 9, 1.05, .92], [.68, 0, 3, 3], [.77, 0, -13, 0, .96, 1.06], [.86, 0, 3, 0, 1.06, .92]],
-    jambeG: [[.23, 122], [.35, 108], [.42, 122], [.54, 108], [.6, 124], [.77, 134], [.86, 114]], jambeD: [[.23, 64], [.35, 72], [.42, 64], [.54, 72], [.6, 62], [.77, 46], [.86, 66]], visage: [[.14, 3, 2.5], [.66, 3, 2.5], [.78, 3, -2.5], [.94, 2, -2]], oh: [.63, .74], joie: [.75, .96],
+  decouvre: { duree: 7600, pour: 'explorateur', // il suit sa carte jusqu'à un cratère : un alien en sort, et lui offre un cristal
+    corps: [[.07, 0, 0, 0], [.13, -2, -2, -3], [.18, 0, 1, 2], [.24, -2, -2, -3], [.3, 0, 1, 0], [.37, -2, 0, -5], [.44, 2, 1, 6], [.53, 2, 1, 6], [.6, -4, -15, -7, .96, 1.07], [.645, -4, 3, -3, 1.06, .92], [.7, -2, 0, 2], [.78, 0, 0, -2], [.84, 0, 3, 0, 1.05, .93], [.89, 0, -11, 0, .96, 1.06], [.94, 0, 2, 0, 1.05, .94]],
+    epauleG: [[.06, 105], [.3, 105], [.37, 140], [.53, 135], [.6, 240], [.67, 150], [.84, 145], [.89, 238], [.96, 215]], coudeG: [[.06, -60], [.3, -60], [.37, 0]],
+    epauleD: [[.06, 75], [.3, 75], [.36, -8], [.53, -8], [.6, -60], [.66, -38], [.8, -38], [.87, -58], [.96, -50]], coudeD: [[.06, 60], [.3, 60], [.36, -92], [.53, -92], [.6, 0], [.66, 30], [.7, -35], [.74, 30], [.78, -20], [.84, 0]],
+    jambeG: [[.13, 135], [.18, 105], [.24, 135], [.3, 108], [.6, 138], [.66, 112], [.89, 132], [.95, 112]], jambeD: [[.13, 72], [.18, 45], [.24, 72], [.3, 72], [.6, 42], [.66, 68], [.89, 48], [.95, 68]],
+    tete: [[.07, 4], [.3, 4], [.37, -8], [.44, 10], [.53, 10], [.6, -8], [.7, 8], [.84, 4], [.89, 0]], visage: [[.06, 0, 3], [.13, -2, 3], [.2, 2, 3], [.3, 0, 3], [.37, -4, 0], [.44, 4, 1.5], [.53, 4, 2], [.6, 3, 0], [.84, 4, -1], [.9, 2, -3]], oh: [.455, .67], joie: [.68, .97],
     objets: [
-      { ou: 'devant', visible: [.2, .92], pas: [[.2, 84, 94, 0, .2, .2], [.25, 84, 94, 0, .6, .6], [.4, 84, 94, 0, .6, .6], [.45, 84, 94, 0, .8, .8], [.58, 84, 94, 0, .8, .8], [.63, 84, 94, 0, 1, 1], [.92, 84, 94, 0, 1, 1]], dessin: '<path d="M-17 1Q-11 -8 -3 -6Q3 -10 9 -5Q15 -4 17 1z" fill="#8a6a45"/><path d="M-8 -3.500h3M3 -5h3.500M8 -1.500h3" stroke="#5e4129" stroke-width="1.500" stroke-linecap="round"/>' },
-      { ou: 'main', visible: [.03, .66], pas: pivote(PELLE, -6), dessin: '<path d="M0 -11V19" stroke="#a9703f" stroke-width="2.600" stroke-linecap="round"/><path d="M-4 -12H4" stroke="#5e4129" stroke-width="3" stroke-linecap="round"/><path d="M-5.500 17H5.500V25Q5 30 0 32Q-5 30 -5.500 25z" fill="#c5cad6"/><path d="M0 19V28" stroke="#8e96a8" stroke-width="1.300" stroke-linecap="round"/>' },
-      motte(.25, 108), motte(.44, 66), motte(.62, 106),
-      { ou: 'devant', visible: [.64, .95], pas: [[.64, 84, 90, -20, .3, .3], [.74, 82, 16, 14, 1.15, 1.15], [.8, 79, 27, 0, 1, 1], [.95, 79, 26, 0, 1, 1]], dessin: '<circle r="13" fill="#7ff0ea" opacity=".18"/><path d="M0 -10L7 -3L4 9H-4L-7 -3z" fill="#4fd0d8"/><path d="M0 -10L-7 -3L-4 9L-1 -2z" fill="#a6f6f1"/><path d="M0 -10L7 -3L-1 -2z" fill="#7ff0ea"/>' }
-    ], eclat: [82, 22], eclatA: .76 },
+      { ou: 'derriere', visible: [0, .96], pas: ASTEROIDE, dessin: '<path d="M-66 4Q-60 -3 -40 -2Q0 -4 44 -2Q64 -3 70 4Q68 16 46 21Q10 29 -30 23Q-62 18 -66 4z" fill="#4b5599"/><path d="M-66 4Q-60 -3 -40 -2Q0 -4 44 -2Q64 -3 70 4Q40 9 0 8Q-44 9 -66 4z" fill="#6f79bd"/><ellipse cx="43" cy="2.600" rx="17" ry="4.600" fill="#8f99d8"/><ellipse cx="43" cy="3" rx="14" ry="3.400" fill="#1a1f4d"/><circle cx="-34" cy="14" r="4" fill="#3c4584"/><circle cx="-8" cy="17" r="2.600" fill="#3c4584"/>' },
+      // sa carte, tenue à deux mains
+      { ou: 'ventre', visible: [.03, .32], pas: [[.03, 50, 70, 0, .2, .2], [.07, 50, 65, 0, 1, 1], [.13, 50, 64, -2, 1, 1], [.2, 50, 65, 2, 1, 1], [.3, 50, 65, 0, 1, 1], [.34, 50, 72, 0, .1, .5]], dessin: '<path d="M-19 -10L-7 -12L7 -10L19 -12V9L7 11L-7 9L-19 11z" fill="#f3e3bd"/><path d="M-7 -12L7 -10V11L-7 9z" fill="#e3cd9a"/><path d="M-15 5Q-11 -3 -6 1T4 1Q8 2 10 -3" fill="none" stroke="#8a6a45" stroke-width="1.400" stroke-dasharray="2.200 1.800"/><path d="M10 -7.500L14.500 -3M14.500 -7.500L10 -3" stroke="#d8433f" stroke-width="1.900" stroke-linecap="round"/><path d="M-15 -7l3 -.500M-1 6.500h4" stroke="#4fae86" stroke-width="1.500" stroke-linecap="round"/><circle cx="-19.500" cy="1" r="4.600" fill="#5b6796"/><circle cx="19.500" cy="0" r="4.600" fill="#5b6796"/><path d="M-20 -1.500h3M-20 1.500h3M17 -2.500h3M17 .500h3" stroke="#3b4468" stroke-width=".9" stroke-linecap="round"/>' },
+      // le bras de l'alien, qui salue puis lance le cristal
+      { ou: 'devant', masque: 95, visible: [.4, .98], pas: [[.4, 105, 116, 30], [.56, 105, 116, 30], [.61, 105, 72, -50], [.65, 106, 78, -20], [.69, 106, 76, -65], [.73, 106, 76, -25], [.77, 106, 76, -65], [.8, 106, 76, -20], [.84, 106, 75, -80], [.94, 106, 76, -40], [.99, 105, 116, 0]].map(e => [...e, 1, 1]), dessin: '<path d="M0 0H10" stroke="#5cc47c" stroke-width="5" stroke-linecap="round"/><circle cx="11" r="3.400" fill="#7ddf9a"/>' },
+      { ou: 'devant', masque: 95, visible: [.4, .98], pas: ALIEN.map(e => e.length > 4 ? e : [...e, 1, 1]), dessin: '<path d="M-5 -27Q-7 -33 -9 -35M5 -27Q7 -33 9 -35" stroke="#5cc47c" stroke-width="1.800" stroke-linecap="round" fill="none"/><circle cx="-9.300" cy="-36" r="2.500" fill="#ffd25e"/><circle cx="9.300" cy="-36" r="2.500" fill="#ffd25e"/><path d="M-10 12V-14Q-12 -29 0 -29Q12 -29 10 -14V12z" fill="#7ddf9a"/><path d="M5 -28Q12 -25 10 -14V12H4Q8 -8 5 -28z" fill="#5cc47c"/><ellipse cy="0" rx="5.500" ry="7" fill="#c9f5d6"/><circle cx="-4" cy="-19" r="3.700" fill="#ffffff"/><circle cx="4" cy="-19" r="3.700" fill="#ffffff"/><circle cx="-4.300" cy="-19" r="2" fill="#14142b"/><circle cx="3.700" cy="-19" r="2" fill="#14142b"/><circle cx="-3.600" cy="-19.800" r=".7" fill="#ffffff"/><circle cx="4.400" cy="-19.800" r=".7" fill="#ffffff"/><path d="M-3 -12.500Q0 -9.500 3 -12.500" stroke="#2d7a5a" stroke-width="1.500" stroke-linecap="round" fill="none"/><ellipse cx="-7.300" cy="-14" rx="1.600" ry="1" fill="#ff8fa3"/><ellipse cx="7.300" cy="-14" rx="1.600" ry="1" fill="#ff8fa3"/>' },
+      // l'avant du cratère, qui cache l'alien tant qu'il est dedans
+      { ou: 'devant', visible: [0, .96], pas: ASTEROIDE, dessin: '<path d="M26 2.600Q28 6.600 43 6.700Q58 6.600 60 2.600Q61 7 54 9Q43 10.500 32 9Q25 7 26 2.600z" fill="#8f99d8"/><path d="M31 8.200Q43 10 55 8.200L67.500 9Q63 17 46 21Q36 23.500 26 24.500L24 8z" fill="#4b5599"/><circle cx="36" cy="16" r="3" fill="#3c4584"/><circle cx="53" cy="13.500" r="1.800" fill="#3c4584"/>' },
+      // le cristal passe de main en main
+      { ou: 'devant', visible: [.79, .96], trajet: t => t < .8 ? [112, 66, -10, .3, .3] : t < .87 ? rebonds([[.8, 112, 66], [.87, 75, 30]], [18], 0)(t).slice(0, 2).concat((t - .8) * 5100, .9, .9) : [74 + 2 * Math.sin((t - .87) * 60), t < .93 ? 30 - 12 * Math.sin(Math.PI * (t - .87) / .06) : 30, 357, 1, 1], dessin: '<circle r="13" fill="#7ff0ea" opacity=".18"/><path d="M0 -10L7 -3L4 9H-4L-7 -3z" fill="#4fd0d8"/><path d="M0 -10L-7 -3L-4 9L-1 -2z" fill="#a6f6f1"/><path d="M0 -10L7 -3L-1 -2z" fill="#7ff0ea"/>' }
+    ], eclat: [75, 26], eclatA: .875 },
 
-  chewing: { duree: 5000, pour: 'tete', // une bulle de chewing-gum qui gonfle, et éclate dans le casque
-    tete: [[.06, 3], [.12, -3], [.18, 3], [.3, -2], [.5, -4], [.7, -7], [.745, 9], [.8, 0]], visage: [[.3, 0, .5], [.7, 0, 0]], corps: [[.3, 0, 1], [.38, 0, 2, 0, 1.02, .97], [.5, 0, -1], [.58, 0, 1, 0, 1.02, .97], [.71, 0, -4, 0, .97, 1.05], [.75, 0, 5, 0, 1.07, .9], [.82, -2, 1, -4], [.87, 2, 1, 4], [.92, -1, 1, -2]],
-    epauleG: [[.3, 140], [.68, 122], [.75, 235], [.84, 110], [.94, 112]], epauleD: [[.3, 40], [.68, 58], [.75, -55], [.84, 70], [.94, 68]], coudeG: [[.77, 0], [.84, -85], [.94, -85]], coudeD: [[.77, 0], [.84, 85], [.94, 85]], jambeG: [[.7, 106], [.75, 128], [.84, 110]], jambeD: [[.7, 74], [.75, 52], [.84, 70]],
-    oh: [.13, .78], joie: [.8, .97],
+  chewing: { duree: 6200, pour: 'tete', // il mâche, gonfle une bulle, elle éclate et se colle partout dans le casque ; il la ravale et recommence à mâcher
+    tete: [[.05, 3], [.1, -3], [.15, 2], [.25, -2], [.45, -4], [.57, -7], [.605, 9], [.66, 0], [.7, 6], [.74, -6], [.78, 0], [.84, -3], [.9, 3], [.95, 0]], visage: [[.25, 0, .5], [.57, 0, 0], [.63, 0, 1.5], [.78, 0, 1.5], [.86, 0, 0]],
+    corps: [[.25, 0, 1], [.33, 0, 2, 0, 1.02, .97], [.41, 0, -1], [.48, 0, 1, 0, 1.02, .97], [.58, 0, -4, 0, .97, 1.05], [.615, 0, 5, 0, 1.07, .9], [.67, 0, 0], [.74, 0, -1, 0, .98, 1.03], [.8, 0, 2, 0, 1.03, .97], [.88, 0, 0]],
+    epauleG: [[.25, 140], [.56, 122], [.61, 235], [.69, 140], [.8, 130], [.92, 195]], epauleD: [[.25, 40], [.56, 58], [.61, -55], [.69, 40], [.8, 50], [.92, -30]], jambeG: [[.57, 106], [.61, 128], [.7, 110]], jambeD: [[.57, 74], [.61, 52], [.7, 70]],
+    oh: [.1, .84], joie: [.85, .98],
     objets: [
-      { ou: 'tete', visible: [.13, .715], pas: [[.13, 50, 40, 0, .1, .1], [.28, 50, 40.5, 0, .42, .42], [.35, 50, 40.5, 0, .36, .36], [.49, 50, 41, 0, .75, .75], [.55, 50, 41, 0, .68, .68], [.71, 50, 41, 0, 1.15, 1.15], [.73, 50, 41, 0, 1.45, 1.45]], dessin: '<circle r="9" fill="#ff8fc8" opacity=".94"/><path d="M-5.500 -2.500Q-4.500 -6 -1 -6.500" stroke="#ffffff" stroke-width="1.700" stroke-linecap="round" fill="none"/><circle cx="2.300" cy="-5.800" r=".9" fill="#ffffff"/>' },
-      { ou: 'tete', visible: [.72, .86], pas: [[.72, 50, 38, 0, .4, .4], [.75, 50, 38, 0, 1.1, 1.1], [.79, 50, 39, 0, 1, 1], [.92, 50, 44, 0, .9, 1.1]], dessin: '<g fill="#ff8fc8"><path d="M-12 -7Q-8 -12 -5 -8Q-7 -3 -11 -3z"/><path d="M8 -10Q13 -9 12 -4Q8 -3 7 -6z"/><path d="M-9 7Q-4 4 -2 9Q-5 13 -9 11z"/><path d="M5 6Q11 4 11 9Q8 13 4 10z"/><circle cx="-14" cy="3" r="1.700"/><circle cx="14" cy="2" r="2"/><circle cx="1" cy="-13" r="1.700"/></g>' }
+      { ou: 'tete', visible: [.1, .588], pas: [[.1, 50, 40, 0, .1, .1], [.22, 50, 40.5, 0, .42, .42], [.28, 50, 40.5, 0, .36, .36], [.39, 50, 41, 0, .75, .75], [.45, 50, 41, 0, .68, .68], [.575, 50, 41, 0, 1.2, 1.2], [.6, 50, 41, 0, 1.5, 1.5]], dessin: '<circle r="9" fill="#ff8fc8" opacity=".94"/><path d="M-5.500 -2.500Q-4.500 -6 -1 -6.500" stroke="#ffffff" stroke-width="1.700" stroke-linecap="round" fill="none"/><circle cx="2.300" cy="-5.800" r=".9" fill="#ffffff"/>' },
+      // collé au visage et à la vitre, puis aspiré vers la bouche
+      { ou: 'tete', visible: [.585, .84], pas: [[.585, 50, 40.5, 0, 1.1, 1.1], [.61, 50, 40.5, 0, 1.25, 1.2], [.64, 50, 41, 0, 1.15, 1.15], [.7, 50, 41.5, 3, 1.13, 1.2], [.75, 50, 41, -3, .8, .85], [.8, 50, 40.5, 2, .4, .45], [.85, 50, 40, 0, .08, .08]], dessin: '<path d="M0 -6Q2.500 -6.500 3.500 -10Q5 -12.500 7 -10.500Q8 -8 6 -5Q9 -4 12 -6Q15 -6.500 14.500 -3.500Q12 -1 8.500 0Q10 3 13.500 4Q15 7 12 7.500Q8 7 5.500 5Q4 8 4 10.500Q1.500 13 0 10Q0 7 -2 5.500Q-5 8 -8.500 8.500Q-12 8 -10.500 5Q-8 3 -7 .500Q-11 0 -14 -1.500Q-15.500 -4.500 -12.500 -5Q-9 -4.500 -6 -4Q-7.500 -7.500 -8 -10.500Q-6.500 -13 -4.500 -10.500Q-3 -7 0 -6z" fill="#ff8fc8" opacity=".95"/><path d="M-4 -2.500Q-1 -4 2 -3M8 -3.500L11 -4.500" stroke="#ffd0e8" stroke-width="1.300" stroke-linecap="round" fill="none"/>' },
+      { ou: 'tete', visible: [.59, .76], pas: [[.59, 50, 36, 0, .7, .7], [.62, 50, 35, 0, 1, 1], [.68, 50, 35.5, 0, 1, 1], [.78, 50, 40, 0, .15, .15]], dessin: '<g fill="#ff8fc8"><circle cx="-14" cy="-7" r="2"/><circle cx="14.500" cy="-5" r="2.300"/><circle cx="2" cy="-15" r="1.800"/><circle cx="-9" cy="-12" r="1.300"/><circle cx="10" cy="-12" r="1.300"/></g>' }
     ] },
-
   ressort: { duree: 5200, pour: 'retro', // robot : des gestes raides, puis sa tête part sur un ressort
     corps: [[.06, 0, 0, -5], [.11, 0, 0, -5], [.15, 0, 0, 5], [.2, 0, 0, 5], [.24, 0, 0, 0], [.3, 0, 5, 0, 1.07, .9], [.36, 0, -4, 0, .97, 1.05], [.44, 0, 1], [.7, 0, 1], [.75, 0, 6, 0, 1.09, .87], [.82, 0, -2, 0, .98, 1.03], [.88, 0, 0]],
     tete: [[.06, 10], [.11, 10], [.15, -10], [.2, -10], [.24, 0], [.3, 0, 0, 3], [.37, 0, 0, -30], [.43, 16, 3, -20], [.49, -18, -3, -27], [.55, 15, 3, -21], [.61, -12, -2, -26], [.68, 0, 0, -23], [.74, 0, 0, 4], [.79, 0, 0, -3], [.84, 0, 0, 0]],
@@ -120,21 +150,24 @@ Object.assign(GESTES, {
       boulon(.33, 8), boulon(.34, 96), boulon(.37, 104)
     ] },
 
-  repare: { duree: 6000, pour: 'vraie', // en sortie dans l'espace, relié par un câble, il répare un satellite
-    corps: [[.12, -8, -8, 7, 1, 1], [.3, -6, -13, 10], [.48, -9, -9, 6], [.66, -6, -13, 9], [.76, -10, -6, -6], [.87, -3, -9, 4]], tete: [[.14, 5], [.68, 7], [.78, -6], [.9, 0]],
-    epauleD: [[.12, -38], [.68, -38], [.78, -58], [.92, -48]], coudeD: [[.14, 10], [.2, 42], [.26, 8], [.32, 42], [.38, 8], [.44, 42], [.5, 8], [.56, 42], [.62, 8], [.7, 0]], epauleG: [[.15, 170], [.35, 155], [.55, 172], [.7, 160], [.79, 238], [.92, 222]],
-    jambeG: [[.15, 124], [.35, 112], [.55, 126], [.79, 134], [.92, 112]], jambeD: [[.15, 84], [.35, 70], [.55, 86], [.79, 46], [.92, 68]], visage: [[.14, 4, -2], [.9, 4, -2]], oh: [.66, .74], joie: [.75, .96],
+  repare: { duree: 6400, pour: 'vraie', // sorti de son vaisseau, relié par un câble, il revisse le panneau tordu d'un satellite
+    corps: SORTIE_ESPACE, tete: [[.14, 5], [.64, 7], [.78, -6], [.9, 0]],
+    epauleD: [[.14, -18], [.62, -18], [.66, -28], [.78, -58], [.92, -48]], coudeD: [[.16, 8], [.22, 34], [.28, 4], [.34, 34], [.4, 4], [.46, 34], [.52, 4], [.58, 34], [.64, 0]], epauleG: [[.15, 170], [.35, 155], [.55, 172], [.68, 160], [.78, 238], [.92, 222]],
+    jambeG: [[.15, 124], [.35, 112], [.55, 126], [.79, 134], [.92, 112]], jambeD: [[.15, 84], [.35, 70], [.55, 86], [.79, 46], [.92, 68]], visage: [[.14, 4, 0], [.62, 4, 0], [.72, 4, -2], [.9, 3, -2]], oh: [.62, .7], joie: [.71, .96],
     objets: [
-      { ou: 'dos', visible: [.03, .94], pas: [[.03, 30, 66, 0, .2, .2], [.1, 30, 66, 4, 1, 1], [.3, 30, 66, -7, 1, 1], [.5, 30, 66, 6, 1, 1], [.7, 30, 66, -6, 1, 1], [.92, 30, 66, 3, 1, 1], [.98, 30, 66, 0, .2, .2]], dessin: '<path d="M0 0Q-16 2 -18 15T-38 34" fill="none" stroke="#aaa396" stroke-width="3" stroke-linecap="round"/><path d="M0 0Q-16 2 -18 15T-38 34" fill="none" stroke="#f6f4ee" stroke-width="1.500" stroke-linecap="round"/><circle cx="-38" cy="34" r="3" fill="none" stroke="#8e96a8" stroke-width="2"/>' },
-      { ou: 'derriere', visible: [.03, .94], pas: [[.03, 124, 14, 30, .6, .6], [.12, 98, 27, 12, 1, 1], [.4, 98, 25, 9, 1, 1], [.66, 98, 27, 13, 1, 1], [.92, 98, 25, 10, 1, 1], [1, 122, 4, 30, .6, .6]], dessin: '<path d="M0 -12V-16M0 12V16" stroke="#c5cad6" stroke-width="2.500"/><path d="M-7 -32H7V-16H-7zM-7 16H7V32H-7z" fill="#3f6fd1"/><path d="M-7 -24H7M0 -32V-16M-7 24H7M0 16V32" stroke="#9dbcf5" stroke-width=".9"/><rect x="-9" y="-12" width="18" height="24" rx="3" fill="#e9b949"/><path d="M4 -12H6Q9 -12 9 -9V9Q9 12 6 12H4z" fill="#b98a1e"/><rect x="-5.500" y="-1" width="8" height="8" rx="1.500" fill="#6d5131"/><path d="M9 0H14M14 -5Q19 0 14 5z" stroke="#c5cad6" stroke-width="1.600" fill="#eef2f8"/><circle cx="-1.500" cy="-6.500" r="2.600" fill="#d8433f"/>' },
-      { ou: 'derriere', visible: [.68, .94], pas: [[.66, 98, 27, 13, 1, 1], [.92, 98, 25, 10, 1, 1], [1, 122, 4, 30, .6, .6]], dessin: '<circle cx="-1.500" cy="-6.500" r="6" fill="#7df0a0" opacity=".35"/><circle cx="-1.500" cy="-6.500" r="2.800" fill="#4fd07f"/>' },
+      { ou: 'derriere', visible: [.01, .94], pas: [[.01, -50, 70, 0, 1, 1], [.1, -9, 70, 0, 1, 1], [.92, -9, 70, 0, 1, 1], [1, -50, 70, 0, 1, 1]], dessin: '<path d="M-58 -12L-67 -17V17L-58 12z" fill="#4a58c4"/><path d="M-46 -27H-16Q-5 -25 -3 -13V13Q-5 25 -16 27H-46Q-60 22 -60 0Q-60 -22 -46 -27z" fill="#eef1fb"/><path d="M-58.500 10H-3.200V13Q-5 25 -16 27H-46Q-56 23.500 -58.500 10z" fill="#c3cbf3"/><path d="M-46 -27H-16Q-10 -26 -7 -21.500H-53.500Q-50.500 -25.500 -46 -27z" fill="#ff7a59"/><path d="M-20 -24V26" stroke="#a9b5f7" stroke-width="1.200"/><circle cx="-33" cy="-5" r="8.500" fill="#6677e8"/><circle cx="-33" cy="-5" r="6.300" fill="#ffe9a8"/><path d="M-37 -7Q-36 -9.500 -33 -10" stroke="#ffffff" stroke-width="1.400" stroke-linecap="round" fill="none"/><rect x="-5" y="-9" width="5" height="18" rx="2" fill="#6677e8"/><circle r="3" fill="#ffd25e" stroke="#8e96a8" stroke-width="1.500"/>' },
+      { ou: 'derriere', visible: [.07, .92], trajet: relie(SORTIE_ESPACE), dessin: '<path d="M0 0C8 9 14 9 20 3S33 -5 40 0" fill="none" stroke="#8e96a8" stroke-width="3" stroke-linecap="round"/><path d="M0 0C8 9 14 9 20 3S33 -5 40 0" fill="none" stroke="#f6f4ee" stroke-width="1.600" stroke-linecap="round"/>' },
+      // le panneau du bas, tordu, qu'il remet droit
+      { ou: 'derriere', visible: [.03, .94], pas: [[.03, 131, 40, 30, .8, .8], [.12, 105, 42, -34, 1, 1], [.22, 105, 42, -28, 1, 1], [.28, 105, 42, -31, 1, 1], [.34, 105, 42, -20, 1, 1], [.4, 105, 42, -23, 1, 1], [.46, 105, 42, -11, 1, 1], [.52, 105, 42, -13, 1, 1], [.58, 105, 42, -2, 1, 1], [.64, 105, 42, 0, 1, 1], [.92, 105, 42, 0, 1, 1], [1, 131, 30, 0, .8, .8]], dessin: '<path d="M0 0V5" stroke="#c5cad6" stroke-width="2.500"/><path d="M-7 5H7V23H-7z" fill="#3f6fd1"/><path d="M-7 14H7M0 5V23" stroke="#9dbcf5" stroke-width=".9"/>' },
+      { ou: 'derriere', visible: [.03, .94], pas: [[.03, 131, 28, 0, .8, .8], [.12, 105, 30, 0, 1, 1], [.92, 105, 30, 0, 1, 1], [1, 131, 18, 0, .8, .8]], dessin: '<path d="M0 -12V-16" stroke="#c5cad6" stroke-width="2.500"/><path d="M-7 -34H7V-16H-7z" fill="#3f6fd1"/><path d="M-7 -25H7M0 -34V-16" stroke="#9dbcf5" stroke-width=".9"/><rect x="-9" y="-12" width="18" height="24" rx="3" fill="#e9b949"/><path d="M4 -12H6Q9 -12 9 -9V9Q9 12 6 12H4z" fill="#b98a1e"/><rect x="-5.500" y="-1" width="8" height="6" rx="1.500" fill="#6d5131"/><circle cy="12" r="2.600" fill="#c5cad6" stroke="#6d7587" stroke-width="1"/><circle cx="-1.500" cy="-6.500" r="2.600" fill="#d8433f"/>' },
+      { ou: 'derriere', visible: [.66, .94], pas: [[.66, 105, 30, 0, 1, 1], [.92, 105, 30, 0, 1, 1], [1, 131, 18, 0, .8, .8]], dessin: '<circle cx="-1.500" cy="-6.500" r="6" fill="#7df0a0" opacity=".35"/><circle cx="-1.500" cy="-6.500" r="2.800" fill="#4fd07f"/>' },
       { ou: 'main', visible: [.04, .95], pas: [[.04, 9.6, 0, 0, .3, .3], [.1, 9.6, 0, 0, 1, 1], [.94, 9.6, 0, 0, 1, 1]], dessin: '<path d="M-3 0H11" stroke="#8e96a8" stroke-width="3" stroke-linecap="round"/><path d="M17 -3.500Q12 -5.500 10.500 0Q12 5.500 17 3.500" stroke="#c5cad6" stroke-width="3" fill="none" stroke-linecap="round"/>' }
-    ], eclat: [88, 24], eclatA: .68 },
-
-  teleporte: { duree: 5000, pour: 'futuriste', // il se change en rayon de lumière et réapparaît ailleurs
-    corps: [[.08, 0, 4, 0, 1.07, .9], [.14, 0, -7, 0, .06, 1.4], [.17, 0, -7, 0, .06, 1.4], [.22, -28, -7, 0, .06, 1.4], [.28, -28, 1, 0, 1.06, .95], [.32, -28, 0], [.41, -28, 3, 0, 1.07, .9], [.47, -28, -7, 0, .06, 1.4], [.5, -28, -7, 0, .06, 1.4], [.55, 28, -7, 0, .06, 1.4], [.61, 28, 1, 0, 1.06, .95], [.65, 28, 0], [.74, 28, 3, 0, 1.07, .9], [.8, 28, -7, 0, .06, 1.4], [.83, 28, -7, 0, .06, 1.4], [.88, 0, -7, 0, .06, 1.4], [.94, 0, 1, 0, 1.06, .95]],
-    epauleG: [[.08, 125], [.2, 125], [.28, 236], [.41, 228], [.55, 130], [.7, 126], [.85, 165]], epauleD: [[.08, 55], [.2, 50], [.41, 54], [.55, -56], [.7, -50], [.85, 10]], jambeG: [[.2, 108], [.28, 128], [.41, 120], [.55, 100], [.74, 100]], jambeD: [[.2, 72], [.28, 76], [.41, 76], [.55, 50], [.74, 56]], tete: [[.2, 0], [.28, -8], [.41, -6], [.55, 8], [.74, 6], [.85, 0]], joie: [.24, .96],
-    objets: [anneau(.09, 50), anneau(.2, 22), anneau(.42, 22), anneau(.53, 78), anneau(.75, 78), anneau(.86, 50)] }
+    ], eclat: [105, 40], eclatA: .66 },
+  teleporte: { duree: 6000, pour: 'futuriste', // il se dissout en grains de lumière, qui filent et le reforment plus loin
+    corps: [[.06, 0, 3, 0, 1.03, .96], [.12, 0, -2, 0, .98, 1.03], [.18, 0, -9, 0, .93, 1.08], [.2, 0, -9, 0, .93, 1.08], [.215, 36, -9, 0, .93, 1.08], [.24, 36, -9, 0, .93, 1.08], [.33, 36, 2, 0, 1.04, .96], [.38, 36, 0], [.44, 36, -2, 4], [.5, 36, 0, -3], [.56, 36, 2, 0, 1.03, .96], [.62, 36, -2, 0, .98, 1.03], [.68, 36, -9, 0, .93, 1.08], [.7, 36, -9, 0, .93, 1.08], [.715, 0, -9, 0, .93, 1.08], [.74, 0, -9, 0, .93, 1.08], [.83, 0, 2, 0, 1.04, .96], [.9, 0, 0]],
+    opacite: [[.11, 1], [.18, 0], [.25, 0], [.32, 1], [.61, 1], [.68, 0], [.75, 0], [.82, 1]],
+    epauleG: [[.06, 130], [.18, 112], [.3, 120], [.4, 226], [.5, 212], [.58, 130], [.8, 120], [.9, 200]], epauleD: [[.06, 50], [.18, 68], [.3, 60], [.4, -46], [.5, -32], [.58, 50], [.8, 60], [.9, -40]], jambeG: [[.18, 98], [.33, 116], [.42, 108], [.68, 98], [.83, 116]], jambeD: [[.18, 82], [.33, 64], [.42, 72], [.68, 82], [.83, 64]], tete: [[.32, 0], [.4, -9], [.5, 9], [.58, 0]], visage: [[.32, 0, 0], [.4, -4, 0], [.5, 4, 0], [.58, 0, 0]], dodo: [.07, .31], joie: [.5, .97],
+    objets: [...saute(.05, 50, 86), ...saute(.55, 86, 50)] },
 });
 const specialDe = combinaison => Object.keys(GESTES).find(n => GESTES[n].pour === combinaison);
 
@@ -142,12 +175,14 @@ function rangerObjets(perso) {
   (perso.objets || []).forEach(e => e.remove());
   perso.objets = null;
 }
+let masques = 0;
 function sortirObjets(perso, g) {
   const corps = perso.querySelector('[data-p=corps]'), [tissu, gant, revers] = perso.dataset.couleurs.split(' ');
   const L = perso.objets = g.objets.map(o => {
     const dedans = o.etoile ? `<g transform="translate(0 44)">${etoile(0, 0, 9)}</g>`
       : o.main ? `<path d="M66 61L57 66" stroke="${tissu}" stroke-width="8.500" stroke-linecap="round"/><path d="M58.500 61.500L61.500 69" stroke="${revers}" stroke-width="2.600" stroke-linecap="round"/><circle cx="54" cy="67" r="4.800" fill="${gant}"/>` : o.dessin;
-    const e = svg(1, 1, `<g pointer-events="none" opacity="0">${dedans}</g>`, '').firstChild;
+    const cle = o.masque && 'masque' + ++masques;
+    const e = svg(1, 1, `<g pointer-events="none"${cle ? ` clip-path="url(#${cle})"` : ''}>${cle ? `<clipPath id="${cle}"><path d="M-100 -100H250V${o.masque}H-100z"/></clipPath>` : ''}<g opacity="0">${dedans}</g></g>`, '').firstChild;
     if (o.ou === 'main') perso.querySelector('[data-p=coudeD]').prepend(e);
     else if (o.ou === 'dos') corps.prepend(e);
     else if (o.ou === 'ventre') corps.insertBefore(e, perso.querySelector('[data-p=tete]'));
@@ -156,9 +191,12 @@ function sortirObjets(perso, g) {
     else perso.append(e);
     const P = o.pas && [...(o.pas[0][0] > 0 ? [[0, ...o.pas[0].slice(1)]] : []), ...o.pas, ...(o.pas[o.pas.length - 1][0] < 1 ? [[1, ...o.pas[o.pas.length - 1].slice(1)]] : [])];
     const f = o.trajet || courbe(P), [a, b] = o.visible, fondu = 130 / g.duree;
-    e.animate(echantillons(g.duree, P ? P.map(x => x[0]) : [], t => ({
+    const images = echantillons(g.duree, [a, Math.min(1, b + fondu), ...(P ? P.map(x => x[0]) : [])], t => ({
       transform: bouge(...f(t)) + (o.vent ? ` skewY(${arrondi(7 * Math.sin(2 * Math.PI * 4 * t))}deg) scaleX(${arrondi(.95 + .05 * Math.cos(2 * Math.PI * 4 * t))})` : ''),
-      opacity: arrondi(Math.max(0, Math.min(1, (t - a) / fondu, (b + fondu - t) / fondu))) })), { duration: g.duree, easing: 'linear' });
+      opacity: arrondi(Math.max(0, Math.min(1, (t - a) / fondu, (b + fondu - t) / fondu))) }), t => t >= a && t <= b + fondu);
+    if (a > 0) images[1].opacity = 0; // invisible jusqu'à son tour, et après
+    if (b + fondu < 1) images[images.length - 2].opacity = 0;
+    e.lastElementChild.animate(images, { duration: g.duree, easing: 'linear' });
     return e;
   });
   setTimeout(() => { if (perso.objets === L) rangerObjets(perso); }, g.duree);

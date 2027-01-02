@@ -45,7 +45,7 @@ const MOTS = {
   surprise: ['Oh !', 'Toc toc ?', 'Bouh !'], cache: ['Coucou !'], regarde: ['Qui est là ?', 'Hmm…'], chatouille: ['Hihi !', 'Ça chatouille !', 'Arrête, hihi !'], danse: ['En rythme !'], pirouette: ['Et hop !'], topeG: ['Tope là !'], topeD: ['Tope là !'],
   coucou: ['Salut !', 'Coucou !'], jongle: ['Regarde ça !'], claquettes: ['Tagada !'], saut: ['Youpi !', 'Hop !'], marche: ['En route !'], reveil: ['Hein ? Quoi ?', 'Je dormais pas !'], tournis: ['Ça tourne…', 'Oh là là…'], fusee: ['3, 2, 1…'],
   surf: ['Ça glisse !'], peche: ['Ça mord !'], guitare: ['Un peu de musique !'], ballon: ['Regarde ça !'], balancoire: ['Plus haut !'], drapeau: ['Mission réussie !'],
-  envol: ['Décollage !'], creuse: ['Je creuse !'], chewing: ['Regarde ma bulle !'], ressort: ['Bip bip !'], repare: ['Je répare ça !'], teleporte: ['Téléportation !'],
+  envol: ['Décollage !'], decouvre: ['Où est le trésor ?'], chewing: ['Regarde ma bulle !'], ressort: ['Bip bip !'], repare: ['Je répare ça !'], teleporte: ['Téléportation !'],
   gigote: ['Hé !', 'Repose-moi !', 'Waaah !'], pose: ['Ouf !', 'Encore !'], ricane: ['Hihi !', 'Je vais lâcher !'], pedale: ['Je vole !'], adieu: ['Salut !'], admire: ['Elle est belle !'],
   panique: ['Alerte ! Budget dépassé !', 'Au secours, trop de dépenses !', 'On a dépassé le budget !'], soulage: ['Ouf, on tient le budget !', 'Bien joué, le budget est tenu !']
 };

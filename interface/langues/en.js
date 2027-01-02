@@ -260,10 +260,10 @@ const DICTIONNAIRE = {
   'Mission réussie !': 'Mission complete!',
   'Six nouvelles animations : surf sur une étoile filante, pêche aux étoiles, guitare, ballon, balançoire et drapeau. Et tous ses mouvements sont plus fluides.': 'Six new animations: surfing a shooting star, fishing for stars, guitar, ball, swing and flag. And every move is smoother.',
   'Décollage !': 'Lift-off!',
-  'Je creuse !': 'Digging!',
+  'Où est le trésor ?': "Where's the treasure?",
   'Regarde ma bulle !': 'Look at my bubble!',
   'Bip bip !': 'Beep beep!',
   'Je répare ça !': 'I\'ll fix that!',
   'Téléportation !': 'Teleporting!',
-  'Chaque combinaison a son animation à elle : looping, fouille, bulle de chewing-gum, tête à ressort, satellite à réparer et téléportation.': 'Each spacesuit has its own animation: loop-the-loop, digging, bubble gum, spring-loaded head, satellite repair and teleporting.',
+  'Chaque combinaison a son animation à elle : looping, rencontre avec un alien, bulle de chewing-gum, tête à ressort, satellite à réparer et téléportation.': 'Each spacesuit has its own animation: loop-the-loop, alien encounter, bubble gum, spring-loaded head, satellite repair and teleporting.',
 };

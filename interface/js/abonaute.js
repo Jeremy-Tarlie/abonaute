@@ -114,9 +114,10 @@ function courbe(P) {
   };
 }
 // Une image toutes les 50 ms, plus une à chaque pose ; le navigateur relie les images entre elles
-function echantillons(duree, poses, f) {
+// utile : ne calcule que ces moments-là (les deux bouts restent)
+function echantillons(duree, poses, f, utile = () => true) {
   const n = Math.round(duree / (leger ? 90 : 50)), T = poses.concat([...Array(n + 1)].map((_, i) => i / n)).sort((a, b) => a - b);
-  return T.filter((t, i) => !i || t - T[i - 1] > .002 || t === 1).map(t => ({ offset: t, ...f(t) }));
+  return T.filter((t, i) => !i || t - T[i - 1] > .002 || (t === 1 && T[i - 1] < 1)).filter(t => !t || t === 1 || utile(t)).map(t => ({ offset: t, ...f(t) }));
 }
 const arrondi = v => Math.round(v * 100) / 100;
 const bouge = (x, y, a = 0, l = 1, h = 1) => `translate(${arrondi(x)}px, ${arrondi(y)}px) rotate(${arrondi(a)}deg) scale(${arrondi(l)}, ${arrondi(h)})`;
@@ -169,6 +170,7 @@ function faireGeste(perso, nom, depuis = {}) {
   for (const p of ['joie', 'dodo', 'oh']) if (g[p]) montrer(p, [g[p]], 1, 0);
   montrer('yeux', [g.joie, g.dodo].filter(Boolean).sort((a, b) => a[0] - b[0]), 0, 1);
   if (g.oh) montrer('sourire', [g.oh], 0, 1);
+  if (g.opacite) jouer('corps', [[0, 1], ...g.opacite, [1, 1]].map(([offset, opacity]) => ({ offset, opacity })));
   if (g.objets) sortirObjets(perso, g);
 
   if (g.jongle) for (let n = 0; n < 3; n++) {
