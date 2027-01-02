@@ -100,7 +100,7 @@ function copain() {
         montrer(geste(cle));
         habiller();
       } }, h('span', { class: 'vignette' }), h('b', {}, nom), h('small', {}, etat(faut, mot)));
-      b.vignette = () => { const o = options(cle); b.firstChild.replaceChildren(svg(100, 100, (o.decor ? decorDe(cle, 100, 100, true) : '') + abonaute('translate(8 14) scale(.84)', SALUE, { ...o, fige: true }), '', '')); };
+      b.vignette = () => { const o = options(cle); b.firstChild.replaceChildren(svg(100, 100, (o.decor ? decorDe(cle, 100, 100, true) : '') + abonaute('translate(8 14) scale(.84)', SALUE, { ...o, fige: true, sol: !!o.decor && auSol(cle) }), '', '')); };
       return b;
     });
     return boutons;

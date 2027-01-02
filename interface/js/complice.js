@@ -33,7 +33,7 @@ Object.assign(GESTES, {
     epauleD: [[.1, -62], [.38, -62], [.5, 40], [.62, 30], [.72, -65], [.85, -60]], coudeD: [[.1, -78], [.2, -100], [.3, -72], [.38, -98], [.5, 0]], epauleG: [[.1, 118], [.5, 135], [.62, 150], [.72, 245], [.85, 240]],
     corps: [[.1, 0, 1, 3], [.38, 0, 1, 3], [.5, 0, 5, 0, 1.05, .93], [.62, 0, 6, 0, 1.08, .9], [.74, 0, -17, 0, .96, 1.06], [.87, 0, 4, 0, 1.06, .92]], tete: [[.1, 8], [.2, 4], [.3, 9], [.38, 5], [.5, -4]], jambeG: [[.62, 122], [.74, 135], [.87, 118]], jambeD: [[.62, 58], [.74, 45], [.87, 62]],
     dodo: [.08, .5], oh: [.4, .6], joie: [.63, .96], eclat: [50, 0] },
-  gigote: { duree: 700, appel: true, jambeG: [[.25, 140], [.5, 85], [.75, 135]], jambeD: [[.25, 95], [.5, 40], [.75, 90]], epauleG: [[.25, 245], [.5, 205], [.75, 245]], epauleD: [[.25, -25], [.5, -65], [.75, -25]], tete: [[.25, 6], [.75, -6]], oh: [0, 1] },
+  gigote: { duree: 700, air: true, appel: true, jambeG: [[.25, 140], [.5, 85], [.75, 135]], jambeD: [[.25, 95], [.5, 40], [.75, 90]], epauleG: [[.25, 245], [.5, 205], [.75, 245]], epauleD: [[.25, -25], [.5, -65], [.75, -25]], tete: [[.25, 6], [.75, -6]], oh: [0, 1] },
   ricane: { duree: 1700, tient: true, appel: true, tete: [[.12, -10], [.26, 8], [.4, -10], [.54, 8], [.68, -8]], epauleG: [[.15, 105], [.75, 105]], coudeG: [[.15, -95], [.75, -95]], jambeG: [[.15, 135], [.3, 85], [.45, 135], [.6, 85], [.75, 125]], jambeD: [[.15, 100], [.3, 45], [.45, 100], [.6, 45], [.75, 85]], joie: [.04, .92] }
 });
 
@@ -53,7 +53,7 @@ const auHasard = L => L[Math.floor(Math.random() * L.length)];
 let derniereReponse = '';
 
 function rendreJoueur(perso) {
-  const tient = 'tient' in perso.dataset, dessinEntier = perso.ownerSVGElement;
+  const tient = 'tient' in perso.dataset, debout = 'sol' in perso.dataset, dessinEntier = perso.ownerSVGElement;
   let prise = null, touches = [];
   const local = (e, m) => { const p = dessinEntier.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(m); };
   const faire = (nom, mot = nom) => {
@@ -122,7 +122,8 @@ function rendreJoueur(perso) {
       if (!mouvementsReduits.matches) prise.gigote = setInterval(() => { perso.occupe = Date.now() + 900; interrompre(perso, 'gigote'); }, 700);
     }
     const p = local(e, prise.inverse), t = performance.now();
-    poser(...borner(p.x - prise.depart.x, p.y - prise.depart.y, prise.m));
+    const voulu = borner(p.x - prise.depart.x, p.y - prise.depart.y, prise.m);
+    poser(voulu[0], debout ? Math.min(0, voulu[1]) : voulu[1]); // pas sous le sol
     const [g, h_, d] = limites();
     if (e.clientX < g + 80 || e.clientX > d - 80 || e.clientY < h_ + 100) taire(perso); // sa bulle serait coupée par le bord
     prise.traces = [...prise.traces.filter(q => t - q.t < 90), { t, ...ou }];
@@ -145,17 +146,18 @@ function rendreJoueur(perso) {
     const vx = dt > 8 ? (b.x - a.x) / dt : 0, vy = dt > 8 ? (b.y - a.y) / dt : 0, lance = frais && Math.hypot(vx, vy) * Math.hypot(m.a, m.b) > .55 && !mouvementsReduits.matches && perso.animate;
     // Sur l'accueil, il vit dans le ciel : lâché dehors, il y retourne par le plus court chemin
     const de = ou, but = lance ? borner(ou.x + vx * 260, ou.y + vy * 260, m) : [ou.x, ou.y];
-    const [x, y] = compagnon ? dansLeCiel(perso, ...but) : but, revient = Math.hypot(x - but[0], y - but[1]) > 1;
+    const [x, y] = compagnon ? dansLeCiel(perso, ...but) : debout ? [but[0], 0] : but, // dans un décor, il retombe sur ses pieds
+      revient = Math.hypot(x - but[0], y - but[1]) > 1;
     if ((lance || revient) && !mouvementsReduits.matches && perso.animate) {
       const tours = lance ? (vx < 0 ? -360 : 360) : 0, pas = [];
       for (let i = 0; i <= 24; i++) {
-        const u = 1 - Math.pow(1 - i / 24, 3);
-        pas.push({ transform: `translate(${de.x + (x - de.x) * u}px, ${de.y + (y - de.y) * u}px) translate(50px, 55px) rotate(${tours * u}deg) translate(-50px, -55px)` });
+        const u = 1 - Math.pow(1 - i / 24, 3), v = debout ? i * i / 576 : u;
+        pas.push({ transform: `translate(${de.x + (x - de.x) * u}px, ${de.y + (y - de.y) * v}px) translate(50px, 55px) rotate(${tours * u}deg) translate(-50px, -55px)` });
       }
       poser(x, y);
-      const vol = perso.vol = perso.animate(pas, { duration: lance ? 900 : 700, easing: 'linear' });
+      const vol = perso.vol = perso.animate(pas, { duration: lance ? 900 : debout ? 160 + 26 * Math.sqrt(Math.abs(de.y)) : 700, easing: 'linear' });
       if (compagnon) setTimeout(() => { if (perso.vol === vol) surFond(perso, ou); }, 250); // déjà rentré dans le ciel
-      if (lance) { vibrer('lance'); perso.occupe = Date.now() + 5000; } else faire('nage', 'pose');
+      if (lance) { vibrer('lance'); perso.occupe = Date.now() + 5000; } else if (debout) setTimeout(() => { if (perso.isConnected && !prise) faire('surprise', 'pose'); }, 130 + 26 * Math.sqrt(Math.abs(de.y))); else faire('nage', 'pose');
       vol.onfinish = () => { if (perso.vol !== vol) return; perso.vol = null; if (lance && perso.isConnected && !prise) faire('tournis'); };
     } else {
       poser(x, y);

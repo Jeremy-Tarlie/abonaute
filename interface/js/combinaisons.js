@@ -93,10 +93,11 @@ function avantBras(c, s, fin) {
   return tissuDe(c, 5, 10.2, s, 3.6) + trait(c.soufflet ? 'M-2.500 -4.200Q-1.200 0 -2.500 4.200M-.200 -4.400Q1.100 0 -.200 4.400' : 'M-1 -4.200Q.400 0 -1 4.200', c.pli, 1.1) + doigts + `<g transform="translate(7.500 ${-2.6 * s}) rotate(${-62 * s})">${trait('M0 0H4.400', c.gant, 3.2)}</g>` + rond_(9, 0, 4.9, c.gant) +
     (fin ? trait(`M6.400 ${3.1 * s}Q9.300 ${4.5 * s} 12.200 ${2.7 * s}`, c.gantOmbre, 1.7) + trait('M11.200 -1.500H13M11.200 1.400H13', c.gantOmbre, .8) : '') + boite_(3, -5.6, 3.6, 11.2, 1.6, c.revers) + (fin ? trait('M4.800 -4.200V4.200', c.lisere || '#ffffff', .7, 'opacity=".7"') : '');
 }
-function jambe(c, s, fin) {
+// pied : son angle sur la jambe (0 : dans l'axe)
+function jambe(c, s, fin, pied = 0) {
   const b = c.botte || c.gant;
   return tissuDe(c, 9.5, 11, -s, 4) + (c.soufflet ? trait('M3.500 -4.800Q4.800 0 3.500 4.800M5.700 -4.800Q7 0 5.700 4.800', c.pli, 1) : '') + (c.genou ? boite_(2, -3.5, 5, 7, 2.1, c.genou) : '') +
-    `<g transform="scale(1 ${-s})">${plein('M9 -5.700H14.700Q16.700 -5.700 16.700 -3V6.700Q16.700 8.900 14 8.700Q11.600 8.300 11 5.600H9z', b)}${trait('M16.600 -4.600V7.400', c.semelle, 2.4)}${fin ? trait('M12 -3L13.400 -.800M12 .400L13.400 2.600', c.trait || c.semelle, 1) : ''}</g>` + boite_(7, -5.9, 3.2, 11.8, 1.5, c.revers);
+    `<g data-p="pied${s < 0 ? 'G' : 'D'}" transform="${place(10, 0, pied)}"><g transform="translate(-10 0) scale(1 ${-s})">${plein('M9 -5.700H14.700Q16.700 -5.700 16.700 -3V6.700Q16.700 8.900 14 8.700Q11.600 8.300 11 5.600H9z', b)}${trait('M16.600 -4.600V7.400', c.semelle, 2.4)}${fin ? trait('M12 -3L13.400 -.800M12 .400L13.400 2.600', c.trait || c.semelle, 1) : ''}</g></g>` + boite_(7, -5.9, 3.2, 11.8, 1.5, c.revers);
 }
 
 // --- Visage ---------------------------------------------------------------------

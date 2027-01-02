@@ -1,4 +1,4 @@
-// Un décor derrière l'abonaute pour chaque combinaison, dans un cadre de 390 × 250. Il a les pieds vers y = 217.
+// Un décor derrière l'abonaute pour chaque combinaison, dans un cadre de 390 × 250. Il a les pieds vers y = 221.
 // Dessins immobiles, sauf ce qui porte la classe « derive ». Sur un appareil lent, moins d'étoiles et rien ne bouge.
 
 const disque = (x, y, r, c, o = 1) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"${o < 1 ? ` opacity="${o}"` : ''}/>`;
@@ -32,7 +32,7 @@ const DECORS = {
     `<g data-defile="390">${repete(fixe ? 1 : 3, plein('M-1 206Q50 198 100 200T195 206T300 202T391 206V250H-1z', '#4a2a78') + plein('M-1 220Q60 210 130 214T260 218T391 220V250H-1z', '#3c2168') +
       trait('M36 214V196M36 205Q26 205 26 197M36 201Q46 201 46 192', '#4fae86', 4.5) + trait('M356 214V200M356 208Q365 208 365 201', '#4fae86', 4) + plein('M330 216L334 203L339 216zM338 216L342 207L346 216z', '#7ff0ea') +
       ovale(96, 238, 20, 4, '#311a58') + ovale(196, 244, 13, 2.6, '#311a58') + ovale(150, 228, 9, 2, '#311a58') + ovale(250, 236, 7, 1.6, '#311a58') + plein('M210 232l4-5 6 1 3 5z', '#6a3580') + plein('M118 226l3-4 5 1 2 4z', '#6a3580'))}` +
-      (fixe ? '' : ovale(674, 226, 34, 10, '#7a4bb0') + ovale(674, 225, 27, 6.6, '#190c35')) + '</g>',
+      (fixe ? '' : ovale(674, 230, 34, 10, '#7a4bb0') + ovale(674, 229, 27, 6.6, '#190c35')) + '</g>',
 
   // À bord du vaisseau : un grand hublot, des écrans
   tete: () => boite_(0, 0, 390, 250, 0, '#39468f') + boite_(0, 0, 390, 26, 0, '#2c3777') + trait('M92 26V206M298 26V206', '#2c3777', 3) + [40, 346].map(x => boite_(x - 24, 9, 48, 7, 3.5, '#ffe9a8')).join('') +
@@ -60,9 +60,10 @@ const DECORS = {
 
   // En orbite, au-dessus de la Terre
   vraie: () => boite_(0, 0, 390, 250, 0, '#070a20') + etoiles(80, 200) + halo(44, 40, 18, '#ffe9a8') + disque(44, 40, 18, '#fff6d8') +
-    disque(195, 596, 428, '#4f9dff', .14) + disque(195, 596, 420, '#6fb4ff', .25) + disque(195, 596, 412, '#2f74d8') +
+    // la Terre, bien en dessous de lui : ici, il flotte
+    `<g transform="translate(0 34)">${disque(195, 596, 428, '#4f9dff', .14) + disque(195, 596, 420, '#6fb4ff', .25) + disque(195, 596, 412, '#2f74d8') +
     plein('M20 224Q46 204 86 204Q112 200 120 212Q104 220 98 232Q82 250 60 250H0Q8 234 20 224zM232 192Q262 190 288 202Q318 206 330 222Q312 232 296 230Q280 246 262 238Q262 222 244 216Q226 206 232 192zM362 232Q380 234 390 244V250H352z', '#4fb07f') + plein('M262 238Q280 246 296 230Q302 242 290 250H266z', '#3c9468') +
-    trait('M118 200Q150 192 186 198M140 210Q160 206 178 210M300 212Q330 212 352 222M196 232Q226 226 250 232M44 236Q74 228 96 236', '#ffffff', 5, 'opacity=".7"') +
+    trait('M118 200Q150 192 186 198M140 210Q160 206 178 210M300 212Q330 212 352 222M196 232Q226 226 250 232M44 236Q74 228 96 236', '#ffffff', 5, 'opacity=".7"')}</g>` +
     // Son vaisseau, et le câble qui le retient toujours : attacher() le fait suivre
     `<g class="cable">${trait(cable(160, 176), '#8e96a8', 5.5) + trait(cable(160, 176), '#f6f4ee', 3)}</g>` + derive(`<g transform="translate(${AMARRE.join(' ')}) scale(1.9)">${VAISSEAU}</g>`, 'lent'),
 
@@ -74,24 +75,35 @@ const DECORS = {
     plein('M0 204H390V250H0z', '#1b1550') + trait('M0 205H390', '#4fe3e0', 2.5) + trait('M0 216H390M0 231H390M195 205V250M130 205L84 250M260 205L306 250M66 205L-20 250M324 205L410 250', '#4fe3e0', 1, 'opacity=".4"')
 };
 // Le décor recadré pour remplir un dessin de l × h, le bas toujours visible ; fixe : une vignette, où rien ne défilera
-const decorDe = (combinaison, l, h, fixe) => `<svg class="decor" width="${l}" height="${h}" viewBox="0 0 390 250" preserveAspectRatio="xMidYMax slice">${DECORS[combinaison](fixe)}</svg>`;
+const decorDe = (combinaison, l, h, fixe) => `<svg class="decor" width="${l}" height="${h}" viewBox="0 0 390 250" preserveAspectRatio="xMidYMax slice">${DECORS[combinaison](fixe)}${auSol(combinaison) ? '<ellipse class="ombre-sol" cx="195" cy="221" rx="44" ry="6" fill="#0b0e27" opacity=".38"/>' : ''}</svg>`;
+// Tous ont un sol sous les pieds, sauf l'astronaute en sortie dans l'espace
+function auSol(combinaison) { return combinaison !== 'vraie'; }
 // L'abonaute dans son décor : « Mon abonaute » et l'onglet Espace
-const sceneAbonaute = premier => svg(390, 250, decorDe(combinaisonDe(), 390, 250) + abonaute('translate(100 50) scale(1.9)', SALUE, { premier, humeur: humeur() }), '', '');
-// Quoi qu'il fasse (geste, vol, doigt qui le déplace), le câble rejoint son sac à dos
+const sceneAbonaute = premier => svg(390, 250, decorDe(combinaisonDe(), 390, 250) + abonaute(`translate(100 ${auSol(combinaisonDe()) ? 54 : 36}) scale(1.9)`, SALUE, { premier, humeur: humeur(), sol: auSol(combinaisonDe()) }), '', '');
+// Quoi qu'il fasse (geste, vol, doigt qui le déplace), son ombre reste sous ses pieds, et le câble rejoint son sac à dos
 function attacher(perso) {
-  const dessin = perso.ownerSVGElement, lien = dessin.querySelector('.cable');
-  if (!lien) return;
-  const attache = svg(1, 1, '<circle cx="31" cy="66" r="1" opacity="0" pointer-events="none"/>', '').firstChild;
-  perso.querySelector('[data-p=corps]').append(attache);
+  const dessin = perso.ownerSVGElement, lien = dessin.querySelector('.cable'), ombre = dessin.querySelector('.ombre-sol'), corps = perso.querySelector('[data-p=corps]');
+  if (!lien && !ombre) return;
+  const attache = svg(1, 1, '<circle cx="31" cy="66" r="1" opacity="0" pointer-events="none"/>', '').firstChild, pieds = ['G', 'D'].map(c => perso.querySelector(`[data-p=pied${c}]`));
+  if (lien) corps.append(attache);
   let avant = '';
+  const suivreCable = (cadre, k) => {
+    const p = attache.getBoundingClientRect(), d = cable((p.left + p.width / 2 - cadre.left) * k, (p.top + p.height / 2 - cadre.top) * k);
+    if (d !== avant) for (const e of lien.children) e.setAttribute('d', d);
+    avant = d;
+  };
+  // Plus il est haut, plus l'ombre est petite et pâle
+  const suivreOmbre = (cadre, k) => {
+    const [a, b] = pieds.map(p => p.getBoundingClientRect()), haut = Math.max(0, 218 - (Math.max(a.bottom, b.bottom) - cadre.top) * k), pres = Math.max(0, 1 - haut / 130);
+    const x = ((Math.min(a.left, b.left) + Math.max(a.right, b.right)) / 2 - cadre.left) * k, large = (Math.max(a.right, b.right) - Math.min(a.left, b.left)) * k / 2 + 9;
+    const d = [x.toFixed(1), (large * (.4 + .6 * pres)).toFixed(1), (.38 * pres * (perso.geste === 'teleporte' ? getComputedStyle(corps).opacity : 1)).toFixed(2)];
+    if (d.join() !== avant) ['cx', 'rx', 'opacity'].forEach((n, i) => ombre.setAttribute(n, d[i]));
+    avant = d.join();
+  };
   const suivre = () => {
     if (!perso.isConnected) return;
     const cadre = dessin.getBoundingClientRect(), vu = !document.hidden && cadre.width && cadre.bottom > 0 && cadre.top < innerHeight;
-    if (vu) {
-      const p = attache.getBoundingClientRect(), k = 390 / cadre.width, d = cable((p.left + p.width / 2 - cadre.left) * k, (p.top + p.height / 2 - cadre.top) * k);
-      if (d !== avant) for (const e of lien.children) e.setAttribute('d', d);
-      avant = d;
-    }
+    if (vu) (lien ? suivreCable : suivreOmbre)(cadre, 390 / cadre.width);
     if (vu && !leger) requestAnimationFrame(suivre); else setTimeout(suivre, vu ? 50 : 400);
   };
   suivre();

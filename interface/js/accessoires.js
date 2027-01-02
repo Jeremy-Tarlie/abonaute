@@ -4,6 +4,7 @@
 //   pas : ses poses [moment, x, y, angle, largeur, hauteur] ; trajet : t => les mêmes valeurs, pour un mouvement calculé
 //   visible : [début, fin]
 //   masque : [x, y, largeur, hauteur] du trou dont l'objet sort
+// air : pendant ce geste, ses pieds quittent le sol du décor
 //   horsDecor : inutile dans la scène de « Mon abonaute », où le décor le montre déjà (voir decors.js)
 
 const NOTE = `<path d="M0 0V-9L6.500 -11V-2" fill="none" stroke="#ffd25e" stroke-width="1.700" stroke-linejoin="round"/><ellipse cx="-1.700" cy="0" rx="2.400" ry="1.800" fill="#ffd25e"/><ellipse cx="4.800" cy="-2" rx="2.400" ry="1.800" fill="#ffd25e"/>`;
@@ -21,7 +22,7 @@ const pompe = t => 32 * Math.pow(Math.sin(Math.PI * t), .7) * Math.cos(2 * Math.
 const note = (debut, x) => ({ ou: 'devant', dessin: NOTE, visible: [debut, debut + .2], pas: [[debut, x, 46, -12, .5, .5], [debut + .08, x + 5, 32, 8, 1, 1], [debut + .15, x + 1, 20, -8, 1, 1], [debut + .25, x + 6, 6, 8, .9, .9]] });
 
 Object.assign(GESTES, {
-  surf: { duree: 5000, finCorps: 360, // debout sur une étoile filante, avec un tour complet
+  surf: { duree: 5000, air: true, finCorps: 360, // debout sur une étoile filante, avec un tour complet
     corps: [[.1, -4, 3, -4, 1.03, .96], [.24, 9, -5, 9], [.38, -9, 3, -9], [.48, -4, 6, -14, 1.06, .91], [.6, 2, -20, 170, .98, 1.03], [.71, 4, -3, 352], [.77, 3, 5, 362, 1.06, .92], [.88, -4, -2, 354]],
     epauleG: [[.1, 190], [.24, 168], [.38, 222], [.48, 150], [.6, 236], [.74, 180], [.88, 205]], epauleD: [[.1, -8], [.24, -44], [.38, 10], [.48, 30], [.6, -58], [.74, 2], [.88, -25]],
     jambeG: [[.1, 128], [.48, 134], [.6, 118], [.76, 132], [.9, 126]], jambeD: [[.1, 52], [.48, 46], [.6, 62], [.76, 48], [.9, 54]], tete: [[.24, -8], [.38, 8], [.48, 6], [.74, -3]], oh: [.47, .62], joie: [.66, .95],
@@ -58,7 +59,7 @@ Object.assign(GESTES, {
     visage: [[.08, 4, -2], [.19, 3, 2.5], [.28, 0, -3.5], [.52, 0, -3.5], [.64, -3, 2.5], [.74, 0, -3.5], [.84, 0, -3], [.92, 2, -3]], tete: [[.19, 8], [.3, 0], [.66, -8], [.76, 0]], joie: [.85, .97],
     objets: [{ ou: 'devant', visible: [.03, .93], dessin: PLANETE, trajet: rebonds([[.03, 112, 34], [.19, 76, 74], [.36, 50, 5], [.51, 50, 5], [.66, 24, 74], [.83, 50, 1], [1, 118, -30]], [20, 16, 24, 14, 16, 22], 900) }] },
 
-  balancoire: { duree: 5600,
+  balancoire: { duree: 5600, air: true,
     corps: t => { const a = elan(t), r = a * Math.PI / 180; return [-72 * Math.sin(r), -72 * (1 - Math.cos(r)), a, 1, 1]; },
     jambeG: t => [108 - 14 * Math.sin(Math.PI * t) - pompe(t)], jambeD: t => [72 + 14 * Math.sin(Math.PI * t) - pompe(t)], tete: t => [-.45 * elan(t)],
     epauleG: [[.07, 214], [.93, 214]], epauleD: [[.07, -34], [.93, -34]], joie: [.2, .92],
@@ -109,7 +110,7 @@ const relie = poses => {
 const SORTIE_ESPACE = [[.14, 2, -8, 7, 1, 1], [.3, 5, -12, 10, 1, 1], [.48, 2, -8, 6, 1, 1], [.66, 5, -12, 9, 1, 1], [.76, 0, -6, -6, 1, 1], [.88, 3, -7, 3, 1, 1]];
 
 Object.assign(GESTES, {
-  envol: { duree: 5000, pour: '', finCorps: 360, // son sac à dos s'allume : un looping complet
+  envol: { duree: 5000, air: true, pour: '', finCorps: 360, // son sac à dos s'allume : un looping complet
     corps: [[.1, 0, 7, 0, 1.1, .86], [.15, 0, 7, 0, 1.1, .86], [.23, 4, -10, 10, .96, 1.07], [.34, 24, -22, 58], [.44, 22, -33, 128], [.54, 0, -40, 186], [.64, -24, -32, 248], [.74, -24, -18, 308], [.84, -4, -5, 354], [.91, 0, 6, 360, 1.09, .88]],
     epauleG: [[.12, 150], [.24, 118], [.5, 168], [.78, 168], [.91, 225]], epauleD: [[.12, 30], [.24, 62], [.5, 12], [.78, 12], [.91, -45]], jambeG: [[.12, 126], [.24, 94], [.8, 98], [.91, 126]], jambeD: [[.12, 54], [.24, 86], [.8, 82], [.91, 54]], oh: [.14, .32], joie: [.34, .97],
     objets: [
@@ -121,7 +122,7 @@ Object.assign(GESTES, {
     corps: [...marcher(.05, .31, 11, [0, -2, 4], [0, 1, 2]), [.368, -2, 0, -5], [.417, 2, 1, 6], [.479, 2, 1, 6], [.527, -4, -15, -7, .96, 1.07], [.558, -4, 3, -3, 1.06, .92], [.596, -2, 0, 2], [.652, 0, 0, -2], [.693, 0, 3, 0, 1.05, .93], [.728, 0, -11, 0, .96, 1.06], [.762, 0, 2, 0, 1.05, .94], ...marcher(.82, .97, 7, [0, -2, 4], [0, 1, 2])],
     epauleG: [[.064, 105], [.32, 105], [.368, 140], [.479, 135], [.527, 240], [.576, 150], [.693, 145], [.728, 238], ...marcher(.82, .97, 7, [120], [165])], coudeG: [[.064, -60], [.32, -60], [.368, 0]],
     epauleD: [[.064, 75], [.32, 75], [.361, -8], [.479, -8], [.527, -60], [.569, -38], [.665, -38], [.714, -58], [.776, -50], [.97, -50]], coudeD: [[.064, 60], [.32, 60], [.361, -92], [.479, -92], [.527, 0], [.569, 30], [.596, -35], [.624, 30], [.652, -20], [.693, 0]],
-    jambeG: [...marcher(.05, .31, 11, [126], [62]), [.527, 138], [.569, 112], [.728, 132], [.769, 112], ...marcher(.82, .97, 7, [126], [62])], jambeD: [...marcher(.05, .31, 11, [56], [120]), [.527, 42], [.569, 68], [.728, 48], [.769, 68], ...marcher(.82, .97, 7, [56], [120])],
+    jambeG: [...marcher(.05, .31, 11, [124], [80]), [.527, 138], [.569, 112], [.728, 132], [.769, 112], ...marcher(.82, .97, 7, [124], [80])], jambeD: [...marcher(.05, .31, 11, [56], [100]), [.527, 42], [.569, 68], [.728, 48], [.769, 68], ...marcher(.82, .97, 7, [56], [100])],
     tete: [[.075, 4], [.32, 4], [.368, -8], [.417, 10], [.479, 10], [.527, -8], [.596, 8], [.693, 4], [.728, 0]], visage: [[.06, 1, 3], [.12, 4, 1], [.16, 1, 3], [.24, 2, 3], [.28, 4, 1], [.32, 3, 2], [.368, -4, 0], [.417, 4, 1.5], [.479, 4, 2], [.527, 3, 0], [.693, 4, -1], [.735, 2, -3], [.84, 4, 0], [.97, 4, 0]], oh: [.427, .576], joie: [.583, .783],
     objets: [
       { ou: 'derriere', horsDecor: true, visible: [0, .98], pas: PLANETE_RONDE, dessin: '<circle r="122" fill="#c9a0ff" opacity=".12"/><circle r="116" fill="#c9a0ff" opacity=".18"/><circle r="110" fill="#8a5fd0"/><path d="M-108 -20Q-60 -44 -10 -34T104 -36Q109 -18 110 0Q60 -14 6 -6T-110 2z" fill="#7549bd"/><path d="M-96 54Q-40 30 20 46T104 36Q92 78 60 92Q-20 60 -80 76z" fill="#7549bd"/><path d="M-104 -36A110 110 0 0 1 104 -36Q70 -78 30 -80T-40 -74T-104 -36z" fill="#a987ea"/><g fill="#8a5fd0"><ellipse cx="-12" cy="-100" rx="9" ry="2.600"/><ellipse cx="-54" cy="-84" rx="9" ry="3.400" transform="rotate(-32 -54 -84)"/><ellipse cx="6" cy="-91" rx="5" ry="1.800"/><ellipse cx="64" cy="-79" rx="8" ry="3.200" transform="rotate(38 64 -79)"/></g><g fill="#6a3fae"><ellipse cx="-34" cy="-76" rx="13" ry="5" transform="rotate(-24 -34 -76)"/><ellipse cx="2" cy="-72" rx="9" ry="3.600"/><ellipse cx="-70" cy="-46" rx="10" ry="6"/><ellipse cx="60" cy="-58" rx="11" ry="5" transform="rotate(30 60 -58)"/><circle cx="-10" cy="16" r="15"/><circle cx="54" cy="10" r="9"/></g><path d="M-52 -97V-112M-52 -104Q-59 -104 -59 -110M-52 -101Q-45 -101 -45 -108" stroke="#4fae86" stroke-width="3.600" stroke-linecap="round" fill="none"/><path d="M-36 -103L-34 -114L-29 -105zM-30 -105L-26 -111L-24 -107z" fill="#7ff0ea"/><g transform="rotate(16)"><ellipse cy="-109" rx="17" ry="4.600" fill="#b99af0"/><ellipse cy="-108.600" rx="14" ry="3.400" fill="#2a1653"/></g>' },

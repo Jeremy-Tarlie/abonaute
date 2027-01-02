@@ -20,15 +20,18 @@ const TENUE_DESSINS = {
 const place = (x, y, angle = 0) => `translate(${x} ${y}) rotate(${angle})`;
 const segment = (partie, x, y, angle, dedans) => `<g data-p="${partie}" transform="${place(x, y, angle)}">${dedans}</g>`;
 const BLEU = '#6677e8', CORAIL = '#ff7a59';
+// Debout sur le sol d'un décor (option sol), il a les jambes plus droites et les pieds à plat
+const JAMBES = [108, 72], DEBOUT = [101, 79], SEMELLE = 87.700;
 // tient : sa main droite tient quelque chose, elle ne doit pas bouger. premier : geste fait en arrivant. Les combinaisons sont dans combinaisons.js.
-function abonaute(ou, [gauche, droite] = OUVERT, { tient = false, premier = '', humeur = '', tenue = tenueDe(), combinaison = combinaisonDe(), fille = reglages.fille, fige = false } = {}) {
+function abonaute(ou, [gauche, droite] = OUVERT, { tient = false, premier = '', humeur = '', tenue = tenueDe(), combinaison = combinaisonDe(), fille = reglages.fille, fige = false, sol = false } = {}) {
   const t = TENUE_DESSINS[tenue] || {}, c = COSTUMES[combinaison], fin = !leger, g = (x, ajuste) => x ? `<g class="tenue"${ajuste ? ` transform="${ajuste}"` : ''}>${x}</g>` : '';
   const grand = c.bulle || combinaison === 'vraie' ? 'translate(-5 -3.600) scale(1.100)' : ''; // casques plus gros : chapeaux agrandis autour du visage
   const bras = (cote, x, y, angle, s) => segment('epaule' + cote, x, y, angle, hautDuBras(c, s) + segment('coude' + cote, 9, 0, 0, avantBras(c, s, fin)));
+  const [jG, jD] = sol ? DEBOUT : JAMBES;
   const z = (n, x, y, e) => `<path data-p="z${n}" opacity="0" d="M${x} ${y}h${e}l${-e} ${e}h${e}" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
   const yeux = couleurYeux(c), arc = (nom, d) => `<path data-p="${nom}" opacity="0" d="${d}" fill="none" stroke="${yeux}" stroke-width="1.800" stroke-linecap="round"/>`, dore = tenue === 'dore';
-  return `<g transform="${ou}"><g class="flotte"><g class="${fige ? '' : 'abonaute'}" data-humeur="${humeur}" data-repos="${gauche} ${droite}" data-premier="${premier}" data-combinaison="${combinaison}" data-couleurs="${c.tissu} ${c.gant} ${c.revers}"${tient ? ' data-tient=""' : ''}><circle cx="50" cy="52" r="42" fill="#ffffff" opacity="0"/><g data-p="corps">
-    <path data-p="feu" opacity="0" d="M39 84Q50 120 61 84z" fill="#ff9f45"/>${c.dos(fin)}${g(t.dos)}${bras('G', 38, 56, gauche, -1)}${bras('D', 62, 54, droite, 1)}${segment('jambeG', 43, 70, 108, jambe(c, -1, fin))}${segment('jambeD', 57, 70, 72, jambe(c, 1, fin))}
+  return `<g transform="${ou}"><g class="${sol ? '' : 'flotte'}"><g class="${fige ? '' : 'abonaute'}" data-humeur="${humeur}" data-repos="${gauche} ${droite}" data-premier="${premier}" data-combinaison="${combinaison}" data-couleurs="${c.tissu} ${c.gant} ${c.revers}"${tient ? ' data-tient=""' : ''}${sol ? ' data-sol=""' : ''}><circle cx="50" cy="52" r="42" fill="#ffffff" opacity="0"/><g data-p="corps">
+    <path data-p="feu" opacity="0" d="M39 84Q50 120 61 84z" fill="#ff9f45"/>${c.dos(fin)}${g(t.dos)}${bras('G', 38, 56, gauche, -1)}${bras('D', 62, 54, droite, 1)}${segment('jambeG', 43, 70, jG, jambe(c, -1, fin, sol ? 90 - jG : 0))}${segment('jambeD', 57, 70, jD, jambe(c, 1, fin, sol ? 90 - jD : 0))}
     ${c.corps(fin, fille)}${g(t.cou)}
     <g data-p="tete">${t.tete ? '' : c.antenne || ''}${c.oreilles || ''}${c.casque}${c.bulle ? '' : g(t.casque)}${t.tete ? '' : c.devant || ''}${c.visiere(fin, fille)}${fille && c.fille || ''}${c.bulle ? '' : c.reflet}
       <g data-p="visage"><g data-p="yeux"><g class="cligne">${yeuxDe(c, fille)}</g></g>
@@ -66,7 +69,7 @@ const GESTES = {
     visage: [[.1, -4, 0], [.24, -4, 0], [.34, 4, 0], [.72, 4, 0], [.82, -4, 0]],
     jambeG: [[.12, 140], [.24, 65], [.36, 135], [.5, 60], [.62, 130], [.74, 65], [.87, 135]], jambeD: [[.12, 60], [.24, 125], [.36, 50], [.5, 120], [.62, 45], [.74, 120], [.87, 55]],
     epauleG: [[.12, 110], [.24, 165], [.36, 110], [.5, 165], [.62, 110], [.74, 165], [.87, 120]], epauleD: [[.12, 15], [.24, 70], [.36, 15], [.5, 70], [.62, 15], [.74, 70], [.87, 20]] },
-  nage: { duree: 4200, // en apesanteur : les bras tournent, les pieds battent
+  nage: { duree: 4200, air: true, // en apesanteur : les bras tournent, les pieds battent
     corps: [[.15, -4, 0, 32], [.4, 8, -9, 40], [.65, -2, -3, 34], [.85, 4, -5, 30]], tete: [[.15, -20], [.85, -20]],
     epauleG: [[.17, 140], [.34, 50], [.51, -40], [.68, -110], [.85, -148]], epauleD: [[.17, -120], [.34, -215], [.51, -300], [.68, -355], [.85, -388]], tours: { epauleG: -360, epauleD: -360 },
     jambeG: [[.15, 85], [.25, 120], [.35, 85], [.45, 120], [.55, 85], [.65, 120], [.75, 85], [.85, 120]], jambeD: [[.15, 95], [.25, 60], [.35, 95], [.45, 60], [.55, 95], [.65, 60], [.75, 95], [.85, 60]], joie: [.15, .85] },
@@ -125,6 +128,19 @@ const bouge = (x, y, a = 0, l = 1, h = 1) => `translate(${arrondi(x)}px, ${arron
 const RETARD = { tete: 70, coudeG: 55, coudeD: 55, visage: -50, epauleG: 20, epauleD: 20 };
 const imagesPretes = {}; // calculées une fois par geste
 
+// Les pieds sur terre : à chaque instant, le corps est placé pour que le pied le plus bas touche le sol, et les semelles restent à plat.
+// pistes : { corps, jambeG, jambeD }, t => [valeurs] ; appui(t) : de 0 (en l'air) à 1 (au sol). Renvoie t => { corps, piedG, piedD }
+function poserAuSol(pistes, appui) {
+  const rad = Math.PI / 180;
+  return t => {
+    const [x, y, a, l, h] = pistes.corps(t), w = appui(t), penche = a - 360 * Math.round(a / 360), k = Math.max(0, Math.min(1, 1.6 - Math.abs(penche) / 25)), droit = k * w;
+    const jambes = [[-7, pistes.jambeG(t)[0]], [7, pistes.jambeD(t)[0]]];
+    const bas = Math.max(...jambes.map(([hx, j]) => (hx + 10 * Math.cos(j * rad)) * l * Math.sin(a * rad) + (10 + 10 * Math.sin(j * rad)) * h * Math.cos(a * rad) + 7.8 * h));
+    const saut = Math.max(0, -y - 3), plat = droit * (1 - Math.min(.7, saut / 20)); // en l'air, les pieds se relâchent ; une pirouette se fait en sautant
+    return { corps: [x, y * (1 - droit) - 20 * (1 - k) * w + (SEMELLE - 60 - bas - saut) * droit, a, l, h], piedG: [(90 - jambes[0][1] - penche) * plat], piedD: [(90 - jambes[1][1] - penche) * plat] };
+  };
+}
+
 // Lance un geste et renvoie sa durée. depuis : position actuelle de chaque partie, si un geste est interrompu
 function faireGeste(perso, nom, depuis = {}) {
   const g = GESTES[nom], [gauche, droite] = perso.dataset.repos.split(' ').map(Number);
@@ -141,26 +157,41 @@ function faireGeste(perso, nom, depuis = {}) {
     delete depuis[p];
     perso.anims.push(partie(p).animate(images, { duration: g.duree, easing: 'linear' }));
   };
+  const debout = 'sol' in perso.dataset, bout = t => Math.max(0, Math.min(1, Math.min(t, 1 - t) / .07 - .2));
+  const appui = debout ? t => g.air ? 1 - bout(t) : 1 : g.defile && bout, [jG, jD] = debout ? DEBOUT : JAMBES; // g.defile : il marche, même hors d'un décor
+  const piste = (p, repos, fin) => typeof g[p] === 'function' ? { f: g[p], P: [] } : !g[p] ? { f: () => repos, P: [] }
+    : (P => ({ f: courbe(P), P }))([[0, ...repos], ...g[p].map(e => [e[0], ...repos.map((r, i) => e[i + 1] === undefined ? r : e[i + 1])]), [1, ...fin]]);
   const suivre = (p, repos, ecrire, fin = repos) => {
     if (!g[p]) return;
     const cle = [nom, p, repos, leger].join(), retard = g.objets ? 0 : (RETARD[p] || 0) / g.duree;
     if (!imagesPretes[cle]) {
-      const libre = typeof g[p] === 'function', P = libre ? [] : [[0, ...repos], ...g[p].map(e => [e[0], ...repos.map((r, i) => e[i + 1] === undefined ? r : e[i + 1])]), [1, ...fin]];
-      const f = libre ? g[p] : courbe(P);
+      const { f, P } = piste(p, repos, fin);
       imagesPretes[cle] = echantillons(g.duree, P.map(e => e[0]), t => ({ transform: ecrire(...f(t - retard * 4 * t * (1 - t))) }));
     }
     jouer(p, imagesPretes[cle]);
   };
   const articulation = (p, x, y, repos) => suivre(p, [repos], a => `translate(${x}px, ${y}px) rotate(${arrondi(a)}deg)`, [repos + (g.tours && g.tours[p] || 0)]);
-  suivre('corps', [0, 0, 0, 1, 1], (x, y, a, l, h) => bouge(50 + x, 60 + y, a, l, h) + ' translate(-50px, -60px)', [0, 0, g.finCorps || 0, 1, 1]);
+  const ecrireCorps = (x, y, a, l, h) => bouge(50 + x, 60 + y, a, l, h) + ' translate(-50px, -60px)', repos = [0, 0, 0, 1, 1], finCorps = [0, 0, g.finCorps || 0, 1, 1];
+  if (!appui) suivre('corps', repos, ecrireCorps, finCorps);
+  else {
+    const cle = [nom, 'sol', debout, leger].join();
+    if (!imagesPretes[cle]) {
+      const L = { corps: piste('corps', repos, finCorps), jambeG: piste('jambeG', [jG], [jG]), jambeD: piste('jambeD', [jD], [jD]) };
+      const f = poserAuSol({ corps: L.corps.f, jambeG: L.jambeG.f, jambeD: L.jambeD.f }, appui);
+      const T = echantillons(g.duree, [L.corps, L.jambeG, L.jambeD].reduce((m, x) => m.concat(x.P.map(e => e[0])), []), t => ({ pose: f(t) }));
+      const pied = p => T.map(i => ({ offset: i.offset, transform: `translate(10px, 0) rotate(${arrondi(i.pose[p][0])}deg)` }));
+      imagesPretes[cle] = { corps: T.map(i => ({ offset: i.offset, transform: ecrireCorps(...i.pose.corps) })), piedG: pied('piedG'), piedD: pied('piedD') };
+    }
+    for (const p in imagesPretes[cle]) jouer(p, imagesPretes[cle][p]);
+  }
   suivre('tete', [0, 0, 0], (a, x = 0, y = 0) => `translate(${arrondi(50 + x)}px, ${arrondi(50 + y)}px) rotate(${arrondi(a)}deg) translate(-50px, -50px)`);
   suivre('visage', [0, 0], (x, y) => `translate(${arrondi(x)}px, ${arrondi(y)}px)`);
   articulation('epauleG', 38, 56, gauche);
   articulation('epauleD', 62, 54, droite);
   articulation('coudeG', 9, 0, 0);
   articulation('coudeD', 9, 0, 0);
-  articulation('jambeG', 43, 70, 108);
-  articulation('jambeD', 57, 70, 72);
+  articulation('jambeG', 43, 70, jG);
+  articulation('jambeD', 57, 70, jD);
 
   // Montre ou cache une partie en un clin d'œil, entre deux moments
   const fondu = 90 / g.duree;
@@ -218,7 +249,7 @@ function animerAbonautes(ecran) {
   for (const perso of ecran.querySelectorAll('.abonaute')) {
     if (!perso.animate) continue; // très vieil appareil : il reste immobile
     const tient = 'tient' in perso.dataset;
-    const possibles = Object.keys(GESTES).filter(nom => !!GESTES[nom].tient === tient && !GESTES[nom].appel && (GESTES[nom].pour === undefined || GESTES[nom].pour === perso.dataset.combinaison) && (tient || POUR_HUMEUR(perso.dataset.humeur, nom)));
+    const possibles = Object.keys(GESTES).filter(nom => !!GESTES[nom].tient === tient && !(nom === 'nage' && 'sol' in perso.dataset) && !GESTES[nom].appel && (GESTES[nom].pour === undefined || GESTES[nom].pour === perso.dataset.combinaison) && (tient || POUR_HUMEUR(perso.dataset.humeur, nom)));
     rendreJoueur(perso);
     attacher(perso);
     const special = specialDe(perso.dataset.combinaison);
