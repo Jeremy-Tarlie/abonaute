@@ -172,6 +172,10 @@ function faireGeste(perso, nom, depuis = {}) {
   if (g.oh) montrer('sourire', [g.oh], 0, 1);
   if (g.opacite) jouer('corps', [[0, 1], ...g.opacite, [1, 1]].map(([offset, opacity]) => ({ offset, opacity })));
   if (g.objets) sortirObjets(perso, g);
+  if (g.defile) perso.ownerSVGElement.querySelectorAll('[data-defile]').forEach(e => { // le sol passe sous ses pieds
+    const f = courbe([[0, 0], ...g.defile, [1, 2]]);
+    perso.anims.push(e.animate(echantillons(g.duree, g.defile.map(x => x[0]), t => ({ transform: `translate(${arrondi(-e.dataset.defile * f(t)[0])}px, 0)` })), { duration: g.duree, easing: 'linear' }));
+  });
 
   if (g.jongle) for (let n = 0; n < 3; n++) {
     // Chaque étoile passe d'une main à l'autre en cloche, puis revient un peu plus bas
@@ -216,6 +220,7 @@ function animerAbonautes(ecran) {
     const tient = 'tient' in perso.dataset;
     const possibles = Object.keys(GESTES).filter(nom => !!GESTES[nom].tient === tient && !GESTES[nom].appel && (GESTES[nom].pour === undefined || GESTES[nom].pour === perso.dataset.combinaison) && (tient || POUR_HUMEUR(perso.dataset.humeur, nom)));
     rendreJoueur(perso);
+    attacher(perso);
     const special = specialDe(perso.dataset.combinaison);
     let sac = [], premier = perso.dataset.premier, montre = !possibles.includes(special);
     const suivant = () => {

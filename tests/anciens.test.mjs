@@ -28,3 +28,16 @@ test('secours.js reste lisible par les très vieux navigateurs', () => {
 test('les espacements utilisent grid-gap', () => {
   assert.ok(!/[{;]\s*gap:/.test(lire('style.css')));
 });
+
+test('aucun nom déclaré deux fois : les scripts partagent le même espace', () => {
+  const vus = {};
+  for (const f of scripts.filter(x => !x.startsWith('langues/'))) for (const ligne of lire(f).split('\n')) {
+    const m = ligne.match(/^(?:const|let|function|async function) ([A-Za-z_$][\w$]*)/);
+    if (!m) continue;
+    // « const A = 1, B = 2; » : les noms en majuscules qui suivent comptent aussi
+    for (const nom of [m[1], ...(/^const [A-Z_]+ = ['"\d]/.test(ligne) ? [...ligne.matchAll(/, ([A-Z_]{2,}) = /g)].map(x => x[1]) : [])]) {
+      assert.ok(!vus[nom], `${nom} : ${vus[nom]} et ${f}`);
+      vus[nom] = f;
+    }
+  }
+});

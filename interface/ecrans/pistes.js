@@ -74,7 +74,7 @@ function famille() {
 function copain() {
   const scene = h('div', { class: 'scene copain-scene' }), n = nombreTrophees(), sous = h('p', { class: 'sous-total' });
   const montrer = (premier = 'coucou') => {
-    scene.replaceChildren(svg(390, 250, decorDe(combinaisonDe(), 390, 250) + abonaute('translate(100 50) scale(1.9)', SALUE, { premier, humeur: humeur() }), '', ''));
+    scene.replaceChildren(sceneAbonaute(premier));
     animerAbonautes(scene);
   };
   montrer();
@@ -100,7 +100,7 @@ function copain() {
         montrer(geste(cle));
         habiller();
       } }, h('span', { class: 'vignette' }), h('b', {}, nom), h('small', {}, etat(faut, mot)));
-      b.vignette = () => { const o = options(cle); b.firstChild.replaceChildren(svg(100, 100, (o.decor ? decorDe(cle, 100, 100) : '') + abonaute('translate(8 14) scale(.84)', SALUE, { ...o, fige: true }), '', '')); };
+      b.vignette = () => { const o = options(cle); b.firstChild.replaceChildren(svg(100, 100, (o.decor ? decorDe(cle, 100, 100, true) : '') + abonaute('translate(8 14) scale(.84)', SALUE, { ...o, fige: true }), '', '')); };
       return b;
     });
     return boutons;

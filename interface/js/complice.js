@@ -255,9 +255,12 @@ function decoller(perso, faire) {
 function interrompre(perso, nom) {
   const depuis = {};
   if (perso.finGeste > Date.now()) perso.querySelectorAll('[data-p]').forEach(e => { depuis[e.dataset.p] = getComputedStyle(e).transform; });
+  const sols = [...perso.ownerSVGElement.querySelectorAll('[data-defile]')].map(e => [e, perso.finGeste > Date.now() && GESTES[perso.geste].defile ? new DOMMatrixReadOnly(getComputedStyle(e).transform).e % 390 : 0]);
   rangerObjets(perso);
   (perso.anims || []).forEach(a => a.cancel());
   const duree = faireGeste(perso, nom, depuis), g = GESTES[nom];
+  // Le sol finit sa course : il se répète tous les 390, donc on ne voit pas de saut
+  sols.forEach(([e, x]) => x && e.animate([{ transform: `translate(${x}px, 0)` }, { transform: `translate(${x < -195 ? -390 : 0}px, 0)` }], { duration: 350, easing: 'ease-out' }));
   if (g.eclat) setTimeout(() => { if (perso.isConnected && perso.geste === nom) eclater(perso, ...g.eclat, 9); }, duree * (g.eclatA || .3));
   return duree;
 }

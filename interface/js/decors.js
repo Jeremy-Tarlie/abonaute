@@ -7,6 +7,14 @@ const derive = (dedans, autre = '') => `<g class="derive${autre && ' ' + autre}"
 const etoiles = (n, h = 250) => poussiere(leger ? n / 2 | 0 : n, 390, h);
 const halo = (x, y, r, c) => disque(x, y, r * 1.7, c, .1) + disque(x, y, r * 1.35, c, .14);
 
+const repete = (n, dedans) => [...Array(n)].map((_, i) => i ? `<g transform="translate(${390 * i} 0)">${dedans}</g>` : dedans).join('');
+// Le câble de la sortie dans l'espace, du vaisseau jusqu'au point (x, y) : détendu quand il est près, tendu quand il s'éloigne
+const AMARRE = [82, 184];
+function cable(x, y) {
+  const [a, b] = AMARRE, d = Math.hypot(x - a, y - b), mou = Math.sqrt(Math.max(0, 9500 - d * d)) * .5, r = v => Math.round(v * 10) / 10;
+  return `M${a} ${b}C${r(a + d * .4)} ${r(b + mou)} ${r(x - d * .35)} ${r(y + mou)} ${r(x)} ${r(y)}`;
+}
+
 const DECORS = {
   // Base lunaire, avec la Terre au loin
   '': () => boite_(0, 0, 390, 250, 0, '#131a4c') + ovale(195, 210, 300, 130, '#26348a', .45) + ovale(195, 235, 250, 90, '#3a4bb0', .4) + etoiles(60, 180) +
@@ -16,11 +24,15 @@ const DECORS = {
     plein('M32 200A26 26 0 0 1 84 200z', '#dfe4fb') + plein('M62 174.500A26 26 0 0 1 84 200H70Q72 184 62 174.500z', '#a9b5f7') + boite_(51, 186, 14, 14, 5, '#ff7a59') + boite_(54, 189, 8, 11, 3, '#3a1d3f') + trait('M58 174V160M58 160L66 155', '#dfe4fb', 2) + disque(58, 159, 2.5, '#ffd25e') + boite_(84, 192, 22, 8, 3, '#c3cbf3'),
 
   // Planète inconnue au crépuscule : deux lunes, une géante à anneaux, des falaises
-  explorateur: () => boite_(0, 0, 390, 250, 0, '#2b1c58') + ovale(195, 250, 330, 170, '#5b2f7a', .55) + ovale(195, 255, 280, 110, '#a8487f', .5) + ovale(195, 255, 230, 62, '#ff8f6b', .5) + etoiles(46, 150) +
+  explorateur: fixe => boite_(0, 0, 390, 250, 0, '#2b1c58') + ovale(195, 250, 330, 170, '#5b2f7a', .55) + ovale(195, 255, 280, 110, '#a8487f', .5) + ovale(195, 255, 230, 62, '#ff8f6b', .5) + etoiles(46, 150) +
     derive(halo(78, 62, 27, '#ffc27a') + disque(78, 62, 27, '#f0a050') + plein('M52.500 53Q78 60 103.500 53L105 62Q78 70 51 62z', '#ffc98a', 'opacity=".8"') + plein('M56 77Q78 84 100 77Q92 89 78 89Q64 89 56 77z', '#c8743a') + '<path d="M52 52Q28 76 40 82Q62 88 104 60Q124 42 112 40Q108 39 100 44" fill="none" stroke="#ffe0b0" stroke-width="4.500" stroke-linecap="round"/>') +
     derive(disque(318, 48, 13, '#e6d9ff') + disque(314, 44, 3, '#c4b0ee') + disque(322, 53, 2.2, '#c4b0ee'), 'lent') + disque(352, 86, 6, '#ffb3c8') +
-    plein('M0 190L22 150H58L70 172H92L110 214V250H0zM390 184L372 140H336L324 168H300L277 214V250H390z', '#6a3580') + plein('M22 150H58L54 158H26zM372 140H336L340 148H368zM324 168H300L304 175H322z', '#a8487f') + plein('M0 208Q100 194 195 206T390 204V250H0z', '#4a2a78') + plein('M0 222Q120 210 220 220T390 216V250H0z', '#3c2168') +
-    trait('M36 214V196M36 205Q26 205 26 197M36 201Q46 201 46 192', '#4fae86', 4.5) + trait('M356 214V200M356 208Q365 208 365 201', '#4fae86', 4) + plein('M330 216L334 203L339 216zM338 216L342 207L346 216z', '#7ff0ea'),
+    // Le sol se répète tous les 390 : il défile quand il marche. Le cratère est un écran plus loin.
+    `<g data-defile="195">${repete(fixe ? 1 : 2, plein('M0 190H6L24 150H60L72 172H94L112 214V250H0zM390 190L372 140H336L324 168H300L277 214V250H390z', '#6a3580') + plein('M24 150H60L56 158H28zM372 140H336L340 148H368zM324 168H300L304 175H322z', '#a8487f'))}</g>` +
+    `<g data-defile="390">${repete(fixe ? 1 : 3, plein('M-1 206Q50 198 100 200T195 206T300 202T391 206V250H-1z', '#4a2a78') + plein('M-1 220Q60 210 130 214T260 218T391 220V250H-1z', '#3c2168') +
+      trait('M36 214V196M36 205Q26 205 26 197M36 201Q46 201 46 192', '#4fae86', 4.5) + trait('M356 214V200M356 208Q365 208 365 201', '#4fae86', 4) + plein('M330 216L334 203L339 216zM338 216L342 207L346 216z', '#7ff0ea') +
+      ovale(96, 238, 20, 4, '#311a58') + ovale(196, 244, 13, 2.6, '#311a58') + ovale(150, 228, 9, 2, '#311a58') + ovale(250, 236, 7, 1.6, '#311a58') + plein('M210 232l4-5 6 1 3 5z', '#6a3580') + plein('M118 226l3-4 5 1 2 4z', '#6a3580'))}` +
+      (fixe ? '' : ovale(674, 226, 34, 10, '#7a4bb0') + ovale(674, 225, 27, 6.6, '#190c35')) + '</g>',
 
   // À bord du vaisseau : un grand hublot, des écrans
   tete: () => boite_(0, 0, 390, 250, 0, '#39468f') + boite_(0, 0, 390, 26, 0, '#2c3777') + trait('M92 26V206M298 26V206', '#2c3777', 3) + [40, 346].map(x => boite_(x - 24, 9, 48, 7, 3.5, '#ffe9a8')).join('') +
@@ -30,19 +42,29 @@ const DECORS = {
     boite_(20, 122, 50, 62, 6, '#4a58a8') + trait('M28 138h34M28 150h34M28 162h22', '#39468f', 4) + boite_(322, 128, 46, 58, 6, '#ff7a59') + boite_(328, 134, 34, 46, 4, '#e0603f') + trait('M345 146v22M334 157h22', '#ffffff', 5) +
     plein('M0 204H390V250H0z', '#2a3470') + plein('M0 204H390V210H0z', '#6677e8') + trait('M110 210L70 250M195 210V250M280 210L320 250', '#39468f', 2.5),
 
-  // Affiche de science-fiction d'autrefois : rayons, fusée, soucoupe
-  retro: () => boite_(0, 0, 390, 250, 0, '#17545c') + [...Array(12)].map((_, i) => { const a = i * Math.PI / 6, p = b => `${Math.round(195 + 320 * Math.cos(b))} ${Math.round(150 + 320 * Math.sin(b))}`; return plein(`M195 150L${p(a)}L${p(a + Math.PI / 12)}z`, '#1f6b70'); }).join('') + disque(195, 138, 84, '#f2b84b') + disque(195, 138, 70, '#f6cb74') +
-    [[40, 40, 7], [112, 26, 5], [352, 108, 6], [286, 30, 5], [24, 130, 5]].map(([x, y, r]) => brille(x, y, r * 1.6, '#f6efd9')).join('') +
-    derive('<g transform="translate(66 92) rotate(28)">' + plein('M0 -44Q17 -22 13 14H-13Q-17 -22 0 -44z', '#f6efd9') + plein('M0 -44Q8 -33 11 -20H-11Q-8 -33 0 -44z', '#d8433f') + plein('M-13 -4L-25 20L-12 15zM13 -4L25 20L12 15z', '#d8433f') + disque(0, -7, 6, '#17545c') + disque(0, -7, 4, '#a8d8ee') + plein('M-8 15H8L5 24Q0 38 -5 24z', '#f2b84b') + '</g>') +
-    derive(ovale(326, 66, 32, 9, '#c9d1de') + plein('M308 62Q310 44 326 44Q342 44 344 62Q326 68 308 62z', '#a8d8ee') + ovale(326, 69, 32, 7, '#8e9ab0') + [304, 318, 334, 348].map(x => disque(x, 69, 2.5, '#f2b84b')).join(''), 'lent') +
-    plein('M0 212Q96 188 195 206T390 198V250H0z', '#d8433f') + plein('M0 226Q110 206 220 220T390 214V250H0z', '#9c2a2b') + ovale(70, 222, 18, 4.5, '#9c2a2b') + ovale(322, 216, 15, 3.8, '#9c2a2b'),
+  // Une base de lancement comme on les imaginait autrefois : la fusée sur son pas de tir, la ville sous ses bulles
+  retro: () => boite_(0, 0, 390, 250, 0, '#123c4c') + [[300, '#16495a'], [245, '#1f6068'], [192, '#3b8782'], [142, '#86b995'], [98, '#f3d08a'], [64, '#f9e3b0']].map(([r, c]) => disque(195, 222, r, c)).join('') +
+    [[30, 34, 8], [132, 22, 6], [236, 34, 5], [368, 104, 6], [92, 66, 4]].map(([x, y, r]) => trait(`M${x - r} ${y}H${x + r}M${x} ${y - r}V${y + r}M${x - r / 2} ${y - r / 2}L${x + r / 2} ${y + r / 2}M${x + r / 2} ${y - r / 2}L${x - r / 2} ${y + r / 2}`, '#f6efd9', 1.3)).join('') +
+    derive(disque(312, 56, 27, '#e8694a') + plein('M287 46Q312 54 337 46L339 56Q312 64 285 56z', '#f39a6c') + plein('M289 70Q312 76 335 70Q326 83 312 83Q298 83 289 70z', '#c24a38') + trait('M286 50Q262 72 274 77Q296 82 338 54Q356 40 346 37Q342 36 334 40', '#f6efd9', 4)) +
+    derive('<g transform="translate(160 44) rotate(-8) scale(.7)">' + plein('M-14 -3Q-12 -17 0 -17Q12 -17 14 -3z', '#a8d8ee') + ovale(0, 0, 30, 8, '#c9d1de') + ovale(0, 3, 30, 6, '#8e9ab0') + disque(-16, 3, 2.4, '#f2b84b') + disque(0, 5, 2.4, '#f2b84b') + disque(16, 3, 2.4, '#f2b84b') + '</g>', 'lent') +
+    // la ville, à droite
+    plein('M322 206L328 122H334L340 206z', '#7c3d3a') + plein('M306 122Q331 108 356 122Q331 134 306 122z', '#d8433f') + plein('M314 117Q331 98 348 117Q331 111 314 117z', '#f6efd9') + trait('M331 107V88', '#7c3d3a', 2.5) + disque(331, 86, 3.5, '#f2b84b') + [314, 325, 337, 348].map(x => disque(x, 122, 2, '#f9e3b0')).join('') +
+    boite_(283, 176, 15, 30, 2, '#b5533f') + boite_(299, 162, 15, 44, 2, '#8f3f38') + [[288, 182], [288, 191], [304, 168], [304, 177], [304, 186]].map(([x, y]) => boite_(x, y, 5, 4, 1, '#f9e3b0')).join('') + boite_(352, 184, 9, 22, 2, '#b5533f') + boite_(363, 174, 11, 32, 2, '#8f3f38') + disque(368.5, 181, 2, '#f9e3b0') +
+    '<path d="M274 208A27 50 0 0 1 320 208z" fill="#d8f2f4" opacity=".28"/><path d="M342 208A24 42 0 0 1 388 208z" fill="#d8f2f4" opacity=".28"/>' + trait('M280 190Q283 174 291 167M347 194Q350 183 356 178', '#ffffff', 2, 'opacity=".7"') +
+    // la fusée et sa tour, à gauche
+    trait('M26 208V98M40 208V98M26 108L40 124L26 140L40 156L26 172L40 188L26 204M26 98H40M40 118H54M40 158H52', '#7c3d3a', 2.6) + disque(33, 94, 3, '#d8433f') +
+    plein('M74 72Q94 104 90 148Q89 172 84 186H64Q59 172 58 148Q54 104 74 72z', '#f6efd9') + plein('M74 72Q94 104 90 148Q89 172 84 186H77Q86 140 74 72z', '#d9cba6') + plein('M74 72Q82 85 86 101H62Q66 85 74 72z', '#d8433f') + plein('M58.500 156H89.500L88 166H60z', '#d8433f') + trait('M74 72V60', '#7c3d3a', 2.5) + disque(74, 122, 8.500, '#d8433f') + disque(74, 122, 5.800, '#a8d8ee') + trait('M71 120Q72 118 74 117.500', '#ffffff', 1.600) +
+    plein('M60 162Q44 176 43 206L64 188zM88 162Q104 176 105 206L84 188z', '#d8433f') + plein('M88 162Q104 176 105 206L96 198Q98 178 88 162z', '#9c2a2b') + plein('M70 180H78L77 206H71z', '#9c2a2b') +
+    derive(disque(50, 207, 9, '#f6efd9') + disque(64, 210, 10, '#ffffff') + disque(82, 210, 11, '#f6efd9') + disque(98, 208, 8, '#ffffff'), 'lent') +
+    plein('M0 208Q100 200 195 205T390 204V250H0z', '#c9573f') + plein('M0 224Q110 212 220 220T390 216V250H0z', '#a8402f') + ovale(195, 224, 70, 11, '#8a3026') + ovale(195, 222.500, 64, 9, '#e08a5a') + ovale(195, 222.500, 50, 6.500, '#c9573f') + ovale(50, 238, 18, 4, '#8a3026') + ovale(332, 234, 22, 4.600, '#8a3026') + ovale(286, 244, 10, 2.400, '#8a3026'),
 
   // En orbite, au-dessus de la Terre
   vraie: () => boite_(0, 0, 390, 250, 0, '#070a20') + etoiles(80, 200) + halo(44, 40, 18, '#ffe9a8') + disque(44, 40, 18, '#fff6d8') +
-    derive('<g transform="translate(128 36) rotate(-16)">' + boite_(-34, -9, 24, 18, 1, '#3f6fd1') + boite_(10, -9, 24, 18, 1, '#3f6fd1') + trait('M-34 0H34M-22 -9V9M22 -9V9', '#9dbcf5', 1) + boite_(-8, -5, 16, 10, 3, '#eef1fb') + boite_(-3, -13, 6, 26, 2, '#c3cbf3') + '</g>', 'lent') +
     disque(195, 596, 428, '#4f9dff', .14) + disque(195, 596, 420, '#6fb4ff', .25) + disque(195, 596, 412, '#2f74d8') +
     plein('M20 224Q46 204 86 204Q112 200 120 212Q104 220 98 232Q82 250 60 250H0Q8 234 20 224zM232 192Q262 190 288 202Q318 206 330 222Q312 232 296 230Q280 246 262 238Q262 222 244 216Q226 206 232 192zM362 232Q380 234 390 244V250H352z', '#4fb07f') + plein('M262 238Q280 246 296 230Q302 242 290 250H266z', '#3c9468') +
-    trait('M118 200Q150 192 186 198M140 210Q160 206 178 210M300 212Q330 212 352 222M196 232Q226 226 250 232M44 236Q74 228 96 236', '#ffffff', 5, 'opacity=".7"'),
+    trait('M118 200Q150 192 186 198M140 210Q160 206 178 210M300 212Q330 212 352 222M196 232Q226 226 250 232M44 236Q74 228 96 236', '#ffffff', 5, 'opacity=".7"') +
+    // Son vaisseau, et le câble qui le retient toujours : attacher() le fait suivre
+    `<g class="cable">${trait(cable(160, 176), '#8e96a8', 5.5) + trait(cable(160, 176), '#f6f4ee', 3)}</g>` + derive(`<g transform="translate(${AMARRE.join(' ')}) scale(1.9)">${VAISSEAU}</g>`, 'lent'),
 
   // Ville du futur, la nuit
   futuriste: () => boite_(0, 0, 390, 250, 0, '#150f3d') + ovale(195, 210, 300, 120, '#3a1f78', .6) + ovale(195, 215, 220, 70, '#7a2fa0', .4) + etoiles(44, 120) + halo(288, 66, 32, '#ff7ad0') + disque(288, 66, 32, '#ff9ade') + plein('M256.500 60H319.500V64H256zM257 72H319V77H258zM262 84H314V90H268z', '#150f3d', 'opacity=".35"') +
@@ -51,5 +73,26 @@ const DECORS = {
     derive(plein('M40 54Q46 46 60 46Q74 46 80 55Q84 61 74 61H42Q34 60 40 54z', '#eef1fb') + plein('M52 49Q60 46 70 52H50z', '#4fe3e0') + trait('M28 57H14M26 61H6', '#4fe3e0', 2, 'opacity=".6"')) +
     plein('M0 204H390V250H0z', '#1b1550') + trait('M0 205H390', '#4fe3e0', 2.5) + trait('M0 216H390M0 231H390M195 205V250M130 205L84 250M260 205L306 250M66 205L-20 250M324 205L410 250', '#4fe3e0', 1, 'opacity=".4"')
 };
-// Le décor recadré pour remplir un dessin de l × h, le bas toujours visible
-const decorDe = (combinaison, l, h) => `<svg class="decor" width="${l}" height="${h}" viewBox="0 0 390 250" preserveAspectRatio="xMidYMax slice">${DECORS[combinaison]()}</svg>`;
+// Le décor recadré pour remplir un dessin de l × h, le bas toujours visible ; fixe : une vignette, où rien ne défilera
+const decorDe = (combinaison, l, h, fixe) => `<svg class="decor" width="${l}" height="${h}" viewBox="0 0 390 250" preserveAspectRatio="xMidYMax slice">${DECORS[combinaison](fixe)}</svg>`;
+// L'abonaute dans son décor : « Mon abonaute » et l'onglet Espace
+const sceneAbonaute = premier => svg(390, 250, decorDe(combinaisonDe(), 390, 250) + abonaute('translate(100 50) scale(1.9)', SALUE, { premier, humeur: humeur() }), '', '');
+// Quoi qu'il fasse (geste, vol, doigt qui le déplace), le câble rejoint son sac à dos
+function attacher(perso) {
+  const dessin = perso.ownerSVGElement, lien = dessin.querySelector('.cable');
+  if (!lien) return;
+  const attache = svg(1, 1, '<circle cx="31" cy="66" r="1" opacity="0" pointer-events="none"/>', '').firstChild;
+  perso.querySelector('[data-p=corps]').append(attache);
+  let avant = '';
+  const suivre = () => {
+    if (!perso.isConnected) return;
+    const cadre = dessin.getBoundingClientRect(), vu = !document.hidden && cadre.width && cadre.bottom > 0 && cadre.top < innerHeight;
+    if (vu) {
+      const p = attache.getBoundingClientRect(), k = 390 / cadre.width, d = cable((p.left + p.width / 2 - cadre.left) * k, (p.top + p.height / 2 - cadre.top) * k);
+      if (d !== avant) for (const e of lien.children) e.setAttribute('d', d);
+      avant = d;
+    }
+    if (vu && !leger) requestAnimationFrame(suivre); else setTimeout(suivre, vu ? 50 : 400);
+  };
+  suivre();
+}

@@ -1231,5 +1231,5 @@ const DICTIONNAIRE = {
   'Je répare ça !': 'Eu reparo isso!',
   'Téléportation !': 'Teletransporte!',
   'Chaque combinaison a son animation à elle : looping, rencontre avec un alien, bulle de chewing-gum, tête à ressort, satellite à réparer et téléportation.': 'Cada fato tem a sua própria animação: looping, encontro com um alien, balão de pastilha elástica, cabeça de mola, satélite por reparar e teletransporte.',
-  'Chaque combinaison a son décor : base lunaire, planète inconnue, vaisseau, affiche rétro, orbite terrestre et ville du futur.': 'Cada fato tem o seu próprio cenário: base lunar, planeta desconhecido, nave, cartaz retro, órbita terrestre e cidade do futuro.',
+  'Chaque combinaison a son décor : base lunaire, planète inconnue, vaisseau, base de lancement rétro, orbite terrestre et ville du futur.': 'Cada fato tem o seu próprio cenário: base lunar, planeta desconhecido, nave, base de foguetões retro, órbita terrestre e cidade do futuro.',
 };

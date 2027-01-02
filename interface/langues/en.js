@@ -266,5 +266,5 @@ const DICTIONNAIRE = {
   'Je répare ça !': 'I\'ll fix that!',
   'Téléportation !': 'Teleporting!',
   'Chaque combinaison a son animation à elle : looping, rencontre avec un alien, bulle de chewing-gum, tête à ressort, satellite à réparer et téléportation.': 'Each spacesuit has its own animation: loop-the-loop, alien encounter, bubble gum, spring-loaded head, satellite repair and teleporting.',
-  'Chaque combinaison a son décor : base lunaire, planète inconnue, vaisseau, affiche rétro, orbite terrestre et ville du futur.': 'Each spacesuit has its own backdrop: moon base, unknown planet, spaceship, retro poster, Earth orbit and city of the future.',
+  'Chaque combinaison a son décor : base lunaire, planète inconnue, vaisseau, base de lancement rétro, orbite terrestre et ville du futur.': 'Each spacesuit has its own backdrop: moon base, unknown planet, spaceship, retro rocket base, Earth orbit and city of the future.',
 };

@@ -8,7 +8,7 @@ function espace() {
   const gagnes = TROPHEES.filter(niveauDe).sort((a, b) => dernierJour(a) < dernierJour(b) ? 1 : -1), autres = TROPHEES.filter(t => !niveauDe(t));
   const montres = [...gagnes, ...autres].slice(0, 4), suivant = [...autres, ...gagnes].map(t => suiteDe(t, abos)).find(Boolean);
   return [h('div', { class: 'haut' }, h('h1', {}, 'Mon espace')),
-    h('section', { class: 'carte-copain' }, svg(358, 190, decorDe(combinaisonDe(), 358, 190) + abonaute('translate(104 30) scale(1.5)', SALUE, { premier: 'coucou', humeur: humeur() }), '', ''),
+    h('section', { class: 'carte-copain' }, sceneAbonaute('coucou'),
       h('button', { class: 'ligne-copain', onclick: () => ouvrir('copain') }, h('span', {}, reglages.prenom ? h('b', { 'data-brut': '' }, reglages.prenom) : h('b', {}, 'Mon abonaute'), h('small', {}, 'Prénom, tenues et conseils')), dessin('suite', 20))),
     reglages.fetes && carteFete(),
     h('h2', {}, 'Trophées'),
